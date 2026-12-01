@@ -74,13 +74,28 @@ export async function setupAdvanced(ctx) {
       throw Error(
         "Conecta el motor local en Stems → Motor local y privacidad.",
       );
-    const r = await fetch(connection.url + path, {
-      ...options,
-      headers: {
-        Authorization: "Bearer " + connection.token,
-        ...options.headers,
-      },
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    let r;
+    try {
+      r = await fetch(connection.url + path, {
+        ...options,
+        signal: controller.signal,
+        headers: {
+          Authorization: "Bearer " + connection.token,
+          ...options.headers,
+        },
+      });
+    } catch (error) {
+      throw Error(
+        error.name === "AbortError"
+          ? "El motor local no respondió en 15 segundos. Abre la versión local o comprueba que esté encendido."
+          : "No se pudo acceder al motor local desde este navegador. Usa la versión local conectada.",
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
+
     if (!r.ok) {
       let msg;
       try {
@@ -91,12 +106,19 @@ export async function setupAdvanced(ctx) {
     return r;
   }
   async function check() {
-    const r = await api("/api/health").then((r) => r.json());
-    $("engine-state").textContent =
-      `Conectado · ${r.separator} · Whisper · procesamiento local`;
-    $("stem-progress").textContent = "Motor listo para procesar.";
-    return r;
+    $("engine-state").textContent = "Comprobando conexión local…";
+    try {
+      const r = await api("/api/health").then((r) => r.json());
+      $("engine-state").textContent =
+        `Conectado · ${r.separator} · Whisper · procesamiento local`;
+      $("stem-progress").textContent = "Motor listo para procesar.";
+      return r;
+    } catch (error) {
+      $("engine-state").textContent = error.message;
+      throw error;
+    }
   }
+
   if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
     const params = new URLSearchParams(location.hash.slice(1)),
       raw = params.get("engine");
