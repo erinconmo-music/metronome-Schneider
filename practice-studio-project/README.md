@@ -38,3 +38,13 @@ No se implementan Apple Music/iTunes, DRM, iCloud, LiveMix, plugins de audio, MI
 SoundTouchJS `@soundtouchjs/audio-worklet` 2.1.1, con sus dependencias exactas 2.1.1, bajo MPL-2.0. Archivos de terceros sin modificar y licencia incluidos en `dist/vendor`. Fuentes oficiales: https://github.com/cutterbl/SoundTouchJS . No se cargan CDN, fuentes remotas, analítica ni servicios externos desde la app.
 
 Ver `VERIFICATION.md` para evidencia, controles, resultados y límites de la migración.
+
+## Versión 2: Audio Lab y Chart Studio
+
+La separación y transcripción reales requieren el motor local gratuito: [instrucciones del motor](companion/README.md). El reproductor, el editor manual, MusicXML, las marcas y las exportaciones del navegador siguen funcionando sin el motor.
+
+Novedades: ventana Stem Lab con perfiles estándar/HI-FI (Demucs FT), descarga individual y ZIP, solo/silencio/nivel por stem y mezcla; navegación anterior/siguiente entre marcas; nombres sobre la onda, zoom y dos canales con pico/RMS; tempo/tonalidad y mapa de acordes editable; click sobre pulsos detectados con mitad/doble y desfase; Chart Studio con transcripción, acordes sobre sílabas en negrita, edición y formato básico, MusicXML/MXL por rangos de compases, transposición de 12 semitonos, americano, Nashville, romano, solfeo, francés y alemán. Impresión/PDF y descarga ChordPro. Metrónomo rediseñado con compás, subdivisiones originales, péndulo, Tap y mitad/doble.
+
+Los enlaces HTTPS directos a archivos de audio se importan si el servidor permite CORS y el navegador admite el códec. YouTube y Spotify se reconocen como referencias, con enlace a la fuente; no se presentan como audio descargado ni se extraen streams protegidos. Para analizarlos importa tu archivo autorizado. Se pueden descargar los originales importados, los WAV modificados, los stems y el click.
+
+La transcripción y la sílaba sugerida son estimaciones revisables. Seleccionar una sílaba y usar “Sobre sílaba seleccionada” permite fijar manualmente la posición exacta del acorde. Las opciones de cifrado cambian los acordes del texto; el pentagrama mantiene su notación convencional, siguiendo la transposición.

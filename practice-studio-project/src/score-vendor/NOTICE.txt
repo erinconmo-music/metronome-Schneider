@@ -1,0 +1,3 @@
+OpenSheetMusicDisplay 2.3.1, BSD-3-Clause: https://github.com/opensheetmusicdisplay/opensheetmusicdisplay . See LICENSE-osmd.txt.
+fflate 0.8.2, MIT: https://github.com/101arrowz/fflate . See LICENSE-fflate.txt.
+stage-chart-core.js and musicxml.js adapted from the user's FDS Stage project. The source project was not modified.

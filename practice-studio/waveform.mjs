@@ -1,0 +1,179 @@
+export class Waveform {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.zoom = 1;
+    this.start = 0;
+    this.channels = [];
+    this.duration = 0;
+  }
+  load(buffer) {
+    this.zoom = 1;
+    this.start = 0;
+    this.duration = buffer?.duration || 0;
+    this.channels = [];
+    if (!buffer) return;
+    for (let c = 0; c < Math.min(2, buffer.numberOfChannels); c++) {
+      const data = buffer.getChannelData(c),
+        bins = 12000,
+        step = Math.max(1, Math.floor(data.length / bins)),
+        peaks = [];
+      for (let i = 0; i < data.length; i += step) {
+        let max = 0,
+          rms = 0,
+          count = 0;
+        for (
+          let j = i;
+          j < Math.min(data.length, i + step);
+          j += Math.max(1, Math.floor(step / 80))
+        ) {
+          max = Math.max(max, Math.abs(data[j]));
+          rms += data[j] ** 2;
+          count++;
+        }
+        peaks.push([max, Math.sqrt(rms / Math.max(1, count))]);
+      }
+      this.channels.push(peaks);
+    }
+  }
+  range(position) {
+    const span = this.duration / this.zoom;
+    if (position < this.start || position > this.start + span)
+      this.start = Math.min(
+        Math.max(0, position - span * 0.25),
+        this.duration - span,
+      );
+    return { start: this.start, span };
+  }
+  at(clientX) {
+    const rect = this.canvas.getBoundingClientRect();
+    return (
+      this.start +
+      (((clientX - rect.left) / rect.width) * this.duration) / this.zoom
+    );
+  }
+  draw({
+    position = 0,
+    marks = [],
+    loop = false,
+    a = 0,
+    b = 0,
+    beats = [],
+    chords = [],
+  }) {
+    const canvas = this.canvas,
+      r = canvas.getBoundingClientRect(),
+      dpr = devicePixelRatio || 1,
+      w = r.width,
+      h = r.height;
+    if (!w) return;
+    if (
+      canvas.width !== Math.round(w * dpr) ||
+      canvas.height !== Math.round(h * dpr)
+    ) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (!this.channels.length) return;
+    const { start, span } = this.range(position),
+      x = (t) => ((t - start) / span) * w;
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#172c38");
+    grad.addColorStop(1, "#121821");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    ctx.font = "11px system-ui";
+    const interval =
+      span > 180 ? 30 : span > 60 ? 10 : span > 20 ? 5 : span > 8 ? 2 : 1;
+    for (
+      let t = Math.ceil(start / interval) * interval;
+      t < start + span;
+      t += interval
+    ) {
+      ctx.strokeStyle = "#b1d7ff14";
+      ctx.beginPath();
+      ctx.moveTo(x(t), 0);
+      ctx.lineTo(x(t), h);
+      ctx.stroke();
+      ctx.fillStyle = "#93aab9";
+      ctx.fillText(
+        `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`,
+        x(t) + 4,
+        h - 5,
+      );
+    }
+    for (const t of beats) {
+      if (t < start || t > start + span) continue;
+      ctx.fillStyle = "#73e1d725";
+      ctx.fillRect(x(t), 24, 1, h - 40);
+    }
+    if (loop) {
+      ctx.fillStyle = "#ffae7614";
+      ctx.fillRect(x(a), 0, x(b) - x(a), h);
+    }
+    const band = (h - 64) / this.channels.length;
+    this.channels.forEach((peaks, c) => {
+      const middle = 40 + band * (c + 0.5),
+        count = Math.floor(w / 2);
+      for (let i = 0; i < count; i++) {
+        const t = start + (i / count) * span,
+          peak = peaks[
+            Math.min(
+              peaks.length - 1,
+              Math.floor((t / this.duration) * peaks.length),
+            )
+          ] || [0, 0],
+          height = Math.max(1, peak[0] * band * 0.9),
+          rms = peak[1] * band * 0.9;
+        ctx.fillStyle = t < position ? "#ffb783" : "#62c8d2";
+        ctx.globalAlpha = t < position ? 0.9 : 0.65;
+        ctx.fillRect(i * 2, middle - height / 2, 1.3, height);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = t < position ? "#ffe2c4" : "#a8edf2";
+        ctx.fillRect(i * 2, middle - rms / 2, 1, rms);
+      }
+    });
+    const occupied = [-Infinity, -Infinity, -Infinity];
+    ctx.font = "bold 11px system-ui";
+    for (const m of [...marks].sort((a, b) => a.at - b.at)) {
+      if (m.at < start || m.at > start + span) continue;
+      const label = m.name.slice(0, 36),
+        width = Math.min(w, ctx.measureText(label).width + 12),
+        left = Math.max(0, Math.min(w - width, x(m.at)));
+      let lane = occupied.findIndex((right) => left > right + 5);
+      if (lane < 0) lane = 2;
+      occupied[lane] = left + width;
+      ctx.fillStyle = "#b2ceff";
+      ctx.fillRect(x(m.at), 18 + lane * 18, 1, h - 35 - lane * 18);
+      ctx.fillStyle = "#253e62";
+      ctx.fillRect(left, lane * 18, width, 17);
+      ctx.fillStyle = "#e1edff";
+      ctx.fillText(label, left + 6, lane * 18 + 12);
+    }
+    if (loop) {
+      ctx.font = "bold 12px system-ui";
+      for (const [v, label] of [
+        [a, "A"],
+        [b, "B"],
+      ]) {
+        if (v < start || v > start + span) continue;
+        ctx.fillStyle = "#ffae76";
+        ctx.fillRect(x(v), 0, 1, h);
+        ctx.fillText(label, Math.max(2, Math.min(w - 12, x(v) + 4)), h - 20);
+      }
+    }
+    const playX = x(position);
+    ctx.shadowColor = "#ffe1ba";
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = "#fff4e5";
+    ctx.fillRect(playX, 0, 1.5, h);
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.moveTo(playX - 4, 0);
+    ctx.lineTo(playX + 4, 0);
+    ctx.lineTo(playX, 7);
+    ctx.fill();
+  }
+}

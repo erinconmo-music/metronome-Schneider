@@ -1,0 +1,162 @@
+<div class="studio-toolbar">
+  <div>
+    <span class="tool-tag">AUDIO LAB</span
+    ><button id="analyze-song" data-loaded disabled>Analizar canción</button
+    ><button id="stems-open" data-loaded disabled>Stems · HI-FI</button
+    ><button id="chords-open" data-loaded disabled>Acordes</button
+    ><button id="chart-open" data-loaded disabled>Chart Studio</button>
+  </div>
+  <div class="song-facts">
+    <span>Tempo <strong id="detected-bpm">—</strong></span
+    ><span>Tonalidad <strong id="detected-key">—</strong></span
+    ><span id="analysis-state">Sin analizar</span>
+  </div>
+</div>
+<dialog id="stems-dialog" class="studio-dialog">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <div class="eyebrow">SEPARACIÓN Y MEZCLA</div>
+  <h2>Stem Lab</h2>
+  <p>
+    Separa voz, batería, bajo y acompañamiento con Demucs. El perfil HI-FI usa
+    el modelo afinado y WAV sin pérdida; es una implementación independiente del
+    servicio Moises.
+  </p>
+  <div class="lab-controls">
+    <label
+      >Calidad<select id="stem-quality">
+        <option value="standard">Estándar · Demucs · PCM 24 bits</option>
+        <option value="hifi">HI-FI · Demucs FT · float 32 bits</option>
+      </select></label
+    ><button id="separate" class="primary">Separar 4 stems</button>
+  </div>
+  <p id="stem-progress" role="status">Conecta el motor local para comenzar.</p>
+  <div id="stem-list" class="stem-list"></div>
+  <div class="button-row">
+    <button id="stems-download">Descargar todos en ZIP</button
+    ><button id="restore-original">Escuchar original</button
+    ><button id="stems-delete">Eliminar trabajo del motor</button>
+  </div>
+  <details class="connection-panel">
+    <summary>Motor local y privacidad</summary>
+    <p>
+      El procesamiento se ejecuta en tu Mac. Inicia “Iniciar motor
+      local.command” y carga su archivo Conexion motor local.json. Los modelos
+      se descargan la primera vez. La conexión solo admite este equipo.
+    </p>
+    <label class="file-button"
+      >Cargar conexión del motor<input
+        id="engine-connection"
+        type="file"
+        accept=".json,application/json" /></label
+    ><button id="engine-check">Comprobar conexión</button>
+    <p id="engine-state">Motor sin conectar</p>
+  </details>
+</dialog>
+<dialog id="chords-dialog" class="studio-dialog">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <div class="eyebrow">MAPA ARMÓNICO</div>
+  <h2>Acordes de la canción</h2>
+  <p>
+    Estimación por cromagrama. Pulsa un acorde para escucharlo en contexto;
+    puedes corregirlo antes de llevarlo al chart.
+  </p>
+  <div id="chord-timeline" class="chord-timeline"></div>
+  <button id="chords-to-chart">Abrir en Chart Studio</button>
+</dialog>
+<dialog id="chart-dialog" class="studio-dialog chart-dialog">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <div class="eyebrow">LETRA · ARMONÍA · PARTITURA</div>
+  <h2>Chart Studio</h2>
+  <div class="chart-toolbar">
+    <label>Tonalidad original<select id="chart-key"></select></label
+    ><label>Transportar<select id="chart-shift"></select></label
+    ><label
+      >Cifrado<select id="chart-notation">
+        <option value="american">Americano · C D E</option>
+        <option value="nashville">Nashville · 1 2 3</option>
+        <option value="roman">Romano · I ii iii</option>
+        <option value="solfege">Solfeo · Do Re Mi</option>
+        <option value="french">Francés · Do Ré Mi</option>
+        <option value="german">Alemán · C D H</option>
+      </select></label
+    ><label class="check"
+      ><input id="chart-audio-link" type="checkbox" checked />Transportar
+      también el audio</label
+    >
+  </div>
+  <div class="button-row">
+    <button id="transcribe">Transcribir voz y sugerir acordes</button
+    ><button id="auto-chart">Recrear chart desde el análisis</button
+    ><button id="chart-download">Descargar ChordPro</button
+    ><button id="chart-print">Imprimir / PDF</button>
+  </div>
+  <p id="chart-progress" role="status">
+    Las sílabas automáticas se estiman desde tiempos de palabra. Revisa su
+    posición escuchando; puedes colocar cada acorde exactamente sobre la sílaba
+    que selecciones.
+  </p>
+  <div class="chart-workspace">
+    <section class="chart-source">
+      <div class="button-row">
+        <button id="chart-bold">Negrita</button
+        ><button id="chart-section">Sección</button
+        ><label
+          >Acorde<input
+            id="manual-chord"
+            placeholder="Cmaj7"
+            maxlength="24"
+            value="C" /></label
+        ><button id="insert-chord">Sobre sílaba seleccionada</button>
+      </div>
+      <label for="chart-text">Texto editable · formato [C]**sí**laba</label
+      ><textarea
+        id="chart-text"
+        rows="15"
+        maxlength="100000"
+        placeholder="[C]**U**na canción para [G]**com**partir…"
+      ></textarea>
+    </section>
+    <section
+      class="chart-paper"
+      id="chart-preview"
+      aria-label="Vista del chart"
+    ></section>
+  </div>
+  <section class="score-blocks">
+    <div class="panel-heading">
+      <h2>Fragmentos de partitura</h2>
+      <label class="file-button"
+        >Insertar MusicXML / MXL<input
+          id="score-file"
+          type="file"
+          accept=".xml,.musicxml,.mxl"
+      /></label>
+    </div>
+    <p>
+      Elige compases de partituras exportadas desde Sibelius, MuseScore o
+      Noteflight. Los fragmentos siguen la transposición del chart.
+    </p>
+    <div id="scores"></div>
+  </section>
+</dialog>
+<dialog id="link-dialog">
+  <button class="close" data-close aria-label="Cerrar">×</button>
+  <div class="eyebrow">IMPORTACIÓN EXTERNA</div>
+  <h2>Importar desde un enlace</h2>
+  <label
+    >URL del audio o referencia<input
+      id="audio-url"
+      type="url"
+      placeholder="https://…"
+      maxlength="2048" /></label
+  ><button id="import-url" class="primary">Importar audio</button>
+  <p id="url-status" role="status">
+    Los enlaces directos a archivos de audio deben permitir acceso desde el
+    navegador. Los enlaces de YouTube y Spotify se conservan como referencia;
+    para procesarlos necesitas importar el archivo que puedas descargar de forma
+    autorizada.
+  </p>
+  <a id="reference-link" hidden target="_blank" rel="noopener noreferrer"
+    >Abrir referencia original</a
+  >
+</dialog>
