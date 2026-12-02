@@ -31,3 +31,18 @@ No se ha probado aún voz humana real, desconexión física de micrófono ni cap
 Revisión final: se corrigieron doble salto de flechas en canvas, búsqueda de onda fuera del bucle y cierre del diálogo Descargar en Prueba. La mutación count<1→count>1 en la política de importación fue rechazada por la prueba; archivo restaurado y suite21 nuevamente aprobada. Build estático y sintaxis de todos los módulos de primer nivel correctos. Las últimas correcciones de interacción tienen revisión de código, no una nueva pasada visual completa.
 
 Build3 versiona URLs de módulos, estilos y plantilla Chart Studio para evitar mezcla de caché con Studio2; bibliotecas vendor permanecen sin modificar. Sintaxis de todos los módulos generados verificada.
+
+
+## Corrección 3.1 — 1 diciembre 2026, Bogotá
+
+Problemas confirmados: el nombre largo forzaba el ancho mínimo del botón flex en la biblioteca; el BPM100 era solo valor inicial y Studio3 no incluía análisis automático. Se añadió min-width0/flex-basis0 a la fila/botón y tooltip con nombre completo. Ahora un worker independiente del motor retirado analiza al abrir/importar; los campos distinguen sin medir/estimado/manual. Un resultado desconocido no activa un click de100BPM. Las respuestas atrasadas se descartan al cambiar pista; los cambios manuales de BPM realizados durante el cálculo prevalecen.
+
+37 pruebas Node aprobadas: 8 nuevas de tempo/armonía, 4 de búsqueda/importación de letra, 3 del ciclo de worker (cambio de pista, resultado tardío, prioridad manual) y validación de metadatos/ausencia de valores inventados. Calibración sintética587s a75BPM:75 detectado, desfase0.1665s frente0.17,74 segmentos, tonalidadC,605ms en Node/Mac. Prueba de9minutos47segundos creada localmente, no grabación del usuario ni canción comercial. No se distribuye la fixture.
+
+Safari: la pista de ejercicio16s se analizó automáticamente en worker a120BPM con4 cambios de acorde. El flujo del nuevo análisis en navegador se observó; la reproducción y el renderizador base conservan las10 pruebas del release3. La nueva importación online completa no pudo verificarse visualmente porque el selector de archivos de la herramienta no confirmó la ruta. No se afirma una prueba completa de Safari/iPad para esa ruta ni validación sobre el MP3 original del usuario.
+
+LRCLIB oficial https://lrclib.net/docs y API search consultados el1diciembre2026. Petición real por el nombre de la captura: coincidenciaID38320676, título/artista coincidentes y duración587s, letra1768 caracteres,81 líneas temporizadas. Se comprobó selección automática por título/artista/duración mediante el cliente real de la app en Node. La preflight real permite origen* y x-user-agent. No se copiaron letras a reportes ni al repositorio. Disponibilidad no implica autorización universal para redistribuir el catálogo. Los nombres de letras y metadatos se insertan como texto, noHTML; resultados máximo2MB; timeout15s; cancelación al cambiar canción.
+
+Tempo: estima un pulso global (puede existir ambigüedad mitad/doble); no sigue rubato o tempo variable. Armonía por cromas/bajo y ventanas estables: aproximación sin modelo entrenado. Sílabas se aproximan dentro de tiempos LRC; sin LRC la colocación es aún menos precisa. Posiciones y acordes requieren revisión, y los cambios manuales no se sobrescriben automáticamente.
+
+Pruebas de voz real/iPad físico y acceso comercial continúan pendientes del release anterior. La versión sigue siendo Full de evaluación abierta.

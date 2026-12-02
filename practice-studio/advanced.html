@@ -7,6 +7,24 @@
     <span>Tempo <strong id="detected-bpm">—</strong></span
     ><span>Tonalidad <strong id="detected-key">—</strong></span>
   </div>
+  <div class="analysis-row">
+    <button id="reanalyze-audio" data-loaded disabled>Analizar audio</button
+    ><progress
+      id="audio-analysis-progress"
+      max="100"
+      value="0"
+      hidden
+      aria-label="Progreso del análisis"
+    ></progress
+    ><span id="audio-analysis-status" role="status"
+      >Tempo y acordes se analizan en este dispositivo al abrir audio.</span
+    >
+  </div>
+  <div
+    id="tempo-candidates"
+    class="analysis-row"
+    aria-label="Alternativas de tempo"
+  ></div>
 </div>
 <dialog
   id="chart-dialog"
@@ -45,9 +63,26 @@
     ><button id="chart-view" aria-pressed="false">Solo lectura</button>
   </div>
   <p id="chart-progress" role="status">
-    Escribe o importa la letra. Selecciona una sílaba para colocar el acorde
-    encima; no requiere conexión ni motor externo.
+    Escribe, importa o busca la letra. Selecciona una sílaba para colocar el
+    acorde encima. Edición y análisis locales; buscar letras requiere internet.
   </p>
+  <section class="lyrics-search" aria-label="Buscar letra online">
+    <label
+      >Nombre de canción y artista<input
+        id="lyrics-query"
+        type="search"
+        maxlength="180"
+        placeholder="Canción — artista" /></label
+    ><button id="lyrics-search">Buscar e importar letra</button>
+    <p id="lyrics-search-status" role="status">
+      Se consulta LRCLIB por nombre; el audio no se envía. La disponibilidad
+      depende del catálogo.
+    </p>
+    <div id="lyrics-results"></div>
+    <a id="lyrics-source" hidden target="_blank" rel="noopener noreferrer"
+      >Fuente de la letra</a
+    >
+  </section>
   <div class="chart-workspace">
     <section class="chart-source" aria-label="Editor visual del chart">
       <div class="chart-insert-bar">
@@ -69,6 +104,17 @@
       aria-label="Vista del chart"
     ></section>
   </div>
+  <section class="detected-harmony">
+    <h3>Acordes detectados en el audio</h3>
+    <p id="chords-status">
+      El análisis local generará una progresión estimada. Revisa acordes y
+      posiciones antes de usar el chart.
+    </p>
+    <div id="detected-chords"></div>
+    <button id="apply-detected-chords" disabled>
+      Colocar acordes estimados sobre la letra
+    </button>
+  </section>
   <section class="score-blocks">
     <div class="panel-heading">
       <h3>Fragmentos de partitura</h3>

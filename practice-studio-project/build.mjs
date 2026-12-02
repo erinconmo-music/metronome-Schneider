@@ -21,9 +21,19 @@ for (const file of await readdir("dist")) {
   const path = "dist/" + file;
   let content = await readFile(path, "utf8");
   if (file.endsWith(".mjs")) {
-    content = content.replace(/(from\s*["'])(\.[^"']+\.m?js)(["'])/g, `$1$2?v=${version}$3`);
-    content = content.replace(/(["'])(\.\/advanced\.html)(["'])/g, `$1$2?v=${version}$3`);
-  } else content = content.replace(/((?:src|href)="[^"?]+\.(?:mjs|css))"/g, `$1?v=${version}"`);
+    content = content.replace(
+      /(from\s*["'])(\.[^"']+\.m?js)(["'])/g,
+      `$1$2?v=${version}$3`,
+    );
+    content = content.replace(
+      /(["'])(\.\/[^"'?]+\.(?:mjs|html))(["'])/g,
+      `$1$2?v=${version}$3`,
+    );
+  } else
+    content = content.replace(
+      /((?:src|href)="[^"?]+\.(?:mjs|css))"/g,
+      `$1?v=${version}"`,
+    );
   await writeFile(path, content);
 }
 await writeFile("dist/trial.html", await readFile("dist/index.html", "utf8"));

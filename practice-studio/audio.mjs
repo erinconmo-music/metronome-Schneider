@@ -1,4 +1,4 @@
-import { SoundTouchNode } from "./vendor/SoundTouchNode.js?v=3.0.0";
+import { SoundTouchNode } from "./vendor/SoundTouchNode.js?v=3.1.0";
 export const processorUrl = new URL(
   "./vendor/soundtouch-processor.js",
   import.meta.url,

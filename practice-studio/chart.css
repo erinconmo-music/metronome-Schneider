@@ -195,3 +195,68 @@
 #chart-dialog {
   overflow-x: hidden;
 }
+.lyrics-search {
+  border: 1px solid #496d9a;
+  border-radius: 10px;
+  background: #11213a;
+  padding: 14px;
+  margin: 14px 0;
+}
+.lyrics-search > label {
+  display: grid;
+  gap: 6px;
+}
+.lyrics-search input {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 10px;
+}
+.lyrics-search p,
+.detected-harmony p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #c7d5e8;
+}
+#lyrics-results {
+  display: grid;
+  gap: 6px;
+}
+#lyrics-results button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#lyrics-source {
+  display: block;
+  font-size: 12px;
+  margin-top: 10px;
+}
+#lyrics-source[hidden] {
+  display: none;
+}
+.detected-harmony {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+#detected-chords {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-height: 200px;
+  overflow: auto;
+  margin-bottom: 10px;
+}
+#detected-chords button {
+  font-size: 12px;
+}
+.chart-paper .lyric-piece {
+  white-space: pre-wrap;
+}
+@media print {
+  #chart-dialog .lyrics-search,
+  #chart-dialog .detected-harmony {
+    display: none !important;
+  }
+}

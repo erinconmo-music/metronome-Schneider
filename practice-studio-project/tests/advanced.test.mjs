@@ -83,3 +83,25 @@ test("analysis and chart backups reject unsafe values and active XML", () => {
   assert.equal(c.notation, "american");
   assert.equal(c.scores.length, 0);
 });
+
+test("unknown analysis stays unknown and lyrics metadata is bounded on backup restore", () => {
+  const a = analysisData(
+    { bpm: null, key: null, chords: [], source: "browser-v1", status: "ready" },
+    20,
+  );
+  assert.equal(a.bpm, null);
+  assert.equal(a.key, null);
+  const c = chartData({
+    lyricsRecord: {
+      id: 12,
+      trackName: "Test",
+      artistName: "Artist",
+      duration: 10,
+      plainLyrics: "x".repeat(100000),
+    },
+    keySource: "analysis",
+  });
+  assert.equal(c.lyricsRecord.plainLyrics.length, 95000);
+  assert.equal(c.keySource, "analysis");
+  assert.equal(chartData({ lyricsRecord: { id: -1 } }).lyricsRecord, undefined);
+});

@@ -1,4 +1,4 @@
-# Schneider Practice Studio 3
+# Schneider Practice Studio 3.1
 
 Estudio de práctica musical y charts que funciona en el navegador. Audio, biblioteca, letras, partituras y resultados vocales permanecen en el dispositivo. No requiere companion, Python de audio, modelos ni servicio IA. Sin afiliación con Anytune, SingRange, Vocal Range Finder o Moises; no distribuye sus recursos ni algoritmos propietarios.
 
@@ -13,11 +13,11 @@ Estas dos páginas son ediciones estáticas públicas. Las restricciones de prue
 
 Importación local (80 MB máximo, 30 minutos / 256 MB decodificados), reproducción, tempo 25–200%, afinación ±12 semitonos y ±50 cents, mezcla/canales/EQ, bucle A–B, entrenador, marcas con nombre y navegación. Onda detallada con zoom 1–32× y vista inferior de toda la canción conectadas. Ajustes en paneles compactos con controles táctiles.
 
-Chart Studio: editor visual por secciones numeradas, letras normales, selección de sílabas y acordes en negrita, cambio de orden de secciones, tonalidad, transposición y seis cifrados; importación TXT/ChordPro, exportación ChordPro e impresión/PDF. MusicXML/MXL y fragmentos de compases con transposición. No transcribe letras ni detecta acordes automáticamente. Los acordes antiguos guardados se conservan como datos, sin generar nuevos análisis.
+Chart Studio: editor visual por secciones numeradas, letras normales, selección de sílabas y acordes en negrita, cambio de orden de secciones, tonalidad, transposición y seis cifrados; importación TXT/ChordPro, exportación ChordPro e impresión/PDF. MusicXML/MXL y fragmentos de compases con transposición. Busca letras por nombre/artista mediante LRCLIB y las importa localmente cuando título, artista y duración coinciden. Si hay dudas permite elegir una versión; no sobrescribe un chart editado sin confirmación. La disponibilidad y exactitud dependen del catálogo. Conserva fuente y tiempos LRC cuando existen. No transcribe voz a texto.
 
 Registro vocal: permiso de micrófono, selección de dispositivo, detección local 50–2100 Hz, nota/cents/traza, registro de notas sostenidas 350 ms, extremos manuales, teclado de referencia, historial de hasta 20 mediciones y exportación JSON. Comparación manual de extremos de una melodía para sugerir transposiciones. No graba voz, no la sube y no determina clasificación vocal ni comodidad. La señal de referencia se excluye temporalmente de la captura para evitar autoidentificación.
 
-Metrónomo manual, Tap, click ½/1×/2×, desfase y descarga WAV. No detecta automáticamente el tempo ni el primer pulso; ajustar BPM y desfase. No se garantiza precisión de muestra o latencia cero.
+Al importar o abrir audio, un worker local estima tempo global, desfase, tonalidad y acordes con peso del bajo y estabilidad temporal. Ajusta BPM y desfase del metrónomo automáticamente; conserva cambios manuales realizados durante el análisis. Ofrece alternativas de pulso mitad/doble y Tap. Silencio/ruido no se etiquetan como 100 BPM o C. No sigue tempo variable ni garantiza primer pulso exacto, precisión de muestra o latencia cero. Click ½/1×/2× y descarga WAV conservados. Los acordes son aproximaciones revisables; no sustituyen una transcripción profesional.
 
 DESCARGAR ofrece el original en su formato real y WAV procesado completo o A–B. No hay codificador MP3/M4A: solo se descarga en esos formatos si el original ya los tiene. Nunca cambia una extensión para simular conversión.
 
@@ -39,3 +39,5 @@ Requiere Web Audio/AudioWorklet, IndexedDB, módulos ES y permiso para el micró
 La biblioteca no se sincroniza entre dispositivos. El navegador puede liberar almacenamiento: conserva originales y respaldos JSON/ChordPro. La retirada del companion no borra modelos, claves o archivos personales; el código histórico local se archivó en evidence/legacy-engine y está excluido de publicación.
 
 SoundTouchJS 2.1.1 MPL-2.0 sin modificar; OSMD 2.3.1 BSD y fflate 0.8.2 MIT en score-vendor. Ver avisos/licencias incluidos. VERIFICATION.md documenta cobertura y límites reales.
+
+Cuando hay letra, los acordes pueden ubicarse sobre sílabas con tiempos aproximados: se usan tiempos de línea LRC si están disponibles; sin ellos se distribuye el texto a lo largo del audio. No hay alineación fonética exacta. Los cambios manuales del chart se conservan; reubicar acordes exige confirmación. Solo se envía el nombre/artista a LRCLIB; nunca audio. API pública con identificación de cliente, timeout15s y respuesta máxima2MB. No implica licencia general de redistribución de letras o un catálogo compartido. Consulta https://lrclib.net/docs .

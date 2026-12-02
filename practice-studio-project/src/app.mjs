@@ -1,3 +1,4 @@
+import { setupSongAnalysis } from "./analysis-controller.mjs";
 import { AlignedClick, clickBuffer } from "./click.mjs";
 import { trial, canAddSong, updateEdition } from "./edition.mjs";
 import { Waveform } from "./waveform.mjs";
@@ -10,7 +11,9 @@ import { Engine, renderAudio } from "./audio.mjs";
 const $ = (id) => document.getElementById(id),
   engine = new Engine(),
   alignedClick = new AlignedClick();
-let advanced = null;
+let advanced = null,
+  songAnalysis = null,
+  tempoRevision = 0;
 const detailWave = new Waveform($("wave")),
   overviewWave = new Waveform($("wave-overview"), { overview: true });
 let waveformBuffer = null;
@@ -82,6 +85,7 @@ function list() {
     row.className = "track" + (current?.id === t.id ? " selected" : "");
     const btn = document.createElement("button");
     btn.className = "track-main";
+    btn.title = t.name;
     const strong = document.createElement("strong");
     strong.textContent = t.name;
     const small = document.createElement("small");
@@ -106,6 +110,7 @@ function list() {
       if (current?.id === t.id) {
         engine.pause();
         alignedClick.stop();
+        songAnalysis?.cancel();
         current = null;
         engine.buffer = null;
         s = defaults();
@@ -162,6 +167,7 @@ async function load(track, decodedBuffer) {
     laps = 0;
     engine.s = s;
     $("title").textContent = track.name;
+    $("title").title = track.name;
     $("subtitle").textContent =
       "Escucha el detalle. Repite el pasaje. Hazlo tuyo.";
     $("file-info").textContent =
@@ -176,6 +182,7 @@ async function load(track, decodedBuffer) {
       .querySelectorAll("[data-loaded]")
       .forEach((el) => (el.disabled = !current));
     updateEdition();
+    if (current?.id === track.id) songAnalysis?.analyze();
   }
 }
 async function importFiles(files) {
@@ -257,7 +264,14 @@ function ui() {
     Math.abs(s.pan) < 0.01
       ? "Centro"
       : `${Math.round(Math.abs(s.pan) * 100)}% ${s.pan < 0 ? "I" : "D"}`;
-  $("bpm-effective").value = Math.round((s.bpm * s.tempo) / 100) + " BPM";
+  const knownTempo =
+    current &&
+    (current.bpmManual ||
+      (current.analysis?.status === "ready" && current.analysis.bpm));
+  $("bpm-effective").value = knownTempo
+    ? Math.round((s.bpm * s.tempo) / 100) + " BPM"
+    : "Sin medir";
+  if (!knownTempo) $("bpm").value = "";
   $("loop").setAttribute("aria-pressed", s.loop);
   $("loop").textContent = s.loop ? "Activado" : "Desactivado";
   $("metro").setAttribute("aria-pressed", s.metro);
@@ -342,7 +356,16 @@ function draw() {
   advanced?.draw();
 }
 async function change(k, value) {
+  if (k === "bpm") {
+    tempoRevision++;
+    if (current) current.bpmManual = true;
+  }
   if (trial) return status("Los controles de audio están disponibles en Full.");
+  if (k === "metro" && value && !current?.bpmManual && !current?.analysis?.bpm)
+    return status(
+      "Primero espera el análisis o indica un BPM con Tap tempo.",
+      true,
+    );
   const oldMode = s.mode,
     oldPosition = engine.position(),
     next = settings({ ...s, [k]: value }, engine.buffer?.duration || 0);
@@ -452,6 +475,8 @@ for (const id of ["clickRate", "clickOffset"])
   $(id).onchange = protect((e) => change(id, Number(e.target.value)));
 $("download-click").onclick = protect(async () => {
   if (!current || trial) return;
+  if (!current.bpmManual && !current.analysis?.bpm)
+    throw Error("Indica un tempo medido o manual antes de descargar el click.");
   await engine.init();
   const duration = engine.buffer.duration,
     beats = Array.from(
@@ -822,6 +847,26 @@ advanced = await setupAdvanced({
   togglePlay,
   trial,
   persist: (track) => storage.put(track),
+});
+songAnalysis = setupSongAnalysis({
+  engine,
+  trial,
+  chooseTempo: protect((bpm) => change("bpm", bpm)),
+  get current() {
+    return current;
+  },
+  get tempoRevision() {
+    return tempoRevision;
+  },
+  refresh: ui,
+  save: queueSave,
+  applyTempo(bpm, offset) {
+    s = settings({ ...s, bpm, clickOffset: offset }, engine.buffer.duration);
+    engine.update(s);
+    if (current) current.bpmManual = false;
+    syncMetro();
+  },
+  onResult: () => advanced?.analysisReady?.(),
 });
 await setupVocal();
 engine.ontransport = syncMetro;
