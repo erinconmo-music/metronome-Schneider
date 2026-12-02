@@ -1,9 +1,0 @@
-torch==2.13.0
-torchaudio==2.11.0
-demucs==4.0.1
-librosa==1.0.1
-faster-whisper==1.2.1
-fastapi==0.165.0
-uvicorn==0.55.0
-python-multipart==0.0.34
-setuptools==84.2.1

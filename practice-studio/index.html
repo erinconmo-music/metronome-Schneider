@@ -10,10 +10,13 @@
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https: http://127.0.0.1:8769 http://localhost:8769; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Schneider · Practice Studio</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="chart.css" />
+    <link rel="stylesheet" href="vocal.css" />
     <script src="score-vendor/fflate-0.8.2.min.js" defer></script>
     <script src="score-vendor/stage-chart-core.js" defer></script>
     <script src="score-vendor/musicxml.js" defer></script>
@@ -31,9 +34,10 @@
       >
       <nav>
         <a href="../">Metrónomo Schneider</a
-        ><button id="help">Guía y atajos</button>
+        ><button id="openVocal">Registro vocal</button
+        ><button id="help">Guía</button>
       </nav>
-      <span class="private">Audio local · motor IA privado</span>
+      <span class="private">Audio y voz en tu dispositivo</span>
     </header>
     <div class="layout">
       <aside class="library">
@@ -64,14 +68,24 @@
         </div>
       </aside>
       <main>
-        <div class="eyebrow">TU SESIÓN DE PRÁCTICA</div>
+        <div class="session-heading">
+          <span class="eyebrow">TU SESIÓN DE PRÁCTICA</span
+          ><a id="edition-badge" href="trial.html">FULL · evaluación abierta</a>
+        </div>
+        <div id="trial-notice" role="note">
+          <strong>Prueba · una canción</strong
+          ><span
+            >Explora las ondas y crea tu chart. Los controles de audio se
+            muestran como vista previa.</span
+          ><a href="index.html">Ver Full de evaluación</a>
+        </div>
         <div class="song-heading">
           <div>
             <h1 id="title">Cada detalle cuenta.</h1>
             <p id="subtitle">Importa una pista y practica a tu ritmo.</p>
           </div>
           <button id="export-open" class="outline" data-loaded disabled>
-            Exportar audio
+            DESCARGAR
           </button>
         </div>
         <section class="wave-section" id="dropzone" aria-label="Forma de onda">
@@ -80,7 +94,11 @@
             ><span id="loop-status">Sin selección</span>
           </div>
           <div class="wave-container">
-            <canvas id="wave" aria-label="Forma de onda de la pista"></canvas>
+            <canvas
+              id="wave"
+              tabindex="0"
+              aria-label="Onda detallada. Usa las flechas para navegar."
+            ></canvas>
             <div id="empty-wave">
               <span class="sound-icon">▂ ▅ ▃ █ ▄ ▆ ▂</span>
               <p>Escucha de otra manera.</p>
@@ -88,6 +106,29 @@
                 >Arrastra un archivo o impórtalo desde tu biblioteca.</small
               >
             </div>
+          </div>
+          <div class="wave-tools">
+            <label
+              >Zoom
+              <input
+                id="wave-zoom"
+                type="range"
+                min="1"
+                max="32"
+                value="1"
+                step="1"
+                aria-label="Zoom de la onda"
+              /><output id="wave-zoom-value">1×</output></label
+            ><output id="wave-window">0:00 – 0:00</output
+            ><button id="wave-fit" title="Ver toda la canción">Encajar</button>
+          </div>
+          <div class="overview-label">CANCIÓN COMPLETA · toca para navegar</div>
+          <div class="wave-overview-container">
+            <canvas
+              id="wave-overview"
+              tabindex="0"
+              aria-label="Onda de toda la canción. Toca o usa las flechas para navegar."
+            ></canvas>
           </div>
           <div class="wave-times">
             <span>0:00</span><span id="duration">0:00</span>
@@ -345,6 +386,27 @@
             reproducir.</small
           >
         </section>
+        <section>
+          <label
+            >División del click<select id="clickRate">
+              <option value="0.5">½ · mitad</option>
+              <option value="1" selected>1× · normal</option>
+              <option value="2">2× · doble</option>
+            </select></label
+          ><label
+            >Desfase en segundos<input
+              id="clickOffset"
+              type="number"
+              min="-5"
+              max="5"
+              step="0.01"
+              value="0" /></label
+          ><button id="download-click" data-loaded disabled>
+            Descargar click WAV</button
+          ><small
+            >Ajusta BPM y desfase manualmente para alinear el pulso.</small
+          >
+        </section>
         <section class="session-tools">
           <h2>Respaldo de práctica</h2>
           <button id="save-session" data-loaded disabled>
@@ -382,6 +444,15 @@
         afinación, ecualización, canales y volumen; excluye el metrónomo.
       </p>
       <p>
+        La Prueba admite una canción en una biblioteca independiente. Full es
+        actualmente una evaluación abierta: el acceso comercial por cuentas no
+        está habilitado.
+      </p>
+      <p>
+        La barra espaciadora reproduce o pausa fuera de campos de escritura.
+        Dentro de letras y notas permite escribir espacios.
+      </p>
+      <p>
         Los archivos y las notas permanecen en tu dispositivo. El navegador
         puede liberar su almacenamiento: conserva tus originales y descarga
         respaldos.
@@ -395,21 +466,27 @@
         Requiere HTTPS o localhost y un navegador con AudioWorklet. La
         exportación procesada requiere AudioWorklet en OfflineAudioContext.
       </p>
-      <a href="vendor/NOTICE.txt">Créditos del motor de audio</a>
+      <a href="vendor/NOTICE.txt">Créditos de procesamiento en navegador</a>
     </dialog>
     <dialog id="export-dialog">
       <button class="close" data-close aria-label="Cerrar">×</button>
       <div class="eyebrow">LLEVA TU PRÁCTICA CONTIGO</div>
-      <h2>Exportar audio</h2>
+      <h2>Descargar</h2>
       <p>
-        Archivo WAV estéreo con tus ajustes actuales. El metrónomo y el
-        entrenador no se incluyen.
+        Descarga el original en su formato de origen o crea un WAV con tus
+        ajustes. El metrónomo y el entrenador no se incluyen.
       </p>
+      <button id="download-original">Original · formato de origen</button>
       <label class="check"
         ><input id="export-loop" type="checkbox" /> Exportar solo la selección
         A–B</label
       ><button id="export" class="primary">Crear y descargar WAV</button>
       <p id="export-status" role="status"></p>
+      <small
+        >WAV procesado disponible. Para MP3 o M4A, descarga el original si ya
+        tiene ese formato. Esta edición no incluye un conversor a
+        MP3/M4A.</small
+      >
     </dialog>
     <dialog id="mark-dialog">
       <button class="close" data-close aria-label="Cerrar">×</button>

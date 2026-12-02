@@ -1,13 +1,17 @@
-import { time, wav } from "./core.mjs";
-import { Waveform } from "./waveform.mjs";
-import { AlignedClick, clickBuffer } from "./click.mjs";
+import { time } from "./core.mjs";
 import {
   NOTES,
   chordLabel,
   transposeKey,
   navigateMarker,
-  anchorLyrics,
 } from "./chart-format.mjs";
+import {
+  SECTIONS,
+  readChart,
+  writeChart,
+  editText,
+  putChord,
+} from "./chart-document.mjs";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, className) => {
   const n = document.createElement(tag);
@@ -18,446 +22,327 @@ const el = (tag, text, className) => {
 export async function setupAdvanced(ctx) {
   const markup = await fetch(new URL("./advanced.html", import.meta.url)).then(
     (r) => {
-      if (!r.ok) throw Error("No se pudo cargar Audio Lab.");
+      if (!r.ok) throw Error("No se pudo abrir Chart Studio.");
       return r.text();
     },
   );
   const template = document.createElement("template");
   template.innerHTML = markup;
-  const toolbar = template.content.querySelector(".studio-toolbar");
-  $("title").closest(".song-heading").after(toolbar);
+  $("title")
+    .closest(".song-heading")
+    .after(template.content.querySelector(".studio-toolbar"));
   document.body.append(template.content);
-  for (const id of ["stems-dialog", "chords-dialog", "chart-dialog"]) {
-    const bar = el("div", undefined, "dialog-transport"),
-      play = el("button", "Reproducir"),
-      back = el("button", "−5 s"),
-      forward = el("button", "+5 s"),
-      position = el("output", "0:00.0");
-    play.className = "dialog-play";
-    play.onclick = ctx.protect(() => ctx.togglePlay());
-    back.onclick = ctx.protect(() => seek(ctx.engine.position() - 5));
-    forward.onclick = ctx.protect(() => seek(ctx.engine.position() + 5));
-    bar.append(back, play, forward, position);
-    $(id).querySelector("h2").after(bar);
-  }
-  const aligned = new AlignedClick(),
-    wave = new Waveform($("wave"));
-  let originalBuffer = null,
-    trackId = null,
-    bufferRef = null,
-    busy = false,
-    stemBuffers = new Map(),
-    mixLevels = {},
-    solo = null;
-  let connection = null;
-  try {
-    const raw = JSON.parse(sessionStorage.getItem("studio-engine") || "null");
-    if (raw) connection = validateConnection(raw);
-  } catch {}
-  function validateConnection(raw) {
-    const url = new URL(raw.url);
-    if (
-      !["127.0.0.1", "localhost"].includes(url.hostname) ||
-      url.protocol !== "http:" ||
-      url.port !== "8769" ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash ||
-      !/^[-_a-zA-Z0-9]{32,128}$/.test(raw.token || "")
-    )
-      throw Error("Archivo de conexión local inválido.");
-    return { url: url.origin, token: raw.token };
-  }
-  async function api(path, options = {}) {
-    if (!connection)
-      throw Error(
-        "Conecta el motor local en Stems → Motor local y privacidad.",
-      );
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
-    let r;
-    try {
-      r = await fetch(connection.url + path, {
-        ...options,
-        signal: controller.signal,
-        headers: {
-          Authorization: "Bearer " + connection.token,
-          ...options.headers,
-        },
-      });
-    } catch (error) {
-      throw Error(
-        error.name === "AbortError"
-          ? "El motor local no respondió en 15 segundos. Abre la versión local o comprueba que esté encendido."
-          : "No se pudo acceder al motor local desde este navegador. Usa la versión local conectada.",
-      );
-    } finally {
-      clearTimeout(timeout);
-    }
-
-    if (!r.ok) {
-      let msg;
+  const safe =
+    (fn) =>
+    async (...args) => {
       try {
-        msg = (await r.json()).detail;
-      } catch {}
-      throw Error(msg || `El motor respondió ${r.status}.`);
-    }
-    return r;
-  }
-  async function check() {
-    $("engine-state").textContent = "Comprobando conexión local…";
-    try {
-      const r = await api("/api/health").then((r) => r.json());
-      $("engine-state").textContent =
-        `Conectado · ${r.separator} · Whisper · procesamiento local`;
-      $("stem-progress").textContent = "Motor listo para procesar.";
-      return r;
-    } catch (error) {
-      $("engine-state").textContent = error.message;
-      throw error;
-    }
-  }
-
-  if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
-    const params = new URLSearchParams(location.hash.slice(1)),
-      raw = params.get("engine");
-    if (raw) {
-      try {
-        connection = validateConnection(JSON.parse(raw));
-        sessionStorage.setItem("studio-engine", JSON.stringify(connection));
-      } finally {
-        history.replaceState(null, "", location.pathname + location.search);
+        return await fn(...args);
+      } catch (error) {
+        const target = $("link-dialog").open
+          ? $("url-status")
+          : $("chart-progress");
+        target.textContent =
+          error.message || "No se pudo completar la operación.";
+        ctx.status(target.textContent, true);
       }
-    }
-  }
-  const safe = (fn) => ctx.protect(fn);
+    };
   const current = () => ctx.current,
     s = () => ctx.s;
+  let documentId = null,
+    source = null,
+    sections = [],
+    scoreStamp = "";
   function chart() {
     if (!current()) return null;
-    if (!current().chart)
-      current().chart = {
-        text: "",
-        key: current().analysis?.key || "C",
-        shift: 0,
-        notation: "american",
-        scores: [],
-      };
-    return current().chart;
+    return (current().chart ||= {
+      text: "",
+      key: current().analysis?.key || "C",
+      shift: 0,
+      notation: "american",
+      scores: [],
+    });
+  }
+  function loadDocument() {
+    const c = chart();
+    if (!c) return;
+    if (documentId !== current().id || source !== c.text) {
+      documentId = current().id;
+      source = c.text;
+      sections = readChart(c.text);
+    }
   }
   function save() {
     ctx.queueSave();
+  }
+  function saveDocument() {
+    chart().text = writeChart(sections);
+    source = chart().text;
+    save();
+    renderPreview();
   }
   async function seek(at) {
     if (s().loop && (at < s().a || at >= s().b))
       await ctx.change("loop", false);
     await ctx.engine.seek(at);
   }
-  function stateBusy(value) {
-    busy = value;
-    for (const id of ["separate", "analyze-song", "transcribe"])
-      $(id).disabled = value || !current();
+  const transport = el("div", undefined, "dialog-transport"),
+    play = el("button", "Reproducir"),
+    position = el("output", "0:00.0");
+  play.className = "dialog-play";
+  play.onclick = safe(() => ctx.togglePlay());
+  for (const [label, delta] of [
+    ["−5 s", -5],
+    ["+5 s", 5],
+  ]) {
+    const b = el("button", label);
+    b.onclick = safe(() => seek(ctx.engine.position() + delta));
+    transport.append(b);
   }
-  async function process(action) {
-    if (!current() || busy) return;
-    const target = current();
-    stateBusy(true);
-    try {
-      await check();
-      const form = new FormData();
-      form.append(
-        "audio",
-        action === "transcribe"
-          ? target.stems?.find((x) => x.name === "vocals")?.blob || target.blob
-          : target.blob,
-        target.name,
-      );
-      form.append("action", action);
-      form.append("profile", $("stem-quality").value);
-      const response = await api("/api/jobs", {
-        method: "POST",
-        body: form,
-      }).then((r) => r.json());
-      target.engineJob = response.id;
-      save();
-      for (;;) {
-        const job = await api("/api/jobs/" + response.id).then((r) => r.json());
-        $("stem-progress").textContent = job.stage;
-        $("chart-progress").textContent = job.stage;
-        ctx.status(job.stage);
-        if (job.status === "failed")
-          throw Error(job.error || "El procesamiento falló.");
-        if (job.status === "complete") {
-          if (action !== "transcribe" || !target.analysis)
-            target.analysis = job.result.analysis;
-          target.engineJob = response.id;
-          if (job.result.lyrics) {
-            target.lyrics = job.result.lyrics;
-            if (target.id === current()?.id) {
-              const c = chart();
-              if (
-                c.text &&
-                !confirm(
-                  "La transcripción está lista. ¿Reemplazar el texto actual del chart?",
-                )
-              ) {
-              } else c.text = autoText(target);
-            }
-          }
-          if (job.result.stems) {
-            const stems = [];
-            for (const stem of job.result.stems) {
-              const blob = await api(
-                `/api/jobs/${response.id}/files/${stem.file}`,
-              ).then((r) => r.blob());
-              stems.push({ ...stem, blob });
-            }
-            target.stems = stems;
-          }
-          await ctx.persist(target);
-          if (target.id === current()?.id) {
-            if (target.analysis.bpm > 0)
-              await ctx.change("bpm", target.analysis.bpm);
-            if (target.stems) await loadStemBuffers();
-            renderChords();
-            renderChart();
-            refresh();
-            save();
-          }
-          $("stem-progress").textContent =
-            "Procesamiento completado. Descarga tus stems o ajusta la mezcla.";
-          $("chart-progress").textContent = target.lyrics
-            ? "Transcripción lista. Revisa palabras, tiempos y sílabas sugeridos antes de usar el chart."
-            : "Análisis listo; acordes y tonalidad son estimaciones editables.";
-          ctx.status("Análisis completado y guardado en la pista.");
-          break;
-        }
-        await new Promise((r) => setTimeout(r, 1800));
-      }
-    } finally {
-      stateBusy(false);
-    }
+  transport.append(play, position);
+  $("chart-heading").after(transport);
+  function draw() {
+    play.textContent = ctx.engine.running ? "Pausar" : "Reproducir";
+    position.textContent = time(ctx.engine.position());
   }
-  function syllables(text) {
-    let rest = text,
-      result = [];
-    while (rest) {
-      const part = window.StageCore.firstSyllable(rest);
-      if (!part || part.length >= rest.length) {
-        result.push(rest);
-        break;
-      }
-      result.push(part);
-      rest = rest.slice(part.length);
-    }
-    return result.length ? result : [text];
+  function setStatus(message) {
+    $("chart-progress").textContent = message;
   }
-  function autoText(track) {
-    const words = track.lyrics?.words || [],
-      chords = track.analysis?.chords || [];
-    if (words.length) return anchorLyrics(words, chords, syllables);
-    return chords
-      .filter((c) => c.chord !== "N")
-      .map((c) => `[${c.chord}] `)
-      .join("");
-  }
-  async function loadStemBuffers() {
-    const target = current(),
-      nextBuffers = new Map(),
-      nextLevels = {};
-    if (!target?.stems?.length) {
-      stemBuffers.clear();
-      renderStems();
-      return;
-    }
-    await ctx.engine.init();
-    for (const stem of target.stems) {
-      nextBuffers.set(
-        stem.name,
-        await ctx.engine.ctx.decodeAudioData(await stem.blob.arrayBuffer()),
-      );
-      nextLevels[stem.name] = 1;
-    }
-    if (target.id !== current()?.id) return;
-    stemBuffers = nextBuffers;
-    mixLevels = nextLevels;
-    solo = null;
-    renderStems();
-  }
-
-  async function replaceBuffer(buffer) {
-    const running = ctx.engine.running,
-      position = ctx.engine.position();
-    ctx.engine.pause();
-    ctx.engine.buffer = buffer;
-    ctx.engine.offset = Math.min(position, buffer.duration - 0.01);
-    if (running) await ctx.engine.play(s());
-    bufferRef = null;
-    refresh();
-    ctx.syncMetro();
-  }
-  async function applyMix() {
-    if (!stemBuffers.size) return;
-    const buffers = [...stemBuffers],
-      first = buffers[0][1],
-      mix = ctx.engine.ctx.createBuffer(2, first.length, first.sampleRate);
-    for (const [name, buffer] of buffers) {
-      const level = solo && solo !== name ? 0 : (mixLevels[name] ?? 1);
-      for (let c = 0; c < 2; c++) {
-        const target = mix.getChannelData(c),
-          input = buffer.getChannelData(
-            Math.min(c, buffer.numberOfChannels - 1),
-          );
-        for (let i = 0; i < Math.min(target.length, input.length); i++)
-          target[i] += input[i] * level;
-      }
-    }
-    await replaceBuffer(mix);
-    ctx.status(
-      "Mezcla de stems activa. Los ajustes de tempo y afinación siguen aplicándose.",
-    );
-  }
-  function renderStems() {
-    $("stem-list").replaceChildren();
-    const labels = {
-      vocals: "Voz",
-      drums: "Batería",
-      bass: "Bajo",
-      other: "Acompañamiento",
-    };
-    for (const stem of current()?.stems || []) {
-      const row = el("div", undefined, "stem-row"),
-        name = el("strong", labels[stem.name] || stem.name),
-        details = el("small", stem.format || "WAV sin pérdida");
-      const slider = document.createElement("input");
-      slider.type = "range";
-      slider.min = 0;
-      slider.max = 150;
-      slider.value = (mixLevels[stem.name] ?? 1) * 100;
-      slider.setAttribute("aria-label", "Volumen de " + name.textContent);
-      slider.onchange = safe(async () => {
-        mixLevels[stem.name] = Number(slider.value) / 100;
-        await applyMix();
-      });
-      const soloButton = el("button", "Solo");
-      soloButton.setAttribute("aria-pressed", solo === stem.name);
-      soloButton.onclick = safe(async () => {
-        solo = solo === stem.name ? null : stem.name;
-        renderStems();
-        await applyMix();
-      });
-      const mute = el(
-        "button",
-        (mixLevels[stem.name] ?? 1) === 0 ? "Activar" : "Silenciar",
-      );
-      mute.onclick = safe(async () => {
-        mixLevels[stem.name] = (mixLevels[stem.name] ?? 1) === 0 ? 1 : 0;
-        renderStems();
-        await applyMix();
-      });
-      const down = el("button", "WAV");
-      down.onclick = () =>
-        ctx.download(stem.blob, `${current().name}-${stem.name}.wav`);
-      row.append(name, details, slider, soloButton, mute, down);
-      $("stem-list").append(row);
-    }
-    const has = !!current()?.stems?.length;
-    $("stems-download").disabled = !has;
-    $("restore-original").disabled = !has;
-    $("stems-delete").disabled = !current()?.engineJob;
-  }
-  function renderChords() {
-    $("chord-timeline").replaceChildren();
+  function renderPreview() {
     const c = chart();
-    for (const item of current()?.analysis?.chords || []) {
-      const row = el("div", undefined, "chord-event"),
-        jump = el(
-          "button",
-          `${time(item.start)} · ${chordLabel(item.chord, c)}`,
-        );
-      jump.onclick = safe(() => seek(item.start));
-      const input = document.createElement("input");
-      input.value = item.chord;
-      input.maxLength = 24;
-      input.setAttribute("aria-label", `Corregir acorde a ${time(item.start)}`);
-      input.onchange = () => {
-        if (!/^(?:N|[A-G][#b]?[A-Za-z0-9#b+()°ø/−-]*)$/.test(input.value)) {
-          input.value = item.chord;
+    if (!c) return;
+    $("detected-key").textContent = transposeKey(c.key, c.shift);
+    const preview = $("chart-preview");
+    preview.replaceChildren(
+      el("h3", current().name),
+      el("p", `${transposeKey(c.key, c.shift)} · ${s().bpm} BPM`, "chart-meta"),
+    );
+    if (!sections.some((x) => x.text))
+      preview.append(
+        el(
+          "p",
+          "Tu chart aparecerá aquí. Añade la letra y sus acordes.",
+          "chart-empty",
+        ),
+      );
+    sections.forEach((section) => {
+      if (section.label) preview.append(el("h4", section.label));
+      let offset = 0;
+      for (const line of section.text.split("\n")) {
+        const lineNode = el("div", undefined, "lyric-line");
+        const boundaries = new Set([0, line.length]);
+        section.anchors.forEach((a) => {
+          if (a.at >= offset && a.at <= offset + line.length) {
+            boundaries.add(a.at - offset);
+            boundaries.add(Math.min(line.length, a.end - offset));
+          }
+        });
+        section.bold.forEach((a) => {
+          if (a.at >= offset && a.at <= offset + line.length) {
+            boundaries.add(a.at - offset);
+            boundaries.add(Math.min(line.length, a.end - offset));
+          }
+        });
+        const points = [...boundaries].sort((a, b) => a - b);
+        for (let i = 0; i < points.length; i++) {
+          const at = offset + points[i],
+            anchor = section.anchors.find((a) => a.at === at);
+          if (i === points.length - 1 && !anchor) continue;
+          const text = line.slice(points[i], points[i + 1] ?? points[i]),
+            piece = el("span", undefined, "lyric-piece");
+          piece.append(
+            el(
+              "span",
+              anchor ? chordLabel(anchor.chord, c) : "\u00a0",
+              "chart-chord",
+            ),
+          );
+          const bold =
+            section.anchors.some((a) => at >= a.at && at < a.end) ||
+            section.bold.some((a) => at >= a.at && at < a.end);
+          piece.append(el(bold ? "strong" : "span", text));
+          lineNode.append(piece);
+        }
+        preview.append(lineNode);
+        offset += line.length + 1;
+      }
+    });
+  }
+  function renderSections() {
+    $("chart-sections").replaceChildren();
+    sections.forEach((section, index) => {
+      const block = el("article", undefined, "chart-section-card"),
+        head = el("div", undefined, "section-card-heading");
+      const type = el("select"),
+        number = el("input");
+      const parsed = section.label.match(/^(.*?)\s+(\d+)$/),
+        name = parsed ? parsed[1] : section.label;
+      for (const label of [
+        ...new Set([...SECTIONS, ...(name ? [name] : [])]),
+      ]) {
+        const o = el("option", label);
+        o.value = label;
+        type.append(o);
+      }
+      type.value = name || "Verso";
+      type.setAttribute("aria-label", `Sección ${index + 1}`);
+      number.type = "number";
+      number.min = "1";
+      number.max = "99";
+      number.value = parsed ? parsed[2] : "";
+      number.placeholder = "N.º";
+      number.setAttribute("aria-label", "Número de sección");
+      const rename = () => {
+        section.label =
+          type.value +
+          (number.value
+            ? " " + Math.max(1, Math.min(99, Number(number.value)))
+            : "");
+        saveDocument();
+      };
+      type.onchange = rename;
+      number.onchange = rename;
+      head.append(type, number);
+      for (const [label, delta] of [
+        ["↑", -1],
+        ["↓", 1],
+      ]) {
+        const b = el("button", label);
+        b.title = delta < 0 ? "Subir sección" : "Bajar sección";
+        b.setAttribute("aria-label", b.title);
+        b.disabled = index + delta < 0 || index + delta >= sections.length;
+        b.onclick = () => {
+          [sections[index], sections[index + delta]] = [
+            sections[index + delta],
+            sections[index],
+          ];
+          saveDocument();
+          renderSections();
+        };
+        head.append(b);
+      }
+      const remove = el("button", "Quitar");
+      remove.onclick = () => {
+        if (
+          (section.text || section.anchors.length) &&
+          !confirm("¿Quitar esta sección y su contenido?")
+        )
+          return;
+        sections.splice(index, 1);
+        if (!sections.length) sections = readChart("");
+        saveDocument();
+        renderSections();
+      };
+      head.append(remove);
+      const input = el("textarea");
+      input.rows = 5;
+      input.maxLength = 100000;
+      input.value = section.text;
+      input.placeholder = "Escribe o pega aquí la letra de esta sección…";
+      input.setAttribute(
+        "aria-label",
+        "Letra de " + (section.label || `sección ${index + 1}`),
+      );
+      input.oninput = () => {
+        if (
+          sections.reduce((sum, x) => sum + x.text.length, 0) -
+            section.text.length +
+            input.value.length >
+          95000
+        ) {
+          input.value = section.text;
+          setStatus("El chart admite hasta 95.000 caracteres de letra.");
           return;
         }
-        item.chord = input.value;
-        save();
-        renderChords();
+        editText(section, input.value);
+        saveDocument();
+        renderAnchors();
       };
-      row.append(
-        jump,
-        input,
-        el("small", `Confianza ${Math.round((item.confidence || 0) * 100)}%`),
+      const tools = el("div", undefined, "section-chord-tools"),
+        chord = el("input");
+      chord.placeholder = "Cmaj7";
+      chord.maxLength = 24;
+      chord.value = "C";
+      chord.setAttribute(
+        "aria-label",
+        "Acorde americano para " + (section.label || "sección"),
       );
-      $("chord-timeline").append(row);
-    }
-    if (!$("chord-timeline").children.length)
-      $("chord-timeline").append(
-        el("p", "Analiza la canción para obtener el mapa de acordes."),
-      );
-  }
-  function plainFormat(parent, text) {
-    for (const part of text.split(/(\*\*[^*]+\*\*|_[^_]+_)/g)) {
-      if (/^\*\*.*\*\*$/.test(part))
-        parent.append(el("strong", part.slice(2, -2)));
-      else if (/^_.*_$/.test(part)) parent.append(el("em", part.slice(1, -1)));
-      else parent.append(document.createTextNode(part));
-    }
+      const selection = () => {
+        const at = input.selectionStart;
+        let end = input.selectionEnd;
+        if (end === at && at < section.text.length) {
+          const word =
+            section.text.slice(at).match(/^\S+/)?.[0] || section.text[at];
+          end = at + (window.StageCore?.firstSyllable(word) || word).length;
+        }
+        return { at, end };
+      };
+      const insert = el("button", "Poner acorde");
+      insert.title =
+        "Selecciona una sílaba en la letra y coloca el acorde encima";
+      insert.onclick = safe(() => {
+        const { at, end } = selection();
+        putChord(section, at, end, chord.value.trim());
+        saveDocument();
+        renderAnchors();
+        setStatus("Acorde colocado. La sílaba aparece en negrita en el chart.");
+        input.focus();
+        input.setSelectionRange(at, end);
+      });
+      const bold = el("button", "Negrita");
+      bold.onclick = () => {
+        const { at, end } = selection();
+        if (at === end) return;
+        const existing = section.bold.findIndex(
+          (a) => a.at === at && a.end === end,
+        );
+        if (existing >= 0) section.bold.splice(existing, 1);
+        else section.bold.push({ at, end });
+        saveDocument();
+        input.focus();
+        input.setSelectionRange(at, end);
+      };
+      tools.append(chord, insert, bold);
+      const anchors = el("div", undefined, "section-chord-list");
+      function renderAnchors() {
+        anchors.replaceChildren();
+        for (const anchor of section.anchors) {
+          const token = section.text.slice(anchor.at, anchor.end) || "final",
+            b = el(
+              "button",
+              `${chordLabel(anchor.chord, chart())} · ${token} ×`,
+            );
+          b.title = "Quitar este acorde";
+          b.setAttribute(
+            "aria-label",
+            `Quitar acorde ${anchor.chord} sobre ${token}`,
+          );
+          b.onclick = () => {
+            section.anchors = section.anchors.filter((a) => a !== anchor);
+            saveDocument();
+            renderAnchors();
+          };
+          anchors.append(b);
+        }
+      }
+      renderAnchors();
+      block.append(head, input, tools, anchors);
+      $("chart-sections").append(block);
+    });
   }
   function renderChart() {
     const c = chart();
     if (!c) return;
-    $("chart-text").value = c.text;
+    loadDocument();
     $("chart-key").value = c.key;
     $("chart-shift").value = c.shift;
     $("chart-notation").value = c.notation;
-    const preview = $("chart-preview");
-    preview.replaceChildren();
-    preview.append(
-      el("h3", current().name),
-      el(
-        "p",
-        `${transposeKey(c.key, c.shift)} · ${current().analysis?.bpm || s().bpm} BPM`,
-        "chart-meta",
-      ),
-    );
-    for (const line of c.text.split("\n")) {
-      const heading = line.match(/^(?:\{comment:\s*(.*?)\}|##?\s+(.*))$/);
-      if (heading) {
-        preview.append(el("h4", heading[1] || heading[2]));
-        continue;
-      }
-      const lineNode = el("div", undefined, "lyric-line");
-      for (const token of window.StageCore.parseChordLine(line)) {
-        if (token.type === "space") {
-          lineNode.append(document.createTextNode(token.text));
-          continue;
-        }
-        const word = el("span", undefined, "lyric-word");
-        for (const part of token.parts) {
-          const piece = el("span", undefined, "lyric-piece"),
-            chord = el(
-              "span",
-              part.chord === null ? "\u00a0" : chordLabel(part.chord, c),
-              "chart-chord",
-            );
-          piece.append(chord);
-          const txt = el(part.emphasis ? "strong" : "span");
-          plainFormat(txt, part.text);
-          piece.append(txt);
-          word.append(piece);
-        }
-        lineNode.append(word);
-      }
-      preview.append(lineNode);
+    renderSections();
+    renderPreview();
+    const stamp = JSON.stringify([current().id, c.shift, c.key, c.scores]);
+    if (stamp !== scoreStamp) {
+      scoreStamp = stamp;
+      renderScores();
     }
-    renderScores();
   }
   let scoreGeneration = 0,
     displays = [];
@@ -538,307 +423,92 @@ export async function setupAdvanced(ctx) {
       }
     }
   }
+
   function refresh() {
-    if (current()?.id !== trackId) {
-      trackId = current()?.id;
-      originalBuffer = ctx.engine.buffer;
-      bufferRef = null;
-      stemBuffers.clear();
-      mixLevels = {};
-      solo = null;
-      if (current()?.stems?.length)
-        loadStemBuffers().catch((e) => ctx.status(e.message, true));
-      renderStems();
-      renderChords();
-      if ($("chart-dialog").open) renderChart();
-    }
-    if (ctx.engine.buffer !== bufferRef) {
-      bufferRef = ctx.engine.buffer;
-      wave.load(bufferRef);
-    }
-    const analysis = current()?.analysis;
-    $("detected-bpm").textContent = analysis?.bpm ? `${analysis.bpm} BPM` : "—";
-    $("detected-key").textContent = analysis?.key
-      ? transposeKey(analysis.key, s().pitch)
-      : "—";
-    $("analysis-state").textContent = analysis
-      ? "Estimación editable"
-      : "Sin analizar";
-    $("current-chord").textContent = chordLabel(
-      analysis?.chords?.filter((c) => c.start <= ctx.engine.position()).at(-1)
-        ?.chord || "N",
-      { shift: s().pitch },
-    );
-    $("analyze-song").disabled = busy || !current();
-  }
-  function draw() {
-    document.querySelectorAll(".dialog-transport").forEach((bar) => {
-      bar.querySelector(".dialog-play").textContent = ctx.engine.running
-        ? "Pausar"
-        : "Reproducir";
-      bar.querySelector("output").textContent = time(ctx.engine.position());
-    });
-    if (ctx.engine.buffer !== bufferRef) {
-      bufferRef = ctx.engine.buffer;
-      wave.load(bufferRef);
-    }
-    wave.draw({
-      position: ctx.engine.position(),
-      marks: s().marks,
-      loop: s().loop,
-      a: s().a,
-      b: s().b,
-      beats: current()?.analysis?.beats || [],
-    });
+    const c = chart();
+    $("detected-bpm").textContent = current() ? `${s().bpm} BPM` : "—";
+    $("detected-key").textContent = c ? transposeKey(c.key, c.shift) : "—";
+    $("chart-open").disabled = !current();
+    if ($("chart-dialog").open) renderChart();
     const active = current()
-      ?.analysis?.chords?.filter((c) => c.start <= ctx.engine.position())
+      ?.analysis?.chords?.filter(
+        (c) =>
+          c.start <= ctx.engine.position() && c.end > ctx.engine.position(),
+      )
       .at(-1);
     $("current-chord").textContent = active
       ? chordLabel(active.chord, { shift: s().pitch })
       : "—";
   }
-  function wrapSelection(prefix, suffix = prefix) {
-    const input = $("chart-text"),
-      c = chart(),
-      start = input.selectionStart,
-      end = input.selectionEnd;
-    c.text =
-      c.text.slice(0, start) +
-      prefix +
-      c.text.slice(start, end) +
-      suffix +
-      c.text.slice(end);
-    save();
-    renderChart();
-    input.focus();
-  }
   const libraryImport = el("button", "Importar desde enlace", "library-link");
   libraryImport.onclick = () => $("link-dialog").showModal();
   $("files").closest("label").after(libraryImport);
   const markerNav = el("div", undefined, "marker-navigation");
-  const prev = el("button", "Marca anterior"),
-    next = el("button", "Marca siguiente");
-  for (const [button, direction] of [
-    [prev, -1],
-    [next, 1],
+  for (const [label, direction] of [
+    ["Marca anterior", -1],
+    ["Marca siguiente", 1],
   ]) {
-    button.dataset.loaded = "";
-    button.disabled = !current();
-    button.onclick = safe(async () => {
-      const m = navigateMarker(s().marks, ctx.engine.position(), direction);
-      if (m) {
-        await seek(m.at);
-        ctx.status(`Marca: ${m.name}`);
+    const b = el("button", label);
+    b.dataset.loaded = "";
+    b.disabled = !current();
+    b.onclick = safe(async () => {
+      const mark = navigateMarker(s().marks, ctx.engine.position(), direction);
+      if (mark) {
+        await seek(mark.at);
+        ctx.status(`Marca: ${mark.name}`);
       } else ctx.status("Añade marcas para navegar entre pasajes.");
     });
-    markerNav.append(button);
+    markerNav.append(b);
   }
   const chordNow = el("strong", "—");
   chordNow.id = "current-chord";
-  chordNow.setAttribute("aria-label", "Acorde actual");
+  chordNow.setAttribute("aria-label", "Acorde actual guardado");
   markerNav.append(chordNow);
   $("marks").before(markerNav);
-  const waveTools = el("div", undefined, "wave-tools"),
-    zoomLabel = el("label", "Zoom"),
-    zoom = document.createElement("input");
-  zoom.type = "range";
-  zoom.min = 1;
-  zoom.max = 16;
-  zoom.step = 1;
-  zoom.value = 1;
-  zoom.setAttribute("aria-label", "Ampliación de onda");
-  zoom.oninput = () => {
-    wave.zoom = Number(zoom.value);
-    wave.start = Math.max(
-      0,
-      ctx.engine.position() - (wave.duration / wave.zoom) * 0.3,
-    );
-    draw();
-  };
-  zoomLabel.append(zoom);
-  const fit = el("button", "Ver toda la pista");
-  fit.onclick = () => {
-    zoom.value = 1;
-    wave.zoom = 1;
-    wave.start = 0;
-    draw();
-  };
-  waveTools.append(zoomLabel, fit);
-  $("dropzone").append(waveTools);
-  const metroPanel = $("bpm").closest("section"),
-    rateLabel = el("label", "División del click"),
-    rate = document.createElement("select");
-  rate.id = "click-rate";
-  for (const [value, label] of [
-    [0.5, "½ · mitad"],
-    [1, "1× · pulso original"],
-    [2, "2× · doble"],
-  ]) {
-    const option = el("option", label);
-    option.value = value;
-    rate.append(option);
-  }
-  rate.value = 1;
-  rate.onchange = safe(() => ctx.change("clickRate", Number(rate.value)));
-  rateLabel.append(rate);
-  const offsetLabel = el("label", "Desfase del click (s)"),
-    offset = document.createElement("input");
-  offset.id = "click-offset";
-  offset.type = "number";
-  offset.min = -5;
-  offset.max = 5;
-  offset.step = 0.01;
-  offset.value = 0;
-  offset.onchange = safe(() => ctx.change("clickOffset", Number(offset.value)));
-  offsetLabel.append(offset);
-  const clickDownload = el("button", "Descargar click track WAV");
-  clickDownload.dataset.loaded = "";
-  clickDownload.disabled = !current();
-  clickDownload.onclick = safe(async () => {
-    await ctx.engine.init();
-    const duration = originalBuffer.duration,
-      beats =
-        s().clickUseMap && current().analysis?.beats?.length
-          ? current().analysis.beats
-          : Array.from(
-              { length: Math.ceil((duration * s().bpm) / 60) },
-              (_, i) => (i * 60) / s().bpm,
-            ),
-      buffer = clickBuffer(
-        ctx.engine.ctx,
-        beats,
-        duration,
-        s().clickRate,
-        s().clickOffset,
-        s().beats,
-      );
-    const transformed = await ctx.renderAudio(
-      buffer,
-      {
-        ...s(),
-        pitch: 0,
-        cents: 0,
-        eq: [0, 0, 0, 0, 0],
-        mode: "stereo",
-        pan: 0,
-        volume: 100,
-      },
-      0,
-      duration,
-    );
-    ctx.download(wav(transformed), `${current().name}-click.wav`);
-  });
-  const mapLabel = el("label", undefined, "check"),
-    useMap = document.createElement("input");
-  useMap.type = "checkbox";
-  useMap.id = "click-use-map";
-  useMap.checked = true;
-  useMap.onchange = safe(() => ctx.change("clickUseMap", useMap.checked));
-  mapLabel.append(useMap, document.createTextNode("Seguir pulsos detectados"));
-  metroPanel.append(mapLabel, rateLabel, offsetLabel, clickDownload);
-  const original = el("button", "Descargar audio original");
-  original.dataset.loaded = "";
-  original.disabled = !current();
-  original.onclick = () => ctx.download(current().blob, current().name);
-  $("export-dialog").append(original);
+
   for (const note of NOTES)
     for (const suffix of ["", "m"]) {
-      const option = el("option", note + suffix);
-      option.value = note + suffix;
-      $("chart-key").append(option);
+      const o = el("option", note + suffix);
+      o.value = note + suffix;
+      $("chart-key").append(o);
     }
-  for (let i = -12; i <= 12; i++) {
+  for (let i = 12; i >= -12; i--) {
     const o = el("option", `${i > 0 ? "+" : ""}${i} semitonos`);
     o.value = i;
     $("chart-shift").append(o);
   }
-  for (const id of ["stems", "chords", "chart"])
-    $(id + "-open").onclick = () => {
-      if (id === "stems") renderStems();
-      if (id === "chords") renderChords();
-      if (id === "chart") renderChart();
-      $(id + "-dialog").showModal();
-    };
-  document
-    .querySelectorAll(".studio-dialog [data-close],#link-dialog [data-close]")
-    .forEach((b) => (b.onclick = () => b.closest("dialog").close()));
-  $("engine-connection").onchange = safe(async (e) => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    if (file.size > 4096) throw Error("Archivo de conexión demasiado grande.");
-    connection = validateConnection(JSON.parse(await file.text()));
-    sessionStorage.setItem("studio-engine", JSON.stringify(connection));
-    await check();
-  });
-  $("engine-check").onclick = safe(check);
-  $("analyze-song").onclick = safe(() => process("analyze"));
-  $("separate").onclick = safe(() => process("separate"));
-  $("transcribe").onclick = safe(() => process("transcribe"));
-  $("restore-original").onclick = safe(() => replaceBuffer(originalBuffer));
-  $("stems-download").onclick = safe(async () => {
-    const files = {};
-    for (const stem of current()?.stems || [])
-      files[stem.name + ".wav"] = new Uint8Array(await stem.blob.arrayBuffer());
-    const blob = await new Promise((resolve, reject) =>
-      window.fflate.zip(files, { level: 0 }, (err, data) =>
-        err
-          ? reject(err)
-          : resolve(new Blob([data], { type: "application/zip" })),
-      ),
-    );
-    ctx.download(blob, `${current().name}-stems.zip`);
-  });
-  $("stems-delete").onclick = safe(async () => {
-    const id = current()?.engineJob;
-    if (!id) return;
-    await api("/api/jobs/" + id, { method: "DELETE" });
-    delete current().engineJob;
-    save();
-    renderStems();
-    $("stem-progress").textContent =
-      "Trabajo eliminado del motor. Los stems descargados en esta biblioteca se conservan.";
-  });
-  $("chords-to-chart").onclick = () => {
-    $("chords-dialog").close();
+  for (const label of SECTIONS) {
+    const o = el("option", label);
+    o.value = label;
+    $("section-type").append(o);
+  }
+  $("section-type").value = "Verso";
+  $("chart-open").onclick = () => {
+    if (!current()) return;
     renderChart();
     $("chart-dialog").showModal();
   };
-  $("auto-chart").onclick = () => {
-    const c = chart();
-    if (
-      c.text &&
-      !confirm("¿Reemplazar el texto por un chart nuevo del análisis?")
-    )
+  document
+    .querySelectorAll(".studio-dialog [data-close],#link-dialog [data-close]")
+    .forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+  $("chart-section").onclick = () => {
+    if (sections.length >= 200) {
+      setStatus("Máximo 200 secciones por chart.");
       return;
-    c.text = autoText(current());
-    save();
-    renderChart();
+    }
+    sections.push({
+      label:
+        $("section-type").value +
+        " " +
+        Math.max(1, Math.min(99, Number($("section-number").value) || 1)),
+      text: "",
+      anchors: [],
+      bold: [],
+    });
+    saveDocument();
+    renderSections();
+    $("chart-sections").lastElementChild.querySelector("textarea").focus();
   };
-  $("chart-text").oninput = () => {
-    chart().text = $("chart-text").value;
-    save();
-    const position = $("chart-text").selectionStart;
-    renderChart();
-    $("chart-text").setSelectionRange(position, position);
-  };
-  $("chart-bold").onclick = () => wrapSelection("**");
-  $("chart-section").onclick = () => wrapSelection("\n{comment: ", "}\n");
-  $("insert-chord").onclick = safe(() => {
-    const input = $("chart-text"),
-      c = chart(),
-      result = window.StageCore.insertSyllableChord(
-        c.text,
-        input.selectionStart,
-        input.selectionEnd,
-        $("manual-chord").value,
-      );
-    c.text = result.text;
-    save();
-    renderChart();
-    input.focus();
-    input.setSelectionRange(result.selectionStart, result.selectionStart);
-  });
   $("chart-key").onchange = () => {
     chart().key = $("chart-key").value;
     save();
@@ -855,16 +525,49 @@ export async function setupAdvanced(ctx) {
     save();
     renderChart();
   });
+  $("chart-audio-link").onchange = safe(async () => {
+    if ($("chart-audio-link").checked) await ctx.change("pitch", chart().shift);
+  });
+  $("chart-view").onclick = () => {
+    const on = $("chart-dialog").classList.toggle("chart-reading");
+    $("chart-view").setAttribute("aria-pressed", on);
+    $("chart-view").textContent = on ? "Editar chart" : "Solo lectura";
+  };
+  $("chart-file").onchange = safe(async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 512000) throw Error("Máximo 500 KB por letra o ChordPro.");
+    const text = await file.text();
+    if (text.length > 95000) throw Error("El chart supera 95.000 caracteres.");
+    if (
+      chart().text &&
+      !confirm("¿Reemplazar el chart actual por este archivo?")
+    )
+      return;
+    chart().text = text;
+    source = null;
+    save();
+    renderChart();
+    setStatus(
+      "Archivo importado. Revisa las secciones y los acordes antes de usarlo.",
+    );
+  });
   $("chart-download").onclick = () => {
     const c = chart();
-    const text =
-      `{title: ${current().name}}\n{key: ${transposeKey(c.key, c.shift)}}\n` +
-      c.text.replace(
-        /\[([^\]]+)\]/g,
-        (_, chord) => "[" + chordLabel(chord, c) + "]",
-      );
+    const header = `{title: ${current().name.replace(/[{}\r\n]/g, "")}}\n{key: ${transposeKey(c.key, c.shift)}}\n`;
     ctx.download(
-      new Blob([text], { type: "text/plain;charset=utf-8" }),
+      new Blob(
+        [
+          header +
+            c.text.replace(
+              /\[([^\]]+)\]/g,
+              (_, chord) =>
+                "[" + chordLabel(chord, { ...c, notation: "american" }) + "]",
+            ),
+        ],
+        { type: "text/plain;charset=utf-8" },
+      ),
       `${current().name}.cho`,
     );
   };
@@ -930,16 +633,5 @@ export async function setupAdvanced(ctx) {
     $("url-status").textContent =
       "Descarga finalizada. Comprueba el resultado de la importación en la biblioteca.";
   });
-  return {
-    refresh,
-    draw,
-    seekWave: (e) => seek(wave.at(e.clientX)),
-    seek,
-    syncMetro: () => aligned.start(ctx.engine, s(), current()?.analysis),
-    syncControls: () => {
-      $("click-use-map").checked = s().clickUseMap;
-      $("click-rate").value = s().clickRate;
-      $("click-offset").value = s().clickOffset;
-    },
-  };
+  return { refresh, draw, seek, syncControls: () => {}, syncMetro: () => {} };
 }

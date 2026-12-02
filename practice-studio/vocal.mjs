@@ -1,0 +1,475 @@
+import {
+  detectPitch,
+  midiLabel,
+  midiToHz,
+  VocalRangeTracker,
+  fittingTranspositions,
+} from "./pitch.mjs";
+
+const HISTORY_KEY = "schneider-vocal-history-v1";
+export function setupVocal() {
+  if (document.querySelector("#vocal-dialog")) return;
+  const dialog = document.createElement("dialog");
+  dialog.id = "vocal-dialog";
+  dialog.className = "studio-dialog vocal-dialog";
+  dialog.setAttribute("aria-labelledby", "vocal-title");
+  dialog.innerHTML = `<button class="close" id="vocal-close" aria-label="Cerrar registro vocal">×</button>
+    <div class="eyebrow">VOICE LAB · EN TU DISPOSITIVO</div><h2 id="vocal-title">Registro vocal</h2>
+    <p>Canta una nota cómoda y sostenla. Explora graves y agudos sin forzar: cada nota necesita mantenerse 350 ms para entrar en tu registro.</p>
+    <div class="vocal-controls"><button id="vocal-start" class="primary">Activar micrófono</button><button id="vocal-stop" disabled>Detener</button><button id="vocal-reset">Nuevo registro</button><label>Micrófono <select id="vocal-device"><option value="">Predeterminado</option></select></label></div>
+    <p id="vocal-status" role="status" aria-live="polite">El micrófono está apagado. Tu voz no se graba ni se envía a la nube.</p>
+    <div class="vocal-meter"><div><span>NOTA ACTUAL</span><strong id="vocal-note">—</strong><output id="vocal-hz">Sin señal</output></div><div><span>AFINACIÓN</span><strong id="vocal-cents">—</strong><meter id="vocal-tuning" min="-50" max="50" value="0" aria-label="Desviación en cents"></meter><output id="vocal-stability">Sostén una nota</output></div></div>
+    <canvas id="vocal-trace" height="140" aria-label="Historial visual de las últimas notas detectadas" role="img"></canvas>
+    <div class="vocal-range"><div><span>GRAVE</span><strong id="vocal-low">—</strong><button id="vocal-capture-low">Fijar grave actual</button></div><div><span>EXTENSIÓN</span><strong id="vocal-span">—</strong><button id="vocal-save">Guardar resultado</button></div><div><span>AGUDO</span><strong id="vocal-high">—</strong><button id="vocal-capture-high">Fijar agudo actual</button></div></div>
+    <p class="vocal-hint">Extensión observada, no clasificación de voz ni tesitura cómoda. El ruido, otros instrumentos y los altavoces pueden alterar la medición. Usa una sola voz y auriculares.</p>
+    <details open><summary>Teclado de referencia</summary><label>Octava <select id="vocal-octave"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></label><div id="vocal-keyboard" class="vocal-keyboard"></div><p id="vocal-target">Toca una nota para escucharla. La captura se pausa mientras suena.</p></details>
+    <details><summary>Adaptar una melodía a tu registro</summary><p>Introduce las notas extremas de la melodía que conoces. Esto compara intervalos; no analiza una canción ni determina tu comodidad vocal.</p><div class="vocal-controls"><label>Grave de melodía <select id="vocal-song-low"></select></label><label>Agudo de melodía <select id="vocal-song-high"></select></label><button id="vocal-fit">Calcular transporte</button></div><p id="vocal-fit-result" role="status"></p></details>
+    <details><summary>Mis registros guardados</summary><div id="vocal-history"></div><div class="vocal-controls"><button id="vocal-export">Descargar registros</button><button id="vocal-clear-history">Borrar historial</button></div></details>`;
+  document.body.append(dialog);
+  const $ = (id) => dialog.querySelector("#" + id),
+    tracker = new VocalRangeTracker();
+  let ctx = null,
+    source = null,
+    analyser = null,
+    stream = null,
+    frame = 0,
+    sequence = 0,
+    running = false,
+    pending = false,
+    current = null,
+    lowOverride = null,
+    highOverride = null,
+    lastSample = 0,
+    muteUntil = 0,
+    lastAnnouncement = 0;
+  const trace = [];
+  let history = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    if (Array.isArray(saved))
+      history = saved
+        .filter(
+          (x) =>
+            x &&
+            Number.isInteger(x.low) &&
+            Number.isInteger(x.high) &&
+            x.low >= 0 &&
+            x.high <= 127 &&
+            x.low <= x.high &&
+            typeof x.date === "string" &&
+            x.date.length < 80,
+        )
+        .slice(0, 20);
+  } catch {
+    /* Invalid private history does not prevent a new measurement. */
+  }
+  const status = (message) => {
+    $("vocal-status").textContent = message;
+  };
+  const range = () => ({
+    low: lowOverride ?? tracker.low,
+    high: highOverride ?? tracker.high,
+  });
+  function showRange() {
+    const { low, high } = range();
+    $("vocal-low").textContent = midiLabel(low);
+    $("vocal-high").textContent = midiLabel(high);
+    $("vocal-span").textContent =
+      low !== null && high !== null && high >= low
+        ? `${Math.floor((high - low) / 12)} oct · ${(high - low) % 12} st`
+        : "—";
+  }
+  function showHistory() {
+    const root = $("vocal-history");
+    root.replaceChildren();
+    if (!history.length) {
+      root.textContent = "Aún no hay registros guardados.";
+      return;
+    }
+    for (const item of history) {
+      const line = document.createElement("p");
+      line.textContent = `${new Date(item.date).toLocaleString()} · ${midiLabel(item.low)} – ${midiLabel(item.high)} · ${item.high - item.low} semitonos`;
+      root.append(line);
+    }
+  }
+  function saveHistory() {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      return true;
+    } catch {
+      status(
+        "No se pudo guardar en este navegador. Descarga tus registros para conservarlos.",
+      );
+      return false;
+    }
+  }
+  function drawTrace() {
+    const canvas = $("vocal-trace"),
+      width = canvas.clientWidth,
+      height = 140,
+      ratio = Math.min(2, devicePixelRatio || 1);
+    if (!width) return;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    const g = canvas.getContext("2d");
+    g.scale(ratio, ratio);
+    g.fillStyle = "#111a31";
+    g.fillRect(0, 0, width, height);
+    const values = trace.filter(Number.isFinite),
+      min = Math.min(48, ...values) - 2,
+      max = Math.max(72, ...values) + 2;
+    const y = (n) => height - 14 - ((n - min) / (max - min)) * (height - 28);
+    g.font = "11px system-ui";
+    for (let n = Math.ceil(min / 12) * 12; n <= max; n += 12) {
+      g.fillStyle = "#a9bdd5";
+      g.fillText(midiLabel(n), 5, y(n) - 3);
+      g.strokeStyle = "#a9bdd522";
+      g.beginPath();
+      g.moveTo(30, y(n));
+      g.lineTo(width, y(n));
+      g.stroke();
+    }
+    g.strokeStyle = "#5fe4ee";
+    g.lineWidth = 2;
+    g.beginPath();
+    let connected = false;
+    trace.forEach((n, i) => {
+      if (n === null) {
+        connected = false;
+        return;
+      }
+      const x = 35 + (i / 119) * (width - 40);
+      if (connected) g.lineTo(x, y(n));
+      else g.moveTo(x, y(n));
+      connected = true;
+    });
+    g.stroke();
+  }
+  async function refreshDevices() {
+    try {
+      const devices = await navigator.mediaDevices?.enumerateDevices();
+      if (!devices) return;
+      const selected = $("vocal-device").value;
+      $("vocal-device").replaceChildren(new Option("Predeterminado", ""));
+      devices
+        .filter((x) => x.kind === "audioinput")
+        .forEach((d, i) =>
+          $("vocal-device").add(
+            new Option(d.label || `Micrófono ${i + 1}`, d.deviceId),
+          ),
+        );
+      if ([...$("vocal-device").options].some((x) => x.value === selected))
+        $("vocal-device").value = selected;
+    } catch {
+      /* Device labels may be hidden until permission is granted. */
+    }
+  }
+  function stop(message) {
+    sequence++;
+    running = false;
+    pending = false;
+    cancelAnimationFrame(frame);
+    stream?.getTracks().forEach((track) => track.stop());
+    stream = null;
+    try {
+      source?.disconnect();
+      analyser?.disconnect();
+    } catch {
+      /* Already detached. */
+    }
+    source = analyser = null;
+    const previous = ctx;
+    ctx = null;
+    if (previous && previous.state !== "closed")
+      previous.close().catch(() => {});
+    tracker.update(null, performance.now());
+    current = null;
+    $("vocal-start").disabled = false;
+    $("vocal-stop").disabled = true;
+    $("vocal-device").disabled = false;
+    $("vocal-stability").textContent = "Micrófono apagado";
+    if (message) status(message);
+  }
+  async function start() {
+    if (running || pending) return;
+    if (!isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      status(
+        "El micrófono requiere HTTPS y un navegador compatible. Abre la versión publicada en Safari o Chrome.",
+      );
+      return;
+    }
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) {
+      status("Este navegador no ofrece análisis de audio.");
+      return;
+    }
+    const token = ++sequence;
+    pending = true;
+    $("vocal-start").disabled = true;
+    $("vocal-stop").disabled = false;
+    $("vocal-device").disabled = true;
+    status("Autoriza el micrófono para comenzar. Puedes cancelar con Detener.");
+    try {
+      ctx = new Context();
+      await ctx.resume();
+      const device = $("vocal-device").value;
+      const requested = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          ...(device ? { deviceId: { exact: device } } : {}),
+        },
+        video: false,
+      });
+      if (token !== sequence || !dialog.open) {
+        requested.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      stream = requested;
+      source = ctx.createMediaStreamSource(stream);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 4096;
+      source.connect(analyser);
+      stream
+        .getAudioTracks()
+        .forEach((track) =>
+          track.addEventListener(
+            "ended",
+            () =>
+              stop(
+                "El micrófono se desconectó. Selecciona otro y vuelve a activarlo.",
+              ),
+            { once: true },
+          ),
+        );
+      pending = false;
+      running = true;
+      refreshDevices();
+      status(
+        "Escuchando en este dispositivo. Canta una nota, sostén y explora tu registro sin forzar.",
+      );
+      const samples = new Float32Array(analyser.fftSize);
+      function tick(now) {
+        if (!running) return;
+        if (now - lastSample >= 60) {
+          lastSample = now;
+          analyser.getFloatTimeDomainData(samples);
+          current =
+            now < muteUntil ? null : detectPitch(samples, ctx.sampleRate);
+          const stable = tracker.update(current, now);
+          $("vocal-note").textContent = current?.note || "—";
+          $("vocal-hz").textContent = current
+            ? `${current.hz.toFixed(1)} Hz`
+            : "Sin nota clara";
+          $("vocal-cents").textContent = current
+            ? `${current.cents > 0 ? "+" : ""}${current.cents} ¢`
+            : "—";
+          $("vocal-tuning").value = current?.cents || 0;
+          $("vocal-stability").textContent = stable
+            ? "Nota sostenida · registrada"
+            : current
+              ? "Mantén la nota…"
+              : "Silencio o señal no estable";
+          trace.push(current ? current.midi + current.cents / 100 : null);
+          if (trace.length > 120) trace.shift();
+          drawTrace();
+          showRange();
+          if (stable && now - lastAnnouncement > 2500) {
+            lastAnnouncement = now;
+            $("vocal-note").setAttribute("aria-label", `Nota ${current.note}`);
+          }
+        }
+        frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    } catch (error) {
+      if (token !== sequence) return;
+      stop();
+      const messages = {
+        NotAllowedError:
+          "Permiso de micrófono denegado. Habilítalo en los ajustes del sitio y vuelve a intentarlo.",
+        NotFoundError: "No se encontró un micrófono.",
+        NotReadableError:
+          "El micrófono está ocupado o no puede abrirse. Cierra otras aplicaciones de audio.",
+        OverconstrainedError:
+          "Ese micrófono ya no está disponible. Selecciona Predeterminado.",
+      };
+      status(
+        messages[error.name] ||
+          "No se pudo iniciar el micrófono. Revisa el dispositivo y vuelve a intentarlo.",
+      );
+    }
+  }
+  $("vocal-start").onclick = start;
+  $("vocal-stop").onclick = () =>
+    stop("Micrófono detenido. Tu registro sigue disponible.");
+  $("vocal-close").onclick = () => dialog.close();
+  dialog.addEventListener("close", () => stop("Micrófono apagado."));
+  $("vocal-reset").onclick = () => {
+    tracker.reset();
+    lowOverride = highOverride = null;
+    trace.length = 0;
+    showRange();
+    drawTrace();
+    $("vocal-fit-result").textContent = "";
+    status("Registro reiniciado. Explora tu rango cómodo sin forzar.");
+  };
+  for (const side of ["low", "high"])
+    $("vocal-capture-" + side).onclick = () => {
+      if (tracker.stable === null) {
+        status("Primero canta y sostén una nota estable.");
+        return;
+      }
+      if (side === "low") lowOverride = tracker.stable;
+      else highOverride = tracker.stable;
+      showRange();
+      status(
+        `Nota ${side === "low" ? "grave" : "aguda"} fijada: ${midiLabel(tracker.stable)}.`,
+      );
+    };
+  $("vocal-save").onclick = () => {
+    const { low, high } = range();
+    if (low === null || high === null || low > high) {
+      status("Registra primero los extremos grave y agudo en orden válido.");
+      return;
+    }
+    history.unshift({ low, high, date: new Date().toISOString() });
+    history = history.slice(0, 20);
+    if (saveHistory())
+      status("Resultado guardado en este navegador. No incluye audio.");
+    showHistory();
+  };
+  $("vocal-clear-history").onclick = () => {
+    if (!confirm("¿Borrar los registros vocales guardados en este navegador?"))
+      return;
+    history = [];
+    saveHistory();
+    showHistory();
+  };
+  $("vocal-export").onclick = () => {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify({ version: 1, records: history }, null, 2)], {
+        type: "application/json",
+      }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "schneider-registro-vocal.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  let referenceContext = null,
+    oscillator = null;
+  function stopReference() {
+    try {
+      oscillator?.stop();
+    } catch {}
+    oscillator = null;
+    if (referenceContext && referenceContext.state !== "closed")
+      referenceContext.close().catch(() => {});
+    referenceContext = null;
+  }
+  async function reference(midi) {
+    stopReference();
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return;
+    const ref = new Context();
+    referenceContext = ref;
+    try {
+      await ref.resume();
+      if (referenceContext !== ref) return;
+      const osc = ref.createOscillator(),
+        gain = ref.createGain();
+      oscillator = osc;
+      osc.type = "sine";
+      osc.frequency.value = midiToHz(midi);
+      gain.gain.setValueAtTime(0, ref.currentTime);
+      gain.gain.linearRampToValueAtTime(0.12, ref.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ref.currentTime + 0.7);
+      osc.connect(gain).connect(ref.destination);
+      muteUntil = performance.now() + 1100;
+      tracker.update(null, performance.now());
+      osc.start();
+      osc.stop(ref.currentTime + 0.75);
+      osc.onended = () => {
+        if (referenceContext === ref) stopReference();
+      };
+      $("vocal-target").textContent =
+        `Referencia ${midiLabel(midi)} · ${midiToHz(midi).toFixed(1)} Hz. Escucha y luego canta.`;
+    } catch {
+      stopReference();
+      status("No se pudo reproducir la nota de referencia.");
+    }
+  }
+  function keyboard() {
+    const root = $("vocal-keyboard");
+    root.replaceChildren();
+    const octave = Number($("vocal-octave").value);
+    for (let i = 0; i < 12; i++) {
+      const midi = (octave + 1) * 12 + i,
+        button = document.createElement("button");
+      button.textContent = midiLabel(midi);
+      button.className = [1, 3, 6, 8, 10].includes(i)
+        ? "black-key"
+        : "white-key";
+      button.title = `Escuchar ${midiLabel(midi)}`;
+      button.onclick = () => reference(midi);
+      root.append(button);
+    }
+  }
+  $("vocal-octave").onchange = keyboard;
+  keyboard();
+  for (let midi = 28; midi <= 96; midi++)
+    for (const id of ["vocal-song-low", "vocal-song-high"])
+      $(id).add(new Option(midiLabel(midi), midi));
+  $("vocal-song-low").value = "60";
+  $("vocal-song-high").value = "72";
+  $("vocal-fit").onclick = () => {
+    const { low, high } = range();
+    if (low === null || high === null || low > high) {
+      $("vocal-fit-result").textContent =
+        "Primero registra tu extensión vocal.";
+      return;
+    }
+    const songLow = Number($("vocal-song-low").value),
+      songHigh = Number($("vocal-song-high").value);
+    if (songLow > songHigh) {
+      $("vocal-fit-result").textContent =
+        "La nota grave debe estar debajo de la aguda.";
+      return;
+    }
+    const shifts = fittingTranspositions(songLow, songHigh, low, high);
+    $("vocal-fit-result").textContent = shifts.length
+      ? `Transportes que caben en tu extensión: ${shifts.map((n) => (n > 0 ? "+" + n : String(n))).join(", ")} semitonos. Comprueba la comodidad al cantar.`
+      : "La melodía no cabe en tu extensión con un transporte de ±12 semitonos. Revisa los extremos o adapta el arreglo.";
+  };
+  const clean = () => {
+    stop();
+    stopReference();
+  };
+  dialog.addEventListener("close", stopReference);
+  window.addEventListener("pagehide", clean);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      clean();
+      status("Micrófono apagado al salir de la ventana.");
+    }
+  });
+  navigator.mediaDevices?.addEventListener?.("devicechange", refreshDevices);
+  document.querySelector("#openVocal")?.addEventListener("click", () => {
+    dialog.showModal();
+    refreshDevices();
+    drawTrace();
+  });
+  showRange();
+  showHistory();
+  return {
+    open() {
+      if (!dialog.open) dialog.showModal();
+      refreshDevices();
+      drawTrace();
+    },
+    stop: clean,
+  };
+}

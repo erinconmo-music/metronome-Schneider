@@ -1,8 +1,9 @@
+import { libraryName } from "./edition.mjs";
 let connection;
 export async function db() {
   if (connection) return connection;
   connection = await new Promise((resolve, reject) => {
-    const r = indexedDB.open("schneider-practice-v1", 1);
+    const r = indexedDB.open(libraryName, 1);
     r.onupgradeneeded = () =>
       r.result.createObjectStore("tracks", { keyPath: "id" });
     r.onsuccess = () => resolve(r.result);

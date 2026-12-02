@@ -1164,52 +1164,6 @@ header {
 .button-row button {
   font-size: 0.75rem;
 }
-.connection-panel {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 15px;
-  margin-top: 25px;
-}
-.connection-panel summary {
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-.connection-panel .file-button {
-  display: inline-block;
-  margin-right: 12px;
-  font-size: 0.8rem;
-}
-.stem-list {
-  display: grid;
-  gap: 12px;
-  margin: 25px 0;
-}
-.stem-row {
-  display: grid;
-  grid-template-columns: 140px 1fr repeat(3, auto);
-  align-items: center;
-  gap: 12px;
-  padding: 15px;
-  border: 1px solid #3c536b;
-  border-radius: 8px;
-  background: #142130;
-}
-.stem-row strong {
-  grid-column: 1;
-}
-.stem-row small {
-  grid-column: 1;
-  color: var(--muted);
-  font-size: 0.7rem;
-}
-.stem-row input {
-  grid-column: 2;
-  grid-row: 1/3;
-}
-.stem-row button {
-  grid-row: 1/3;
-  font-size: 0.75rem;
-}
 .chord-timeline {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1389,8 +1343,7 @@ header {
   max-width: 100%;
   height: auto;
 }
-.score-blocks .file-button input,
-#engine-connection {
+.score-blocks .file-button input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1486,22 +1439,6 @@ header {
   }
   .chord-timeline {
     grid-template-columns: 1fr 1fr;
-  }
-  .stem-row {
-    grid-template-columns: 1fr auto auto auto;
-  }
-  .stem-row strong {
-    grid-column: 1;
-  }
-  .stem-row small {
-    grid-column: 1;
-  }
-  .stem-row input {
-    grid-row: 3;
-    grid-column: 1/-1;
-  }
-  .stem-row button {
-    grid-row: 1/3;
   }
   .studio-dialog {
     padding: 25px 18px;

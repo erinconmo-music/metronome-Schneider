@@ -1,0 +1,156 @@
+.vocal-dialog {
+  width: min(1000px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+}
+.vocal-dialog p {
+  max-width: 80ch;
+}
+.vocal-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  margin: 16px 0;
+}
+.vocal-controls label {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 180px;
+}
+.vocal-controls button,
+.vocal-dialog select,
+.vocal-dialog button {
+  min-height: 44px;
+}
+.vocal-controls select {
+  max-width: 100%;
+  width: 100%;
+}
+.vocal-meter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 18px 0;
+}
+.vocal-meter > div,
+.vocal-range > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid #6279a855;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #203650, #262445);
+}
+.vocal-meter span,
+.vocal-range span {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #bdd0ed;
+}
+.vocal-meter strong {
+  font-size: clamp(36px, 7vw, 72px);
+  line-height: 1;
+  color: #64f0ed;
+}
+.vocal-meter output {
+  color: #d4e4f5;
+  font-size: 13px;
+}
+.vocal-meter meter {
+  width: min(240px, 90%);
+  height: 16px;
+}
+.vocal-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+.vocal-range strong {
+  font-size: 24px;
+  color: #ffd08a;
+}
+.vocal-range button {
+  font-size: 12px;
+  padding: 8px;
+}
+.vocal-hint {
+  font-size: 12px;
+  color: #b4c6df;
+}
+.vocal-dialog #vocal-trace {
+  width: 100%;
+  height: 140px;
+  display: block;
+  border-radius: 14px;
+}
+.vocal-dialog details {
+  padding: 14px 0;
+  border-top: 1px solid #64759944;
+}
+.vocal-dialog summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 8px 0;
+  min-height: 44px;
+}
+.vocal-keyboard {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+  overflow: auto;
+}
+.vocal-keyboard button {
+  min-width: 0;
+  padding: 20px 0;
+  min-height: 84px;
+  font-size: 12px;
+  border-radius: 0 0 10px 10px;
+}
+.vocal-keyboard .white-key {
+  background: #e3ecfa;
+  color: #112034;
+}
+.vocal-keyboard .black-key {
+  background: #172238;
+  color: #c8e4ff;
+  border: 1px solid #7186a3;
+}
+.vocal-dialog button:focus-visible,
+.vocal-dialog select:focus-visible,
+.vocal-dialog summary:focus-visible {
+  outline: 3px solid #6cf1ef;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .vocal-range {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vocal-range > div:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .vocal-range > div {
+    padding: 12px;
+  }
+  .vocal-meter > div {
+    padding: 14px 8px;
+  }
+  .vocal-keyboard {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .vocal-keyboard button {
+    min-height: 54px;
+    padding: 10px 0;
+  }
+  .vocal-controls {
+    gap: 8px;
+  }
+  .vocal-controls label {
+    flex-basis: 100%;
+  }
+}

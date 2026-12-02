@@ -1,5 +1,6 @@
 export class Waveform {
-  constructor(canvas) {
+  constructor(canvas, { overview = false } = {}) {
+    this.overview = overview;
     this.canvas = canvas;
     this.zoom = 1;
     this.start = 0;
@@ -37,6 +38,7 @@ export class Waveform {
   }
   range(position) {
     const span = this.duration / this.zoom;
+    this.start = Math.max(0, Math.min(this.start, this.duration - span));
     if (position < this.start || position > this.start + span)
       this.start = Math.min(
         Math.max(0, position - span * 0.25),
@@ -44,11 +46,21 @@ export class Waveform {
       );
     return { start: this.start, span };
   }
+  setZoom(zoom, position = 0) {
+    this.zoom = Math.max(1, Math.min(32, Number(zoom) || 1));
+    const span = this.duration / this.zoom;
+    this.start = Math.max(
+      0,
+      Math.min(this.duration - span, position - span / 2),
+    );
+  }
   at(clientX) {
     const rect = this.canvas.getBoundingClientRect();
     return (
       this.start +
-      (((clientX - rect.left) / rect.width) * this.duration) / this.zoom
+      (Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) *
+        this.duration) /
+        this.zoom
     );
   }
   draw({
@@ -59,10 +71,11 @@ export class Waveform {
     b = 0,
     beats = [],
     chords = [],
+    viewport = null,
   }) {
     const canvas = this.canvas,
       r = canvas.getBoundingClientRect(),
-      dpr = devicePixelRatio || 1,
+      dpr = globalThis.devicePixelRatio || 1,
       w = r.width,
       h = r.height;
     if (!w) return;
@@ -113,9 +126,10 @@ export class Waveform {
       ctx.fillStyle = "#ffae7614";
       ctx.fillRect(x(a), 0, x(b) - x(a), h);
     }
-    const band = (h - 64) / this.channels.length;
+    const compact = this.overview;
+    const band = (h - (compact ? 20 : 64)) / this.channels.length;
     this.channels.forEach((peaks, c) => {
-      const middle = 40 + band * (c + 0.5),
+      const middle = (compact ? 4 : 40) + band * (c + 0.5),
         count = Math.floor(w / 2);
       for (let i = 0; i < count; i++) {
         const t = start + (i / count) * span,
@@ -135,6 +149,15 @@ export class Waveform {
         ctx.fillRect(i * 2, middle - rms / 2, 1, rms);
       }
     });
+    if (viewport && this.overview) {
+      const left = x(viewport.start),
+        width = x(viewport.start + viewport.span) - left;
+      ctx.fillStyle = "#a88bff22";
+      ctx.fillRect(left, 0, width, h);
+      ctx.strokeStyle = "#c0a9ff";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(left + 1, 1, Math.max(0, width - 2), h - 2);
+    }
     const occupied = [-Infinity, -Infinity, -Infinity];
     ctx.font = "bold 11px system-ui";
     for (const m of [...marks].sort((a, b) => a.at - b.at)) {

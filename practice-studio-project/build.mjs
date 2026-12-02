@@ -14,4 +14,5 @@ await writeFile(
   "dist/vendor/NOTICE.txt",
   "SoundTouchJS 2.1.1 — MPL-2.0. Unmodified files. Source: https://github.com/cutterbl/SoundTouchJS . Dependencies: @soundtouchjs/core, @soundtouchjs/worklet-base and @soundtouchjs/interpolation-strategy-lanczos, 2.1.1. See LICENSE.txt.\n",
 );
-console.log("Static app built in dist/");
+await writeFile("dist/trial.html", await readFile("src/index.html", "utf8"));
+console.log("Static app built in dist/ (Full evaluation and trial.html)");

@@ -1,0 +1,7 @@
+- [x] Browser-only charts and removal of stems/server
+- [x] Dual waveform and compact iPad interface
+- [x] Vocal analyzer + REA evidence + signal tests
+- [x] Trial one-song preview and Full evaluation
+- [x] Download menu and keyboard behavior
+- [x] Tests/build, browser verification, review
+- [ ] Publish static changes and report real limitations

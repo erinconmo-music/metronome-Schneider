@@ -1,17 +1,23 @@
+import { AlignedClick, clickBuffer } from "./click.mjs";
+import { trial, canAddSong, updateEdition } from "./edition.mjs";
+import { Waveform } from "./waveform.mjs";
+import { setupVocal } from "./vocal.mjs";
 import { setupAdvanced } from "./advanced.mjs";
 import { analysisData, chartData } from "./validation.mjs";
 import { clamp, time, defaults, settings, wav, exercise } from "./core.mjs";
 import * as storage from "./storage.mjs";
-import { Engine, Metronome, renderAudio } from "./audio.mjs";
+import { Engine, renderAudio } from "./audio.mjs";
 const $ = (id) => document.getElementById(id),
   engine = new Engine(),
-  metro = new Metronome();
+  alignedClick = new AlignedClick();
 let advanced = null;
+const detailWave = new Waveform($("wave")),
+  overviewWave = new Waveform($("wave-overview"), { overview: true });
+let waveformBuffer = null;
 let tracks = [],
   current = null,
   s = defaults(),
   laps = 0,
-  peaks = [],
   loading = false,
   importing = false,
   exporting = false,
@@ -99,10 +105,9 @@ function list() {
       tracks = tracks.filter((x) => x.id !== t.id);
       if (current?.id === t.id) {
         engine.pause();
-        metro.stop();
+        alignedClick.stop();
         current = null;
         engine.buffer = null;
-        peaks = [];
         s = defaults();
         $("title").textContent = "Cada detalle cuenta.";
         $("subtitle").textContent = "Importa una pista y practica a tu ritmo.";
@@ -125,13 +130,9 @@ function list() {
   }
 }
 function syncMetro() {
-  metro.stop();
-  if (advanced) {
-    advanced.syncMetro();
-    return;
-  }
-  if (s.metro && engine.running)
-    metro.start(engine.ctx, (s.bpm * s.tempo) / 100, Math.round(s.beats));
+  alignedClick.stop();
+  if (s.metro && engine.running && !trial)
+    alignedClick.start(engine, { ...s, clickUseMap: false }, null);
 }
 async function load(track, decodedBuffer) {
   if (loading || exporting) return;
@@ -142,7 +143,7 @@ async function load(track, decodedBuffer) {
   try {
     await flush();
     engine.pause();
-    metro.stop();
+    alignedClick.stop();
     await engine.init();
     const decoded =
       decodedBuffer ||
@@ -159,20 +160,6 @@ async function load(track, decodedBuffer) {
     current = track;
     s = settings(track.settings, decoded.duration);
     laps = 0;
-    peaks = [];
-    const a = decoded.getChannelData(0),
-      bins = 1500,
-      step = Math.max(1, Math.floor(a.length / bins));
-    for (let i = 0; i < a.length; i += step) {
-      let max = 0;
-      for (
-        let j = i;
-        j < Math.min(a.length, i + step);
-        j += Math.max(1, Math.floor(step / 100))
-      )
-        max = Math.max(max, Math.abs(a[j]));
-      peaks.push(max);
-    }
     engine.s = s;
     $("title").textContent = track.name;
     $("subtitle").textContent =
@@ -188,6 +175,7 @@ async function load(track, decodedBuffer) {
     document
       .querySelectorAll("[data-loaded]")
       .forEach((el) => (el.disabled = !current));
+    updateEdition();
   }
 }
 async function importFiles(files) {
@@ -195,7 +183,15 @@ async function importFiles(files) {
   importing = true;
   try {
     const selected = Array.from(files).slice(0, 20);
+    if (!canAddSong(tracks.length, trial))
+      throw Error(
+        "Prueba permite una canción. Elimina la pista de prueba para importar otra; tu biblioteca Full está separada.",
+      );
     for (const f of selected) {
+      if (!canAddSong(tracks.length, trial)) {
+        status("Prueba permite una canción por biblioteca.", true);
+        break;
+      }
       if (f.size > 80 * 1024 * 1024) {
         status(`«${f.name}» supera el límite de 80 MB.`, true);
         continue;
@@ -248,6 +244,8 @@ function ui() {
     "step",
     "every",
     "target",
+    "clickRate",
+    "clickOffset",
   ])
     $(id).value = s[id];
   $("a").max = dur;
@@ -266,6 +264,8 @@ function ui() {
   $("metro").textContent = s.metro ? "Activado" : "Activar";
   $("trainer").checked = s.trainer;
   $("notes").value = s.notes;
+  $("clickRate").value = s.clickRate;
+  $("clickOffset").value = s.clickOffset;
   $("duration").textContent = time(dur);
   $("total").textContent = " / " + time(dur);
   $("seek").max = dur || 1;
@@ -293,6 +293,7 @@ function ui() {
   renderMarks();
   advanced?.refresh();
   advanced?.syncControls();
+  updateEdition();
   draw();
 }
 function renderMarks() {
@@ -325,67 +326,23 @@ function renderMarks() {
   }
 }
 function draw() {
-  if (advanced) {
-    advanced.draw();
-    return;
+  if (waveformBuffer !== engine.buffer) {
+    waveformBuffer = engine.buffer;
+    detailWave.load(waveformBuffer);
+    overviewWave.load(waveformBuffer);
+    $("wave-zoom").value = 1;
   }
-  const canvas = $("wave"),
-    rect = canvas.getBoundingClientRect(),
-    dpr = devicePixelRatio || 1;
-  if (!rect.width) return;
-  const w = rect.width,
-    h = rect.height;
-  if (
-    canvas.width !== Math.round(w * dpr) ||
-    canvas.height !== Math.round(h * dpr)
-  ) {
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-  }
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  if (!engine.buffer) return;
-  const dur = engine.buffer.duration,
-    pos = engine.position();
-  ctx.strokeStyle = "#30373e";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, h / 2);
-  ctx.lineTo(w, h / 2);
-  ctx.stroke();
-  if (s.loop) {
-    ctx.fillStyle = "#ffae7610";
-    ctx.fillRect((s.a / dur) * w, 0, ((s.b - s.a) / dur) * w, h);
-  }
-  const count = Math.floor(w / 3);
-  for (let i = 0; i < count; i++) {
-    const amp = peaks[Math.floor((i / count) * peaks.length)] || 0,
-      y = Math.max(2, amp * (h - 24) * 0.8);
-    ctx.fillStyle = i / count < pos / dur ? "#ffae76" : "#6a767f";
-    ctx.fillRect(i * 3, h / 2 - y / 2, 2, y);
-  }
-  for (const m of s.marks) {
-    const x = (m.at / dur) * w;
-    ctx.fillStyle = "#a3c6dc";
-    ctx.fillRect(x, 0, 1, h);
-    ctx.fillRect(x, 0, 6, 6);
-  }
-  if (s.loop) {
-    for (const [v, name] of [
-      [s.a, "A"],
-      [s.b, "B"],
-    ]) {
-      const x = (v / dur) * w;
-      ctx.fillStyle = "#ffae76";
-      ctx.fillRect(x, 0, 1, h);
-      ctx.fillText(name, Math.min(w - 12, x + 5), 14);
-    }
-  }
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect((pos / dur) * w, 0, 1, h);
+  const position = engine.position(),
+    options = { position, marks: s.marks, loop: s.loop, a: s.a, b: s.b };
+  detailWave.draw(options);
+  overviewWave.draw({ ...options, viewport: detailWave.range(position) });
+  $("wave-zoom-value").textContent = `${detailWave.zoom}×`;
+  $("wave-window").textContent =
+    `${time(detailWave.start)} – ${time(detailWave.start + detailWave.duration / detailWave.zoom)}`;
+  advanced?.draw();
 }
 async function change(k, value) {
+  if (trial) return status("Los controles de audio están disponibles en Full.");
   const oldMode = s.mode,
     oldPosition = engine.position(),
     next = settings({ ...s, [k]: value }, engine.buffer?.duration || 0);
@@ -423,10 +380,10 @@ async function change(k, value) {
   ui();
 }
 async function togglePlay() {
-  if (!current || loading) return;
+  if (!current || loading || trial) return;
   if (engine.running) {
     engine.pause();
-    metro.stop();
+    alignedClick.stop();
   } else {
     await engine.play(s);
     syncMetro();
@@ -491,10 +448,46 @@ for (const id of ["mode", "a", "b"])
       change(id, id === "mode" ? e.target.value : Number(e.target.value)),
     ),
   );
+for (const id of ["clickRate", "clickOffset"])
+  $(id).onchange = protect((e) => change(id, Number(e.target.value)));
+$("download-click").onclick = protect(async () => {
+  if (!current || trial) return;
+  await engine.init();
+  const duration = engine.buffer.duration,
+    beats = Array.from(
+      { length: Math.ceil((duration * s.bpm) / 60) },
+      (_, i) => (i * 60) / s.bpm,
+    );
+  const buffer = clickBuffer(
+    engine.ctx,
+    beats,
+    duration,
+    s.clickRate,
+    s.clickOffset,
+    s.beats,
+  );
+  const output = await renderAudio(
+    buffer,
+    {
+      ...s,
+      pitch: 0,
+      cents: 0,
+      mode: "stereo",
+      eq: [0, 0, 0, 0, 0],
+      volume: 100,
+      pan: 0,
+    },
+    0,
+    duration,
+  );
+  download(wav(output), "click-practice.wav");
+});
 $("files").onchange = protect((e) => importFiles(e.target.files));
 $("search").oninput = list;
 $("exercise").onclick = protect(async () => {
   if (loading || importing || exporting) return;
+  if (!canAddSong(tracks.length, trial))
+    return status("Prueba permite una canción.", true);
   await engine.init();
   const b = exercise(engine.ctx),
     blob = wav(b),
@@ -512,19 +505,64 @@ $("exercise").onclick = protect(async () => {
 $("play").onclick = protect(togglePlay);
 $("stop").onclick = protect(async () => {
   engine.pause();
-  metro.stop();
+  alignedClick.stop();
   await engine.seek(s.loop ? s.a : 0);
   ui();
 });
 $("back").onclick = protect(() => engine.seek(engine.position() - 5));
 $("forward").onclick = protect(() => engine.seek(engine.position() + 5));
 $("seek").oninput = protect((e) => engine.seek(Number(e.target.value)));
-$("wave").onclick = protect((e) => {
-  if (advanced) return advanced.seekWave(e);
+for (const [id, wave] of [
+  ["wave", detailWave],
+  ["wave-overview", overviewWave],
+]) {
+  const canvas = $(id);
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    seekWave(e, wave);
+  };
+  canvas.onpointermove = (e) => {
+    if (canvas.hasPointerCapture(e.pointerId)) seekWave(e, wave);
+  };
+  canvas.onpointerup = (e) => {
+    if (canvas.hasPointerCapture(e.pointerId))
+      canvas.releasePointerCapture(e.pointerId);
+  };
+  canvas.onkeydown = protect(async (e) => {
+    if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+      e.preventDefault();
+      e.stopPropagation();
+      await advanced.seek(
+        e.key === "Home"
+          ? 0
+          : e.key === "End"
+            ? engine.buffer?.duration || 0
+            : engine.position() + (e.key === "ArrowLeft" ? -5 : 5),
+      );
+      draw();
+    }
+  });
+}
+async function seekWave(e, wave) {
   if (!current) return;
-  const r = $("wave").getBoundingClientRect();
-  return engine.seek(((e.clientX - r.left) / r.width) * engine.buffer.duration);
-});
+  try {
+    const target = wave.at(e.clientX);
+    await advanced.seek(target);
+    detailWave.range(target);
+    draw();
+  } catch (error) {
+    status(error.message, true);
+  }
+}
+$("wave-zoom").oninput = () => {
+  detailWave.setZoom($("wave-zoom").value, engine.position());
+  draw();
+};
+$("wave-fit").onclick = () => {
+  detailWave.setZoom(1);
+  $("wave-zoom").value = 1;
+  draw();
+};
 $("set-a").onclick = protect(() =>
   change("a", Number(engine.position().toFixed(2))),
 );
@@ -590,6 +628,9 @@ $("export-open").onclick = () => {
   $("export-loop").checked = s.loop;
   $("export-dialog").showModal();
 };
+$("download-original").onclick = () => {
+  if (current && !trial) download(current.blob, current.name);
+};
 $("export").onclick = async () => {
   if (!current || exporting) return;
   exporting = true;
@@ -603,7 +644,7 @@ $("export").onclick = async () => {
       to = $("export-loop").checked ? s.b : engine.buffer.duration;
     const buffer = engine.buffer;
     engine.pause();
-    metro.stop();
+    alignedClick.stop();
     ui();
     const output = await renderAudio(buffer, snapshot, from, to);
     download(wav(output), `${exportName.replace(/\.[^.]+$/, "")}-practice.wav`);
@@ -612,7 +653,7 @@ $("export").onclick = async () => {
     $("export-status").textContent = "No se pudo exportar: " + e.message;
   } finally {
     exporting = false;
-    button.disabled = false;
+    button.disabled = trial;
   }
 };
 $("save-session").onclick = () => {
@@ -694,16 +735,26 @@ window.addEventListener("drop", (e) => e.preventDefault());
 window.addEventListener(
   "keydown",
   protect(async (e) => {
-    if (
-      /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) ||
-      document.querySelector("dialog[open]") ||
-      !current
-    )
+    const editable =
+      e.target.isContentEditable ||
+      /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || editable || !current)
       return;
     const k = e.key.toLowerCase();
-    if ([" ", "arrowleft", "arrowright", "a", "b", "l", "m"].includes(k))
+    if (k === " ") {
       e.preventDefault();
-    if (k === " ") await togglePlay();
+      e.stopImmediatePropagation();
+      await togglePlay();
+      return;
+    }
+    if (
+      document.querySelector("dialog[open]") ||
+      trial ||
+      e.target.tagName === "CANVAS"
+    )
+      return;
+    if (["arrowleft", "arrowright", "a", "b", "l", "m"].includes(k))
+      e.preventDefault();
     if (k === "arrowleft") await engine.seek(engine.position() - 5);
     if (k === "arrowright") await engine.seek(engine.position() + 5);
     if (k === "a") await change("a", engine.position());
@@ -711,9 +762,10 @@ window.addEventListener(
     if (k === "l") await change("loop", !s.loop);
     if (k === "m") openMark();
   }),
+  true,
 );
 engine.onend = () => {
-  metro.stop();
+  alignedClick.stop();
   ui();
 };
 engine.onwrap = (count) => {
@@ -748,7 +800,7 @@ window.addEventListener("pagehide", () => {
     storage.put(current).catch(() => {});
   }
   engine.pause();
-  metro.stop();
+  alignedClick.stop();
 });
 advanced = await setupAdvanced({
   engine,
@@ -768,13 +820,16 @@ advanced = await setupAdvanced({
   syncMetro,
   renderAudio,
   togglePlay,
+  trial,
   persist: (track) => storage.put(track),
 });
+await setupVocal();
 engine.ontransport = syncMetro;
 ui();
 try {
   tracks = await storage.all();
   list();
+  updateEdition();
   if (tracks.length)
     status("Biblioteca recuperada. Selecciona una pista para continuar.");
 } catch {
@@ -785,3 +840,30 @@ try {
   );
   list();
 }
+
+// Compact popovers preserve the original controls and their event contracts.
+for (const [selector, label] of [
+  [".controls-grid > .panel:first-child", "Tempo"],
+  [".controls-grid > .panel:nth-child(2)", "Afinación"],
+  [".loop-panel", "Bucle A–B"],
+  [".mixer", "Mezcla y metrónomo"],
+]) {
+  const panel = document.querySelector(selector),
+    details = document.createElement("details"),
+    summary = document.createElement("summary");
+  details.className = "control-disclosure";
+  summary.textContent = label;
+  summary.title = `Abrir ajustes de ${label.toLowerCase()}`;
+  panel.before(details);
+  details.append(summary, panel);
+}
+for (const control of document.querySelectorAll('button,input[type="range"]')) {
+  if (!control.title)
+    control.title =
+      control.getAttribute("aria-label") ||
+      control.textContent.trim() ||
+      "Ajustar valor";
+}
+const badge = $("edition-badge");
+badge.href = trial ? "index.html" : "trial.html";
+updateEdition();

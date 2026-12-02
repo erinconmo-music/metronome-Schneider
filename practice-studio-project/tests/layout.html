@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><title>Schneider · Tablet layout checks</title
+  ><style>
+    body {
+      font: 16px system-ui;
+      background: #111827;
+      color: white;
+    }
+    iframe {
+      border: 1px solid #64748b;
+      display: block;
+      margin: 12px 0;
+    }
+    pre {
+      white-space: pre-wrap;
+    }
+    section {
+      overflow: auto;
+    }
+  </style>
+  <h1>Tablet layout checks</h1>
+  <pre id="results">Comprobando…</pre>
+  <section>
+    <iframe
+      title="Tablet portrait"
+      src="index.html"
+      width="768"
+      height="1024"
+    ></iframe
+    ><iframe
+      title="Tablet landscape"
+      src="index.html"
+      width="1024"
+      height="768"
+    ></iframe
+    ><iframe title="Phone" src="index.html" width="390" height="844"></iframe>
+  </section>
+  <script type="module" src="layout-check.mjs"></script>
+</html>
