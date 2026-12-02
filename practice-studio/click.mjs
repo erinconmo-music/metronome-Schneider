@@ -1,4 +1,4 @@
-import { expandBeats } from "./chart-format.mjs";
+import { expandBeats } from "./chart-format.mjs?v=3.0.0";
 export function clickBuffer(
   ctx,
   beats,

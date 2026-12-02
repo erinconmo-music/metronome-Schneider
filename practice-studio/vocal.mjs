@@ -4,7 +4,7 @@ import {
   midiToHz,
   VocalRangeTracker,
   fittingTranspositions,
-} from "./pitch.mjs";
+} from "./pitch.mjs?v=3.0.0";
 
 const HISTORY_KEY = "schneider-vocal-history-v1";
 export function setupVocal() {

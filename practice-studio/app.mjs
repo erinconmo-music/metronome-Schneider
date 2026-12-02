@@ -1,12 +1,12 @@
-import { AlignedClick, clickBuffer } from "./click.mjs";
-import { trial, canAddSong, updateEdition } from "./edition.mjs";
-import { Waveform } from "./waveform.mjs";
-import { setupVocal } from "./vocal.mjs";
-import { setupAdvanced } from "./advanced.mjs";
-import { analysisData, chartData } from "./validation.mjs";
-import { clamp, time, defaults, settings, wav, exercise } from "./core.mjs";
-import * as storage from "./storage.mjs";
-import { Engine, renderAudio } from "./audio.mjs";
+import { AlignedClick, clickBuffer } from "./click.mjs?v=3.0.0";
+import { trial, canAddSong, updateEdition } from "./edition.mjs?v=3.0.0";
+import { Waveform } from "./waveform.mjs?v=3.0.0";
+import { setupVocal } from "./vocal.mjs?v=3.0.0";
+import { setupAdvanced } from "./advanced.mjs?v=3.0.0";
+import { analysisData, chartData } from "./validation.mjs?v=3.0.0";
+import { clamp, time, defaults, settings, wav, exercise } from "./core.mjs?v=3.0.0";
+import * as storage from "./storage.mjs?v=3.0.0";
+import { Engine, renderAudio } from "./audio.mjs?v=3.0.0";
 const $ = (id) => document.getElementById(id),
   engine = new Engine(),
   alignedClick = new AlignedClick();

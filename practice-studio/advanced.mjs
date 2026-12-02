@@ -1,17 +1,17 @@
-import { time } from "./core.mjs";
+import { time } from "./core.mjs?v=3.0.0";
 import {
   NOTES,
   chordLabel,
   transposeKey,
   navigateMarker,
-} from "./chart-format.mjs";
+} from "./chart-format.mjs?v=3.0.0";
 import {
   SECTIONS,
   readChart,
   writeChart,
   editText,
   putChord,
-} from "./chart-document.mjs";
+} from "./chart-document.mjs?v=3.0.0";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, className) => {
   const n = document.createElement(tag);
@@ -20,7 +20,7 @@ const el = (tag, text, className) => {
   return n;
 };
 export async function setupAdvanced(ctx) {
-  const markup = await fetch(new URL("./advanced.html", import.meta.url)).then(
+  const markup = await fetch(new URL("./advanced.html?v=3.0.0", import.meta.url)).then(
     (r) => {
       if (!r.ok) throw Error("No se pudo abrir Chart Studio.");
       return r.text();

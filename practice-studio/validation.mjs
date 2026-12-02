@@ -1,4 +1,4 @@
-import { clamp } from "./core.mjs";
+import { clamp } from "./core.mjs?v=3.0.0";
 export function analysisData(raw, duration) {
   if (!raw || typeof raw !== "object") return null;
   const key = /^[A-G][#b]?m?$/.test(raw.key) ? raw.key : "C",
