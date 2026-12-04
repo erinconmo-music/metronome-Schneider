@@ -1,4 +1,10 @@
 const paths = {
+  speed: "M4 17a9 9 0 1 1 16 0M12 12l5-5M5 17h14",
+  pitch: "M9 3 7 21M17 3l-2 18M3 9h18M2 15h18",
+  loop: "m17 3 4 4-4 4M3 11V7h18M7 21l-4-4 4-4m14 0v4H3",
+  click: "M9 3h6l5 18H4ZM12 16l5-9M8 17h8",
+  sound: "m4 9 5-4v14l-5-4H1V9Zm9-2a7 7 0 0 1 0 10m3-13a11 11 0 0 1 0 16",
+  chevron: "m7 9 5 5 5-5",
   undo: "M4 9h9a7 7 0 0 1 0 14M4 9l5-5M4 9l5 5",
   redo: "M20 9h-9a7 7 0 0 0 0 14m9-14-5-5m5 5-5 5",
   alignLeft: "M4 5h16M4 10h10M4 15h16M4 20h10",
@@ -60,17 +66,20 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
     nav = header.querySelector("nav");
   header.querySelector(".private")?.remove();
   const brand = header.querySelector(".brand");
-  brand.querySelector(".logo")?.replaceChildren(document.createTextNode("S"));
+  const logo = document.createElement("img");
+  logo.src = "./brand.svg";
+  logo.alt = "";
+  logo.width = 34;
+  logo.height = 34;
+  brand.querySelector(".logo")?.replaceChildren(logo);
+  brand.setAttribute("aria-label", "worshipStudioLab inicio");
   const word = brand.lastElementChild;
-  word.replaceChildren(
-    document.createTextNode("Schneider"),
-    el("small", "Practice Studio"),
-  );
+  word.replaceChildren(document.createTextNode("worshipStudioLab"));
   const libraryButton = el("button", undefined, "library-toggle");
   libraryButton.type = "button";
   libraryButton.id = "library-toggle";
   libraryButton.title = "Mostrar u ocultar biblioteca";
-  libraryButton.setAttribute("aria-label", "Biblioteca");
+  libraryButton.setAttribute("aria-label", "Mis audios");
   libraryButton.setAttribute("aria-controls", "studio-library");
   libraryButton.append(icon("library"));
   header.prepend(libraryButton);
@@ -93,7 +102,11 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
   if (external) menu.append(external);
   menu.append($("edition-badge"));
   more.append(summary, menu);
-  nav.replaceChildren(practice, chart, vocal);
+  nav.replaceChildren(
+    ...[practice, chart, $("lab-open"), $("resources-open"), vocal].filter(
+      Boolean,
+    ),
+  );
   header.append(more);
   const chartActions = document.querySelector(".chart-actions"),
     downloadMenu = el("details", undefined, "chart-download-menu"),
@@ -104,7 +117,7 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
   chartActions.querySelector(".file-button").after(downloadMenu);
   const closeWorkspace = () => {
     for (const d of document.querySelectorAll(
-      "#chart-dialog[open],#vocal-dialog[open]",
+      "#chart-dialog[open],#vocal-dialog[open],#lab-dialog[open],#resources-dialog[open]",
     ))
       d.close();
   };
@@ -112,30 +125,51 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
   for (const [b, id] of [
     [chart, "chart-dialog"],
     [vocal, "vocal-dialog"],
+    [$("lab-open"), "lab-dialog"],
+    [$("resources-open"), "resources-dialog"],
   ]) {
+    if (!b) continue;
     const previous = b.onclick;
     b.onclick = (...args) => {
       for (const d of document.querySelectorAll(
-        "#chart-dialog[open],#vocal-dialog[open]",
+        "#chart-dialog[open],#vocal-dialog[open],#lab-dialog[open],#resources-dialog[open]",
       ))
         if (d.id !== id) d.close();
-      if (id === "vocal-dialog") onVocalOpen();
+      if (id !== "chart-dialog") onVocalOpen();
       return previous?.(...args);
     };
   }
   const syncWorkspace = () => {
-    const mode = $("vocal-dialog")?.open
-      ? "voice"
-      : $("chart-dialog")?.open
-        ? "chart"
-        : "practice";
+    const mode = $("lab-dialog")?.open
+      ? "lab"
+      : $("resources-dialog")?.open
+        ? "resources"
+        : $("vocal-dialog")?.open
+          ? "voice"
+          : $("chart-dialog")?.open
+            ? "chart"
+            : "practice";
     document.body.dataset.workspace = mode;
+    const sidebar = document.querySelector(".library");
+    if (sidebar)
+      sidebar.inert =
+        mode !== "practice" || document.body.dataset.library === "closed";
     practice.setAttribute("aria-pressed", String(mode === "practice"));
     chart.setAttribute("aria-pressed", String(mode === "chart"));
     vocal.setAttribute("aria-pressed", String(mode === "voice"));
+    $("lab-open")?.setAttribute("aria-pressed", String(mode === "lab"));
+    $("resources-open")?.setAttribute(
+      "aria-pressed",
+      String(mode === "resources"),
+    );
   };
   const observer = new MutationObserver(syncWorkspace);
-  for (const id of ["chart-dialog", "vocal-dialog"])
+  for (const id of [
+    "chart-dialog",
+    "vocal-dialog",
+    "lab-dialog",
+    "resources-dialog",
+  ])
     if ($(id)) {
       observer.observe($(id), { attributes: true, attributeFilter: ["open"] });
       $(id).addEventListener("close", syncWorkspace);
@@ -195,8 +229,18 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
   for (const d of controls.children) {
     const summary = d.querySelector("summary");
     summary.replaceChildren(
-      el("span", titles[d.dataset.control]),
+      icon(
+        {
+          tempo: "speed",
+          pitch: "pitch",
+          loop: "loop",
+          click: "click",
+          sound: "sound",
+        }[d.dataset.control],
+      ),
+      el("span", titles[d.dataset.control], "control-name"),
       el("output", "—"),
+      icon("chevron"),
     );
     summary.title = `Ajustar ${titles[d.dataset.control].toLowerCase()}`;
     const close = el("button", undefined, "close-control");
@@ -243,8 +287,10 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
     scrim.hidden = wide || !open;
   };
   setLibrary(wide);
-  libraryButton.onclick = () =>
+  libraryButton.onclick = () => {
+    closeWorkspace();
     setLibrary(document.body.dataset.library !== "open");
+  };
   scrim.onclick = () => setLibrary(false);
   library.addEventListener("click", (e) => {
     if (!wide && e.target.closest(".track-main")) setLibrary(false);

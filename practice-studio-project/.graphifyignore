@@ -1,0 +1,4 @@
+# Generated visual QA evidence is not product source.
+.impeccable/review/**
+# App PNG icons are generated derivatives of the authored brand.svg.
+src/icons/*.png

@@ -1,14 +1,14 @@
 /* Schneider practice workspace. Color signals audio, selection and state. */
 :root {
-  --bg: #111923;
-  --panel: #192530;
-  --line: #344551;
-  --text: #ecf2f5;
-  --muted: #afbec8;
-  --accent: #eec078;
-  --accent-bg: #3c3426;
-  --audio: #6ec7c6;
-  --surface-raised: #22323e;
+  --bg: #151719;
+  --panel: #202326;
+  --line: #40464d;
+  --text: #f2f4f7;
+  --muted: #b6bec8;
+  --accent: #82bfff;
+  --accent-bg: #1c344d;
+  --audio: #9dc5e8;
+  --surface-raised: #292e34;
   --danger: #f5a49e;
   --library-width: 244px;
   --header-height: 64px;
@@ -21,8 +21,8 @@ body {
   color: var(--text);
 }
 ::selection {
-  background: #eec078;
-  color: #111923;
+  background: #82bfff;
+  color: #151719;
 }
 input,
 textarea,
@@ -81,7 +81,7 @@ button:disabled {
 }
 .primary:hover:not(:disabled),
 .import-button:hover {
-  background: #f6ce91;
+  background: #b4d7ff;
   color: #182027;
 }
 button:focus-visible,
@@ -112,13 +112,13 @@ select {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #afbec8;
+  color: #b6bec8;
 }
 button[aria-pressed="true"],
 button.active {
-  background: #3b362b;
-  color: #f8d69f;
-  border-color: #ab8b55;
+  background: #223c56;
+  color: #b4d7ff;
+  border-color: #82bfff;
 }
 .ui-icon {
   width: 20px;
@@ -521,12 +521,12 @@ main {
 .transport-buttons .play {
   min-width: 56px;
   background: var(--accent);
-  color: #192530;
+  color: #202326;
   border-radius: 10px;
   box-shadow: none;
 }
 .transport-buttons .play:hover:not(:disabled) {
-  background: #f7cf93;
+  background: #b4d7ff;
 }
 .transport-buttons .play .ui-icon {
   width: 22px;
@@ -903,7 +903,7 @@ main {
 }
 #trial-notice {
   display: none;
-  background: #343022;
+  background: #1c344d;
   border: 0;
   border-radius: 8px;
   padding: 12px 16px;
@@ -944,7 +944,7 @@ body[data-workspace="voice"] main {
   box-sizing: border-box;
   z-index: 20;
 }
-dialog:not(#chart-dialog):not(#vocal-dialog) {
+dialog:not(#chart-dialog):not(#vocal-dialog):not(#lab-dialog):not(#resources-dialog) {
   background: var(--panel);
   border: 0;
   border-radius: 16px;

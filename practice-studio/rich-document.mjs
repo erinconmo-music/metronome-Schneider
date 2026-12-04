@@ -1,5 +1,5 @@
-import { readChart, validChord } from "./chart-document.mjs?v=3.3.0";
-import { chordLabel } from "./chart-format.mjs?v=3.3.0";
+import { readChart, validChord } from "./chart-document.mjs?v=3.4.0";
+import { chordLabel } from "./chart-format.mjs?v=3.4.0";
 export function normalizeDocument(raw) {
   if (!Array.isArray(raw)) return null;
   let remaining = 100000,

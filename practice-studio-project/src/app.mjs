@@ -1,3 +1,4 @@
+import { setupMusicLab } from "./music-lab.mjs";
 import { setupStudioShell, icon } from "./studio-shell.mjs";
 let studioShell = null;
 import { setupSongAnalysis } from "./analysis-controller.mjs";
@@ -762,7 +763,7 @@ window.addEventListener("drop", (e) => e.preventDefault());
 window.addEventListener(
   "keydown",
   protect(async (e) => {
-    if (document.querySelector("#vocal-dialog[open]")) return;
+    if (document.querySelector("#vocal-dialog[open],#lab-dialog[open],#resources-dialog[open]")) return;
     const editable =
       e.target.isContentEditable ||
       /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
@@ -900,6 +901,10 @@ const badge = $("edition-badge");
 badge.href = trial ? "index.html" : "trial.html";
 updateEdition();
 
+await setupMusicLab({
+ current:()=>current, settings:()=>s, tracks:()=>tracks,
+ openTrack:async track=>{await load(track);}, download,
+});
 studioShell = setupStudioShell({
   onVocalOpen: () => {
     engine.pause();

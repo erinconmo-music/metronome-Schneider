@@ -1,4 +1,4 @@
-import { libraryName } from "./edition.mjs?v=3.3.0";
+import { libraryName } from "./edition.mjs?v=3.4.0";
 let connection;
 export async function db() {
   if (connection) return connection;

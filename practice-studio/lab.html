@@ -1,0 +1,279 @@
+<dialog
+  id="lab-dialog"
+  class="studio-dialog lab-dialog"
+  aria-labelledby="lab-heading"
+>
+  <button class="close" data-close aria-label="Cerrar herramientas">
+    Cerrar
+  </button>
+  <h2 id="lab-heading">Herramientas musicales</h2>
+  <p class="workspace-intro">
+    Escucha, construye y reconoce lo que vas a tocar.
+  </p>
+  <div class="lab-navigation" aria-label="Herramientas">
+    <button data-lab="metronome" aria-pressed="true">Metrónomo</button>
+    <button data-lab="piano" aria-pressed="false">Piano</button>
+    <button data-lab="chords" aria-pressed="false">Acordes</button>
+  </div>
+  <section id="lab-metronome" aria-labelledby="lab-metro-heading">
+    <h3 id="lab-metro-heading">Encuentra tu pulso</h3>
+    <div class="lab-metro-display">
+      <output id="lab-bpm-display">100</output><span>BPM</span>
+    </div>
+    <div id="lab-beats-display" class="lab-beats" aria-hidden="true"></div>
+    <div class="lab-fields">
+      <label
+        >Tempo<input id="lab-bpm" type="number" min="30" max="300" value="100"
+      /></label>
+      <label
+        >Compás<select id="lab-beats">
+          <option>2</option>
+          <option>3</option>
+          <option selected>4</option>
+          <option>5</option>
+          <option>6</option>
+          <option>7</option>
+          <option>8</option>
+          <option>9</option>
+          <option>12</option>
+        </select></label
+      >
+      <label
+        >División<select id="lab-rate">
+          <option value="0.5">Mitad · ½</option>
+          <option value="1" selected>Normal · 1×</option>
+          <option value="2">Doble · 2×</option>
+        </select></label
+      >
+      <label
+        >Subdivisión<select id="lab-sub">
+          <option value="1">Negras</option>
+          <option value="2">Corcheas</option>
+          <option value="3">Tresillos</option>
+          <option value="4">Semicorcheas</option>
+        </select></label
+      >
+    </div>
+    <div class="lab-actions">
+      <button id="lab-metro-play" class="primary" aria-pressed="false">
+        Iniciar metrónomo</button
+      ><button id="lab-tap">Tap tempo</button
+      ><button id="lab-song-tempo">Usar tempo del audio</button>
+    </div>
+    <p id="lab-metro-status" role="status">
+      Metrónomo independiente. Para seguir la canción, usa Click en Practicar.
+    </p>
+  </section>
+  <section id="lab-piano" hidden aria-labelledby="lab-piano-heading">
+    <h3 id="lab-piano-heading">Piano de referencia</h3>
+    <p>
+      Toca las teclas o usa A W S E D F T G Y H U J K en tu teclado. Elige la
+      octava antes de tocar.
+    </p>
+    <div class="lab-fields">
+      <label
+        >Octava inicial<select id="lab-octave">
+          <option value="2">C2</option>
+          <option value="3" selected>C3</option>
+          <option value="4">C4</option>
+          <option value="5">C5</option>
+        </select></label
+      ><label
+        >Sonido<select id="lab-tone">
+          <option value="triangle">Suave</option>
+          <option value="sine">Puro</option>
+        </select></label
+      ><label
+        >Volumen<input
+          id="lab-volume"
+          type="range"
+          min="0"
+          max="100"
+          value="35"
+      /></label>
+    </div>
+    <div
+      id="lab-keyboard"
+      class="lab-keyboard"
+      aria-label="Piano virtual"
+    ></div>
+    <p id="lab-piano-status" role="status">Toca una nota para escucharla.</p>
+  </section>
+  <section id="lab-chords" hidden aria-labelledby="lab-chord-heading">
+    <h3 id="lab-chord-heading">Constructor de acordes</h3>
+    <div class="lab-fields">
+      <label>Fundamental<select id="lab-root"></select></label
+      ><label>Tipo<select id="lab-quality"></select></label
+      ><label>Inversión<select id="lab-inversion"></select></label>
+    </div>
+    <div class="chord-answer">
+      <output id="lab-chord-name">C</output>
+      <p id="lab-chord-notes"></p>
+    </div>
+    <div
+      id="lab-chord-keyboard"
+      class="lab-keyboard chord-keyboard"
+      aria-label="Notas del acorde en el piano"
+    ></div>
+    <div class="lab-actions">
+      <button id="lab-play-chord" class="primary">Escuchar acorde</button
+      ><button id="lab-play-arpeggio">Escuchar arpegio</button
+      ><button id="lab-copy-chord">Copiar nombre</button>
+    </div>
+    <p id="lab-chord-status" role="status">
+      Las notas resaltadas forman el acorde seleccionado.
+    </p>
+    <h3>Biblioteca de acordes</h3>
+    <p>Elige cualquier acorde para ver sus notas y escucharlo.</p>
+    <div id="lab-chord-library" class="chord-library"></div>
+    <h3>Acordes de una tonalidad</h3>
+    <div class="lab-fields">
+      <label>Tónica<select id="lab-scale-root"></select></label
+      ><label
+        >Escala<select id="lab-scale-mode">
+          <option value="major">Mayor</option>
+          <option value="minor">Menor natural</option>
+        </select></label
+      >
+    </div>
+    <div id="lab-scale" class="scale-chords"></div>
+  </section>
+  <p id="lab-error" role="alert"></p>
+</dialog>
+<dialog
+  id="resources-dialog"
+  class="studio-dialog resources-dialog"
+  aria-labelledby="resources-heading"
+>
+  <button class="close" data-close aria-label="Cerrar biblioteca de recursos">
+    Cerrar
+  </button>
+  <h2 id="resources-heading">Tu próxima canción empieza aquí.</h2>
+  <p class="workspace-intro">
+    Charts claros para preparar el ensayo y tocar con confianza.
+  </p>
+  <div class="lab-navigation" aria-label="Biblioteca de recursos">
+    <button data-resource="mine" aria-pressed="true">Mis charts</button
+    ><button data-resource="editions" aria-pressed="false">Colecciones</button
+    ><button data-resource="services" aria-pressed="false">
+      Transcripciones
+    </button>
+  </div>
+  <section id="resource-mine">
+    <h3>Mis charts</h3>
+    <label class="resource-search"
+      >Buscar canción<input
+        id="resource-query"
+        type="search"
+        placeholder="Nombre de canción"
+    /></label>
+    <div id="resource-local-list"></div>
+  </section>
+  <section id="resource-editions" hidden>
+    <div class="collection-heading" id="catalog-format-controls">
+      <div>
+        <h3>La biblioteca de worshipStudioLab</h3>
+        <p>
+          Letras con acordes, charts completos y lead sheets. Cada publicación
+          reúne el material por canción y artista.
+        </p>
+      </div>
+      <label
+        >Formato<select id="resource-format">
+          <option value="all">Todos</option>
+          <option value="chord-chart">Letra con acordes</option>
+          <option value="full-chart">Chart completo</option>
+          <option value="lead-sheet">Lead sheet</option>
+        </select></label
+      >
+    </div>
+    <div class="catalog-filters" id="catalog-filter-controls">
+      <label
+        >Buscar canción o artista<input
+          id="catalog-query"
+          type="search"
+          maxlength="180" /></label
+      ><label
+        >Publicación<select id="catalog-month">
+          <option value="all">Todos los meses</option>
+        </select></label
+      >
+    </div>
+    <div id="resource-catalog" aria-live="polite"></div>
+    <details class="format-sample">
+      <summary>Así se verá cada publicación</summary>
+      <div class="score-sample">
+        <p class="sample-label">Muestra de formato · ejercicio original</p>
+        <h4>Una nueva canción</h4>
+        <p>worshipStudioLab · C mayor · 4/4 · 72 BPM</p>
+        <div class="sample-bars">
+          <span>C<br /><small>Intro · 4 compases</small></span
+          ><span>Am<br /><small>Verso</small></span
+          ><span>F<br /><small>Pre-coro</small></span
+          ><span>G<br /><small>Coro</small></span>
+        </div>
+        <p>
+          Guía de forma y armonía. Ejemplo editorial, no una transcripción
+          disponible para comprar.
+        </p>
+      </div>
+    </details>
+  </section>
+  <section id="resource-services" hidden>
+    <h3>Tu canción, lista para el ensayo.</h3>
+    <p>Elige el nivel de detalle que necesita tu equipo.</p>
+    <p id="service-status" role="status">
+      No se realiza ningún cobro ni envío automático. La contratación estará
+      disponible cuando se habilite el canal de atención.
+    </p>
+    <div class="service-options">
+      <label
+        ><input name="service" type="radio" value="basic" checked /><span
+          ><strong>Letra con acordes</strong
+          ><small>Guía básica de armonía y secciones para iglesia.</small></span
+        ><b>USD 4,99</b></label
+      ><label
+        ><input name="service" type="radio" value="full" /><span
+          ><strong>Transcripción completa</strong
+          ><small
+            >Chart o lead sheet; alcance e instrumentación por confirmar.</small
+          ></span
+        ><b>USD 19,99</b></label
+      >
+    </div>
+    <form id="service-form">
+      <div class="lab-fields">
+        <label
+          >Canción<input id="service-song" required maxlength="150" /></label
+        ><label
+          >Artista<input id="service-artist" required maxlength="120"
+        /></label>
+      </div>
+      <label
+        >Referencia (opcional)<input
+          id="service-reference"
+          type="url"
+          placeholder="https://"
+          maxlength="1000" /></label
+      ><label
+        >Qué necesita tu equipo<textarea
+          id="service-notes"
+          maxlength="3000"
+          placeholder="Tonalidad, instrumentos y detalles importantes"
+        ></textarea></label
+      ><button type="submit" class="primary">Preparar solicitud</button>
+    </form>
+    <div id="service-result" hidden>
+      <h4>Tu solicitud está lista</h4>
+      <textarea
+        id="service-summary"
+        readonly
+        aria-label="Resumen de solicitud"
+      ></textarea>
+      <div class="lab-actions">
+        <button id="service-copy">Copiar solicitud</button
+        ><button id="service-download">Descargar solicitud</button>
+      </div>
+    </div>
+  </section>
+</dialog>

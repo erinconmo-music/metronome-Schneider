@@ -1,3 +1,21 @@
+# worshipStudioLab3.4 — 4 diciembre2026, Bogotá
+
+Estado: implementación verificada localmente; la publicación se confirma por despliegue y comparación HTTP en evidencia local. Versión3.4.0. Nueva marca visible, SVG propio, iconos PNG derivados, manifest de instalación y paleta grafito/azul. IDs de almacenamiento/backup se conservan para no perder bibliotecas. Herramientas: metrónomo, piano sintetizado,12familias de acordes×12raíces, inversiones/arpegios y biblioteca diatónica. Metronome se extrajo a módulo independiente conservando reexportación pública desde audio.mjs.
+
+Pruebas:55 Node/DOM aprobadas, build correcto, audit de dependencias de ejecución sin avisos y diff sin errores. Nuevas pruebas cubren todas las raíces/tipos/inversiones y clases de altura, C mayor/A menor natural, límites del catálogo/enlaces maliciosos/duplicados/filtros, restauración de análisis respetando decisiones manuales, montaje de herramientas sin canción y solicitud local sin envío. Sin nuevas dependencias de ejecución. Prettier se usó como herramienta efímera de formato.
+
+Navegador real: vistas1440×900,1024×768,768×1024 y390×844. Capturas de práctica, metrónomo, piano, acordes, chart, voz, biblioteca y servicios. Metrónomo independiente iniciado/detenido, pianoC4 por teclado, Cmaj7/E mostró E3/G3/B3/C4 y botones de escucha sin errores de consola. Solicitud localUSD4.99 preparada. Importación de WAV sintético original16s inició análisis automáticamente y devolvió tonalidadC; tempo no concluyente (confianza0.5303 bajo umbral0.55). Se conserva el resultado desconocido en lugar de bajar el umbral. Ejercicio anterior detecta120BPM. Esto no demuestra precisión musical en canciones comerciales ni sincronía auditiva perfecta.
+
+Revisión visual independiente: disposición ship tras corregir aviso de servicio local antes de precios, filtros ocultos cuando catálogo vacío y nombrePRODUCT. No certifica audio/voz. Detector ejecutado una vez en este lote:5 avisos Montserrat (preferencia explícita),23 avisos orientativos de escala/tokens/rawHTML; no fue auditoría WCAG del navegador. Se elevaron etiquetas de piano móviles de8a10px. La interfaz usa foco y estados claros; pendiente una auditoría de accesibilidad completa.
+
+Biblioteca editorial inicialvacía y declarada en preparación; se filtra material real cuando se agrega a content/catalog.json. Muestra original identificada, sin obras ficticias vendidas. USD19.99/4.99 confirmados por usuario, pero el formulario solo prepara/copia/descarga una solicitud local: sin contratación, envío, backend ni cobro. LaCuerda integrado como búsqueda/enlaces externos oficiales, no biblioteca copiada o importación automática. Falta canal comercial, archivos autorizados y configuración de pagos/accesos.
+
+Pendiente heredado: voz humana, iPad físico, impresiónPDF, presentación Word, MusicXML en el nuevo diseño, seguimiento de tempo variable y escucha completa de sincronía seek/bucle/velocidades. Full continúa evaluación abierta; restricciones Trial no son autorización de pago. No stems, motor externo ni transcripción voz-texto. No se tocaron audios personales.
+
+Fuentes oficiales: Anytune help https://anytune.zendesk.com/hc/en-us/articles/360001988672-Getting-started-with-Anytune, catálogo de formatos PraiseCharts https://www.praisecharts.com/products, LaCuerda https://lacuerda.net/. No afiliación ni recursos propietarios copiados. Graphify y codebase-memory se actualizan después de los cambios; los resultados concretos se guardan localmente, sin publicarlos con el sitio.
+
+---
+
 # Revisión Studio3.3 — 3 diciembre2026, Bogotá
 
 Rediseño orientado al flujo importar → practicar → preparar chart, con biblioteca plegable, transporte sobre doble onda, cinco paneles de ajustes, estados de foco, controles de cierre táctiles y espacios de trabajo no modales. Paleta marina/ámbar/teal, iconos SVG propios, Montserrat local para documento. Guía vocal de tres pasos con avance condicionado por notas válidas, sin clasificación inventada. Click efectivo incluye selección½/1×/2× y velocidad del transporte; desfase visible a dos decimales.

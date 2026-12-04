@@ -155,7 +155,7 @@ export class Waveform {
           ] || [0, 0],
           height = Math.max(1, peak[0] * band * 0.9),
           rms = peak[1] * band * 0.9;
-        ctx.fillStyle = t < position ? "#eec078" : "#6ec7c6";
+        ctx.fillStyle = t < position ? "#82bfff" : "#9dc5e8";
         ctx.globalAlpha = t < position ? 0.9 : 0.65;
         ctx.fillRect(i * 2, middle - height / 2, 1.3, height);
         ctx.globalAlpha = 1;
@@ -166,7 +166,7 @@ export class Waveform {
     if (viewport && this.overview) {
       const left = x(viewport.start),
         width = x(viewport.start + viewport.span) - left;
-      ctx.fillStyle = "#6ec7c622";
+      ctx.fillStyle = "#9dc5e822";
       ctx.fillRect(left, 0, width, h);
       ctx.strokeStyle = "#8cd7d5";
       ctx.lineWidth = 2;

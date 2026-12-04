@@ -1,15 +1,16 @@
-import { setupStudioShell, icon } from "./studio-shell.mjs?v=3.3.0";
+import { setupMusicLab } from "./music-lab.mjs?v=3.4.0";
+import { setupStudioShell, icon } from "./studio-shell.mjs?v=3.4.0";
 let studioShell = null;
-import { setupSongAnalysis } from "./analysis-controller.mjs?v=3.3.0";
-import { AlignedClick, clickBuffer } from "./click.mjs?v=3.3.0";
-import { trial, canAddSong, updateEdition } from "./edition.mjs?v=3.3.0";
-import { Waveform } from "./waveform.mjs?v=3.3.0";
-import { setupVocal } from "./vocal.mjs?v=3.3.0";
-import { setupAdvanced } from "./advanced.mjs?v=3.3.0";
-import { analysisData, chartData } from "./validation.mjs?v=3.3.0";
-import { clamp, time, defaults, settings, wav, exercise } from "./core.mjs?v=3.3.0";
-import * as storage from "./storage.mjs?v=3.3.0";
-import { Engine, renderAudio } from "./audio.mjs?v=3.3.0";
+import { setupSongAnalysis } from "./analysis-controller.mjs?v=3.4.0";
+import { AlignedClick, clickBuffer } from "./click.mjs?v=3.4.0";
+import { trial, canAddSong, updateEdition } from "./edition.mjs?v=3.4.0";
+import { Waveform } from "./waveform.mjs?v=3.4.0";
+import { setupVocal } from "./vocal.mjs?v=3.4.0";
+import { setupAdvanced } from "./advanced.mjs?v=3.4.0";
+import { analysisData, chartData } from "./validation.mjs?v=3.4.0";
+import { clamp, time, defaults, settings, wav, exercise } from "./core.mjs?v=3.4.0";
+import * as storage from "./storage.mjs?v=3.4.0";
+import { Engine, renderAudio } from "./audio.mjs?v=3.4.0";
 const $ = (id) => document.getElementById(id),
   engine = new Engine(),
   alignedClick = new AlignedClick();
@@ -762,7 +763,7 @@ window.addEventListener("drop", (e) => e.preventDefault());
 window.addEventListener(
   "keydown",
   protect(async (e) => {
-    if (document.querySelector("#vocal-dialog[open]")) return;
+    if (document.querySelector("#vocal-dialog[open],#lab-dialog[open],#resources-dialog[open]")) return;
     const editable =
       e.target.isContentEditable ||
       /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
@@ -900,6 +901,10 @@ const badge = $("edition-badge");
 badge.href = trial ? "index.html" : "trial.html";
 updateEdition();
 
+await setupMusicLab({
+ current:()=>current, settings:()=>s, tracks:()=>tracks,
+ openTrack:async track=>{await load(track);}, download,
+});
 studioShell = setupStudioShell({
   onVocalOpen: () => {
     engine.pause();

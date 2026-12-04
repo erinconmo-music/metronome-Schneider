@@ -1,3 +1,4 @@
+import { lacuerdaSearchURL } from "./catalog.mjs";
 import { normalizeDocument } from "./rich-document.mjs";
 import { RichChart } from "./rich-chart.mjs";
 import { songQuery, rankLyrics, searchLyrics, lyricsChart } from "./lyrics.mjs";
@@ -351,11 +352,15 @@ export async function setupAdvanced(ctx) {
       ? `${s().bpm} BPM${current()?.bpmManual ? " · manual" : " · estimado"}`
       : a?.status === "running"
         ? "Analizando…"
-        : "Sin medir";
+        : a?.status === 'ready' ? 'No concluyente' : 'Sin medir';
     $("detected-key").textContent =
       c && (a?.key || c.keySource === "manual")
         ? transposeKey(c.key, c.shift)
-        : "—";
+        : a?.status === "running"
+          ? "Analizando…"
+          : a?.status === "ready"
+            ? "No concluyente"
+            : "Sin medir";
     $("chart-open").disabled = !current();
     if ($("chart-dialog").open) renderChart();
     updateCurrentChord();
@@ -364,6 +369,8 @@ export async function setupAdvanced(ctx) {
       lyricsRequest++;
       lyricsTrackId = current().id;
       $("lyrics-query").value = songQuery(current().name);
+      $("lacuerda-query").value = songQuery(current().name);
+      $("lacuerda-search").href = lacuerdaSearchURL($("lacuerda-query").value);
       $("lyrics-results").replaceChildren();
       $("lyrics-source").hidden = !c.lyricsRecord;
       if (c.lyricsRecord) {
@@ -376,6 +383,9 @@ export async function setupAdvanced(ctx) {
       $("lyrics-panel").open = false;
     }
   }
+  $("lacuerda-query").oninput = () => {
+    $("lacuerda-search").href = lacuerdaSearchURL($("lacuerda-query").value);
+  };
   const libraryImport = el("button", "Importar desde enlace", "library-link");
   libraryImport.onclick = () => $("link-dialog").showModal();
   $("files").closest("label").after(libraryImport);

@@ -215,7 +215,7 @@
   position: relative;
   counter-increment: page;
   background: #fff;
-  color: #192530;
+  color: #202326;
   width: 100%;
   max-width: 794px;
   min-height: 1050px;
@@ -227,7 +227,7 @@
   white-space: pre-wrap;
   outline-offset: 3px;
   border-radius: 2px;
-  caret-color: #09686c;
+  caret-color: #225d99;
 }
 .rich-page p {
   margin: 0 0 0.7em;
@@ -263,7 +263,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  color: #09686c;
+  color: #225d99;
   font-weight: 800;
   font-size: 0.85em;
   line-height: 1.3;

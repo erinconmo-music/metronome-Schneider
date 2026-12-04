@@ -20,10 +20,10 @@ Importar audio propio, navegar con dos ondas conectadas, ajustar velocidad/tono,
 Aplicación estática con Web Audio, AudioWorklet e IndexedDB. Datos locales; búsqueda de letras LRCLIB por acción del usuario. Análisis estimado de tempo y armonía en navegador; no hay stems, motor externo ni transcripción de voz a texto. Full es evaluación abierta; Prueba admite una canción y bloquea procesamiento. Se conservan bibliotecas, charts y partituras existentes. No se simulan cuentas ni pagos. El editor usa Montserrat Semibold14pt por preferencia explícita del usuario.
 
 ## Brand Commitments
-Nombre Schneider Practice Studio. Interfaz en español, limpia, responsive y sin redundancias. El usuario delega decisiones de mejora desde la evaluación. No se presenta una clasificación competitiva top10 como un hecho verificable.
+Nombre worshipStudioLab. Interfaz en español, limpia, responsive y sin redundancias. El usuario delega decisiones de mejora desde la evaluación. No se presenta una clasificación competitiva top10 como un hecho verificable.
 
 ## Evidence on Hand
-Código local3.2, documentación de pruebas y gráfico Graphify en graphify-out/. Datos personales de audio y evidencia privada quedan fuera de publicación. Existen capturas históricas; una captura nueva del sitio publicado se revisó al iniciar este rediseño.
+Código local3.4, documentación de pruebas y gráfico Graphify en graphify-out/. Datos personales de audio y evidencia privada quedan fuera de publicación. Existen capturas históricas; una captura nueva del sitio publicado se revisó al iniciar este rediseño.
 
 ## Product Principles
 - La canción y el chart tienen prioridad sobre la configuración.
@@ -31,3 +31,7 @@ Código local3.2, documentación de pruebas y gráfico Graphify en graphify-out/
 - La edición nunca sobrescribe trabajo manual automáticamente.
 - Los controles mantienen funciones y accesibilidad al cambiar de tamaño.
 - Se distinguen análisis estimado, ajustes manuales y resultados sin medir.
+
+## worshipStudioLab3.4
+
+Herramientas locales: metrónomo independiente, piano sintetizado, constructor de acordes con inversiones y arpegios, biblioteca de tipos y grados de tonalidad. Biblioteca: charts personales y catálogo editorial estático con filtros; aún sin publicaciones. Servicios USD19.99/4.99 confirmados, solo preparación local de solicitud hasta definir canal de atención y pago. Acceso externo identificado a LaCuerda, sin importación/redistribución automática. Paleta anterior descartada por instrucción del usuario: grafito y azul con papel claro para charts. El logo propio y los iconos de instalación ya llevan el nombre nuevo; almacenamiento/backup mantienen IDs históricos para preservar datos.

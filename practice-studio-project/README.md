@@ -1,4 +1,4 @@
-# Schneider Practice Studio 3.3
+# worshipStudioLab 3.4
 
 Estudio de práctica musical y charts que funciona en el navegador. Audio, biblioteca, letras, partituras y resultados vocales permanecen en el dispositivo. No requiere companion, Python de audio, modelos ni servicio IA. Sin afiliación con Anytune, SingRange, Vocal Range Finder o Moises; no distribuye sus recursos ni algoritmos propietarios.
 
@@ -44,6 +44,14 @@ La búsqueda online se inicia por acción del usuario. Importar letras y complet
 
 El click entra al mismo procesador y cadena de salida que el audio para compartir su latencia; comparte volumen, EQ y afinación. Conserva reloj, fase, velocidad y bucle del transporte. La ruta de cancelación central recibe click de polaridad opuesta para no anularlo. Es una corrección de implementación con pruebas de conexiones/reloj; su sincronía auditiva sigue pendiente de verificación real.
 
-Estado de revisión3.3: 49 pruebas Node/DOM aprobadas y compilación correcta. Verificación en navegador de escritorio con vistas de1440,1024,768 y390px: doble onda, biblioteca plegable, velocidad75%, afinación+3, click½/1×, marcadores, edición manual de chart y transposiciónC→C#. DOCX descargado y comprobado como ZIP/OOXML. Revisión visual independiente aprobada tras corregir doble desplazamiento. Registro vocal organizado en tres pasos: grave cómodo, agudo cómodo y rango; no asigna una clasificación vocal. El flujo con voz humana real, iPad físico, impresión PDF y presentación visual en Word siguen pendientes. Las páginas en pantalla se añaden manualmente; el navegador pagina al imprimir. Ver VERIFICATION.md para límites y evidencia.
+Registro de revisión histórica3.3: 49 pruebas Node/DOM aprobadas y compilación correcta. Verificación en navegador de escritorio con vistas de1440,1024,768 y390px: doble onda, biblioteca plegable, velocidad75%, afinación+3, click½/1×, marcadores, edición manual de chart y transposiciónC→C#. DOCX descargado y comprobado como ZIP/OOXML. Revisión visual independiente aprobada tras corregir doble desplazamiento. Registro vocal organizado en tres pasos: grave cómodo, agudo cómodo y rango; no asigna una clasificación vocal. El flujo con voz humana real, iPad físico, impresión PDF y presentación visual en Word siguen pendientes. Las páginas en pantalla se añaden manualmente; el navegador pagina al imprimir. Ver VERIFICATION.md para límites y evidencia.
 
 Pruebas de desarrollo usan jsdom31.0.1 exclusivamente como devDependency (Node22.22.2/24.15 o26 compatibles según su engines). No entra en dist ni en el navegador del usuario.
+
+## Laboratorio y biblioteca3.4
+
+Herramientas incluye metrónomo independiente (30–300BPM, compás, divisiones y Tap), piano sintetizado táctil/teclado,12tipos de acordes en12raíces, inversiones/arpegios y grados de escalas mayor/menor natural. Se detiene audio auxiliar al salir de herramientas. Biblioteca reúne charts locales y futuras publicaciones por mes/formato/artista. El catálogo inicia vacío; ver tasks/publishing-collections.md para subir documentos propios/autorizados. Servicios USD19.99 y4.99 preparan solicitudes locales, sin cobro ni envío. LaCuerda abre su catálogo externo: no se replica ni importa automáticamente.
+
+Marca visible e iconos nuevos worshipStudioLab; se conservan claves de almacenamiento y formato de respaldos anteriores por compatibilidad. El tempo/tonalidad se analizan al cargar audio; al recuperar un análisis se aplica el BPM detectado sin pisar decisiones manuales. No concluyente no se sustituye por100BPM ni porC.
+
+Estado3.4:55 pruebas Node/DOM aprobadas, build/audit correctos y revisión visual independiente aprobada. Nueva importación original comprobó análisis automático, con tonalidadC y tempo no concluyente comunicado honestamente. Validación visual escritorio/tablet/móvil; no equivale a prueba de iPad físico ni voz humana. Ver VERIFICATION.md para detalles.

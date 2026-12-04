@@ -1,13 +1,14 @@
-import { normalizeDocument } from "./rich-document.mjs?v=3.3.0";
-import { RichChart } from "./rich-chart.mjs?v=3.3.0";
-import { songQuery, rankLyrics, searchLyrics, lyricsChart } from "./lyrics.mjs?v=3.3.0";
-import { time } from "./core.mjs?v=3.3.0";
+import { lacuerdaSearchURL } from "./catalog.mjs?v=3.4.0";
+import { normalizeDocument } from "./rich-document.mjs?v=3.4.0";
+import { RichChart } from "./rich-chart.mjs?v=3.4.0";
+import { songQuery, rankLyrics, searchLyrics, lyricsChart } from "./lyrics.mjs?v=3.4.0";
+import { time } from "./core.mjs?v=3.4.0";
 import {
   NOTES,
   chordLabel,
   transposeKey,
   navigateMarker,
-} from "./chart-format.mjs?v=3.3.0";
+} from "./chart-format.mjs?v=3.4.0";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, className) => {
   const n = document.createElement(tag);
@@ -16,7 +17,7 @@ const el = (tag, text, className) => {
   return n;
 };
 export async function setupAdvanced(ctx) {
-  const markup = await fetch(new URL("./advanced.html?v=3.3.0", import.meta.url)).then(
+  const markup = await fetch(new URL("./advanced.html?v=3.4.0", import.meta.url)).then(
     (r) => {
       if (!r.ok) throw Error("No se pudo abrir Chart Studio.");
       return r.text();
@@ -351,11 +352,15 @@ export async function setupAdvanced(ctx) {
       ? `${s().bpm} BPM${current()?.bpmManual ? " · manual" : " · estimado"}`
       : a?.status === "running"
         ? "Analizando…"
-        : "Sin medir";
+        : a?.status === 'ready' ? 'No concluyente' : 'Sin medir';
     $("detected-key").textContent =
       c && (a?.key || c.keySource === "manual")
         ? transposeKey(c.key, c.shift)
-        : "—";
+        : a?.status === "running"
+          ? "Analizando…"
+          : a?.status === "ready"
+            ? "No concluyente"
+            : "Sin medir";
     $("chart-open").disabled = !current();
     if ($("chart-dialog").open) renderChart();
     updateCurrentChord();
@@ -364,6 +369,8 @@ export async function setupAdvanced(ctx) {
       lyricsRequest++;
       lyricsTrackId = current().id;
       $("lyrics-query").value = songQuery(current().name);
+      $("lacuerda-query").value = songQuery(current().name);
+      $("lacuerda-search").href = lacuerdaSearchURL($("lacuerda-query").value);
       $("lyrics-results").replaceChildren();
       $("lyrics-source").hidden = !c.lyricsRecord;
       if (c.lyricsRecord) {
@@ -376,6 +383,9 @@ export async function setupAdvanced(ctx) {
       $("lyrics-panel").open = false;
     }
   }
+  $("lacuerda-query").oninput = () => {
+    $("lacuerda-search").href = lacuerdaSearchURL($("lacuerda-query").value);
+  };
   const libraryImport = el("button", "Importar desde enlace", "library-link");
   libraryImport.onclick = () => $("link-dialog").showModal();
   $("files").closest("label").after(libraryImport);

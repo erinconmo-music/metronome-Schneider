@@ -1,0 +1,15 @@
+# Progreso worshipStudioLab — 4 diciembre2026
+
+La continuación de03:05 está ejecutándose sobre cambios locales3.4.0; NO publicados todavía. No reiniciar ni repetir funciones existentes.
+
+Implementado: marca visible/logo SVG/iconos PNG/manifest, paleta grafito-azul, controles icono+nombre+valor, pestañas Herramientas y Biblioteca, metrónomo independiente con Tap/compás/división/subdivisión y uso del BPM de pista, piano sintetizado local con teclado/táctil, constructor12tipos×12raíces e inversiones/arpegios, biblioteca diatónica, charts personales, catálogo editorial JSON con filtros, muestra original de formato, tarifasUSD19.99/4.99 y solicitud local TXT/copia sin cobros/envío. LaCuerda: enlace de búsqueda y artistas oficiales, no importación automática. Recuperación de análisis guardado aplica tempo/tonalidad respetando manuales; tonalidad no concluyente explicada.
+
+Verificación inicial:49 pruebas previas pasaron; añadidas5 pruebas de teoría/catálogo/caché, resultado final en evidence/wsl-tests.txt. Build correcto, diff sin errores. Navegador vio shell3.4, 120BPM del ejercicio existente, controles, metrónomo120activo, pianoC4, Cmaj7/E con notas correctas, solicitudlocalUSD4.99. En390px no overflowhorizontal; se corrigió alineación del nav detectada en captura. Estos cambios finales requieren recarga/capturas/pruebas nuevas.
+
+Pendiente antes de publicar: pruebas navegador actualizadas escritorio/tablet/móvil, nueva importación sintética con tempo/tonalidad conocidos, revisar/pulir errores reales, detectorImpeccable una vez para este lote, revisión independiente con rúbrica, DESIGN.md/.impeccable/design.json y PRODUCT/README/VERIFICATION actualizados, documentación de publicaciónmensual, commit, Graphify+codebase-memory reindexadosDESPUÉSde cambios, publicaciónGitHubcon lease y comprobardeployHTTP/navegador. Ver .impeccable/surfaces/studio.md replacement con seed:0c72644d046e528a; usuario delega diseño autónomo.
+
+Servidor propio4188 está corriendo con dist/ (4173es otraappdelusuario). IABbrowser2 tab7urlhttp://127.0.0.1:4188/; reacquirirsiestápasivo. Solo CUA para UI. No tocar MP3personal en origenpúblico; ejerciciooriginal Étude enlocalhostesfixturepropio. CapturasQA .impeccable/review excluidas de publicación/grafo. No instalar dependencias de ejecución nuevas. Falta voz humana/iPad físico/tempo variable de versiones anteriores. Mantener storageIDs ybackupformat schneider porcompatibilidad, marca visible ya nueva.
+
+## Cierre de verificación local
+
+55/55 pruebas pasan. Se corrigió dependencia del metrónomo aislándolo en src/metronome.mjs, preservando reexportación desde audio. Cierres y navegación sin errores; revisión independiente finalship (avisos de disponibilidad antes de precio, filtros no disponibles ocultos, PRODUCT actualizado). Source3.4verificado, aún falta registrar commit/deploy e índices finales aquí o en evidencia. Continuación ya se disparó, no programar otra repetición. Pendientes de configuracióncomercial/contacto y contenido autorizado son explícitos, no se fingen funcionalidades externas.

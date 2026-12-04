@@ -1,11 +1,11 @@
-import { vocalGuideState } from "./vocal-guide.mjs?v=3.3.0";
+import { vocalGuideState } from "./vocal-guide.mjs?v=3.4.0";
 import {
   detectPitch,
   midiLabel,
   midiToHz,
   VocalRangeTracker,
   fittingTranspositions,
-} from "./pitch.mjs?v=3.3.0";
+} from "./pitch.mjs?v=3.4.0";
 
 const HISTORY_KEY = "schneider-vocal-history-v1";
 export function setupVocal() {
@@ -172,7 +172,7 @@ export function setupVocal() {
       g.lineTo(width, y(n));
       g.stroke();
     }
-    g.strokeStyle = "#6ec7c6";
+    g.strokeStyle = "#9dc5e8";
     g.lineWidth = 2;
     g.beginPath();
     let connected = false;
@@ -399,7 +399,7 @@ export function setupVocal() {
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = "schneider-registro-vocal.json";
+    a.download = "worshipStudioLab-registro-vocal.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };

@@ -36,7 +36,18 @@ export function setupSongAnalysis(ctx) {
       track.analysis?.source === "browser-v1" &&
       track.analysis.status === "ready"
     ) {
+      if (!track.bpmManual && track.analysis.bpm)
+        ctx.applyTempo(track.analysis.bpm, track.analysis.offset || 0);
+      if (
+        track.analysis.key &&
+        track.chart &&
+        track.chart.keySource !== "manual"
+      ) {
+        track.chart.key = track.analysis.key;
+        track.chart.keySource = "analysis";
+      }
       renderChoices(track.analysis);
+      ctx.refresh();
       show(
         track.analysis.bpm
           ? `Análisis guardado · ${track.analysis.chords?.length || 0} cambios de acorde`

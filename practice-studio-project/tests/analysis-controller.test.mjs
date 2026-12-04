@@ -132,3 +132,17 @@ test("manual tempo edited while analysis runs is preserved", () =>
     assert.equal(h.applied.length, 0);
     assert.equal(h.track().analysis.bpm, 120);
   }));
+test("saved analysis restores detected BPM and key while preserving manual decisions", () =>
+  harness((h) => {
+    const track = h.track();
+    track.analysis = { ...result(75), status: "ready", source: "browser-v1" };
+    track.chart = { key: "D", keySource: "provisional" };
+    h.controller.analyze();
+    assert.deepEqual(h.applied, [[75, 0.1]]);
+    assert.equal(track.chart.key, "C");
+    track.bpmManual = true;
+    track.chart = { key: "F", keySource: "manual" };
+    h.controller.analyze();
+    assert.equal(h.applied.length, 1);
+    assert.equal(track.chart.key, "F");
+  }));

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#111923" />
+    <meta name="theme-color" content="#151719" />
     <meta
       name="description"
       content="Estudio de práctica musical: tempo y tono independientes, bucles, marcas y ecualización. Tu audio permanece en tu dispositivo."
@@ -12,11 +12,15 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Schneider · Practice Studio</title>
-    <link rel="stylesheet" href="style.css?v=3.3.0" />
-    <link rel="stylesheet" href="studio.css?v=3.3.0" />
-    <link rel="stylesheet" href="chart.css?v=3.3.0" />
-    <link rel="stylesheet" href="vocal.css?v=3.3.0" />
+    <link rel="icon" href="brand.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>worshipStudioLab · Practica, crea y toca</title>
+    <link rel="stylesheet" href="style.css?v=3.4.0" />
+    <link rel="stylesheet" href="studio.css?v=3.4.0" />
+    <link rel="stylesheet" href="chart.css?v=3.4.0" />
+    <link rel="stylesheet" href="vocal.css?v=3.4.0" />
+    <link rel="stylesheet" href="lab.css?v=3.4.0" />
     <script src="score-vendor/fflate-0.8.2.min.js" defer></script>
     <script src="score-vendor/stage-chart-core.js" defer></script>
     <script src="score-vendor/musicxml.js" defer></script>
@@ -24,16 +28,16 @@
       src="score-vendor/opensheetmusicdisplay-2.3.1.min.js"
       defer
     ></script>
-    <script type="module" src="app.mjs?v=3.3.0"></script>
+    <script type="module" src="app.mjs?v=3.4.0"></script>
   </head>
   <body>
     <header>
-      <a class="brand" href="./" aria-label="Practice Studio inicio"
+      <a class="brand" href="./" aria-label="worshipStudioLab inicio"
         ><span class="logo">S<span>≋</span></span
-        ><span>SCHNEIDER<small>PRACTICE STUDIO</small></span></a
+        ><span>worshipStudioLab</span></a
       >
       <nav>
-        <a href="../">Metrónomo Schneider</a
+        <a href="../">Metrónomo worshipStudioLab</a
         ><button id="openVocal">Registro vocal</button
         ><button id="help">Guía</button>
       </nav>
@@ -42,7 +46,7 @@
     <div class="layout">
       <aside class="library">
         <div class="section-title">
-          <h2>Tu biblioteca</h2>
+          <h2>Mis audios</h2>
           <span id="track-count">0 pistas</span>
         </div>
         <label class="import-button"
