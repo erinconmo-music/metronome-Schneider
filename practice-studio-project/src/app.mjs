@@ -1,3 +1,5 @@
+import { setupStudioShell, icon } from "./studio-shell.mjs";
+let studioShell = null;
 import { setupSongAnalysis } from "./analysis-controller.mjs";
 import { AlignedClick, clickBuffer } from "./click.mjs";
 import { trial, canAddSong, updateEdition } from "./edition.mjs";
@@ -94,7 +96,7 @@ function list() {
     btn.onclick = protect(() => load(t));
     const del = document.createElement("button");
     del.className = "track-delete";
-    del.textContent = "×";
+    del.append(icon("close"));
     del.title = `Eliminar ${t.name} de la biblioteca`;
     del.setAttribute("aria-label", del.title);
     del.onclick = protect(async () => {
@@ -168,8 +170,7 @@ async function load(track, decodedBuffer) {
     engine.s = s;
     $("title").textContent = track.name;
     $("title").title = track.name;
-    $("subtitle").textContent =
-      "Escucha el detalle. Repite el pasaje. Hazlo tuyo.";
+    $("subtitle").textContent = "Ajusta el audio y prepara tu chart.";
     $("file-info").textContent =
       `${decoded.numberOfChannels === 1 ? "MONO" : "ESTÉREO"} · ${(decoded.sampleRate / 1000).toFixed(1)} kHz · ${time(decoded.duration)}`;
     $("empty-wave").hidden = true;
@@ -254,7 +255,7 @@ function ui() {
     "clickRate",
     "clickOffset",
   ])
-    $(id).value = s[id];
+    $(id).value = id === "clickOffset" ? Number(s[id]).toFixed(2) : s[id];
   $("a").max = dur;
   $("b").max = dur;
   $("tempo-value").value = Math.round(s.tempo);
@@ -269,7 +270,7 @@ function ui() {
     (current.bpmManual ||
       (current.analysis?.status === "ready" && current.analysis.bpm));
   $("bpm-effective").value = knownTempo
-    ? Math.round((s.bpm * s.tempo) / 100) + " BPM"
+    ? Math.round((s.bpm * s.tempo * s.clickRate) / 100) + " BPM"
     : "Sin medir";
   if (!knownTempo) $("bpm").value = "";
   $("loop").setAttribute("aria-pressed", s.loop);
@@ -279,7 +280,7 @@ function ui() {
   $("trainer").checked = s.trainer;
   $("notes").value = s.notes;
   $("clickRate").value = s.clickRate;
-  $("clickOffset").value = s.clickOffset;
+  $("clickOffset").value = Number(s.clickOffset).toFixed(2);
   $("duration").textContent = time(dur);
   $("total").textContent = " / " + time(dur);
   $("seek").max = dur || 1;
@@ -305,6 +306,7 @@ function ui() {
     $("eq-value-" + i).value = (v > 0 ? "+" : "") + v;
   });
   renderMarks();
+  studioShell?.refresh();
   advanced?.refresh();
   advanced?.syncControls();
   updateEdition();
@@ -328,7 +330,7 @@ function renderMarks() {
       advanced ? advanced.seek(m.at) : engine.seek(m.at),
     );
     const remove = document.createElement("button");
-    remove.textContent = "×";
+    remove.append(icon("close"));
     remove.setAttribute("aria-label", `Eliminar marca ${m.name}`);
     remove.onclick = () => {
       s.marks = s.marks.filter((x) => x.id !== m.id);
@@ -760,6 +762,7 @@ window.addEventListener("drop", (e) => e.preventDefault());
 window.addEventListener(
   "keydown",
   protect(async (e) => {
+    if (document.querySelector("#vocal-dialog[open]")) return;
     const editable =
       e.target.isContentEditable ||
       /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
@@ -886,22 +889,6 @@ try {
   list();
 }
 
-// Compact popovers preserve the original controls and their event contracts.
-for (const [selector, label] of [
-  [".controls-grid > .panel:first-child", "Tempo"],
-  [".controls-grid > .panel:nth-child(2)", "Afinación"],
-  [".loop-panel", "Bucle A–B"],
-  [".mixer", "Mezcla y metrónomo"],
-]) {
-  const panel = document.querySelector(selector),
-    details = document.createElement("details"),
-    summary = document.createElement("summary");
-  details.className = "control-disclosure";
-  summary.textContent = label;
-  summary.title = `Abrir ajustes de ${label.toLowerCase()}`;
-  panel.before(details);
-  details.append(summary, panel);
-}
 for (const control of document.querySelectorAll('button,input[type="range"]')) {
   if (!control.title)
     control.title =
@@ -912,3 +899,10 @@ for (const control of document.querySelectorAll('button,input[type="range"]')) {
 const badge = $("edition-badge");
 badge.href = trial ? "index.html" : "trial.html";
 updateEdition();
+
+studioShell = setupStudioShell({
+  onVocalOpen: () => {
+    engine.pause();
+    ui();
+  },
+});

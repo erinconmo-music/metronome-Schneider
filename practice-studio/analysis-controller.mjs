@@ -78,7 +78,7 @@ export function setupSongAnalysis(ctx) {
         samples[i] = count ? sum / count : 0;
       }
       worker = new Worker(
-        new URL("./song-analysis-worker.mjs?v=3.1.0", import.meta.url),
+        new URL("./song-analysis-worker.mjs?v=3.3.0", import.meta.url),
         { type: "module" },
       );
       const fail = (message) => {

@@ -54,19 +54,20 @@
   </div>
   <div class="chart-actions">
     <label class="file-button"
-      >Importar letra / ChordPro<input
+      >Importar letra<input
         id="chart-file"
         type="file"
-        accept=".txt,.cho,.chopro,.chordpro,text/plain" /></label
-    ><button id="chart-download">Descargar ChordPro</button
+        accept=".txt,text/plain" /></label
+    ><button id="chart-download">Descargar TXT</button
+    ><button id="chart-word">Descargar Word</button
     ><button id="chart-print">Imprimir / PDF</button
     ><button id="chart-view" aria-pressed="false">Solo lectura</button>
   </div>
   <p id="chart-progress" role="status">
-    Escribe, importa o busca la letra. Selecciona una sílaba para colocar el
-    acorde encima. Edición y análisis locales; buscar letras requiere internet.
+    Selecciona una sílaba para añadirle un acorde.
   </p>
-  <section class="lyrics-search" aria-label="Buscar letra online">
+  <details id="lyrics-panel" class="lyrics-search">
+    <summary>Buscar / importar letra online</summary>
     <label
       >Nombre de canción y artista<input
         id="lyrics-query"
@@ -82,22 +83,8 @@
     <a id="lyrics-source" hidden target="_blank" rel="noopener noreferrer"
       >Fuente de la letra</a
     >
-  </section>
+  </details>
   <div class="chart-workspace">
-    <section class="chart-source" aria-label="Editor visual del chart">
-      <div class="chart-insert-bar">
-        <label>Sección<select id="section-type"></select></label
-        ><label
-          >N.º<input
-            id="section-number"
-            type="number"
-            min="1"
-            max="99"
-            value="1" /></label
-        ><button id="chart-section">Añadir sección</button>
-      </div>
-      <div id="chart-sections"></div>
-    </section>
     <section
       class="chart-paper"
       id="chart-preview"
@@ -111,9 +98,6 @@
       posiciones antes de usar el chart.
     </p>
     <div id="detected-chords"></div>
-    <button id="apply-detected-chords" disabled>
-      Colocar acordes estimados sobre la letra
-    </button>
   </section>
   <section class="score-blocks">
     <div class="panel-heading">

@@ -1,3 +1,39 @@
+# Revisión Studio3.3 — 3 diciembre2026, Bogotá
+
+Rediseño orientado al flujo importar → practicar → preparar chart, con biblioteca plegable, transporte sobre doble onda, cinco paneles de ajustes, estados de foco, controles de cierre táctiles y espacios de trabajo no modales. Paleta marina/ámbar/teal, iconos SVG propios, Montserrat local para documento. Guía vocal de tres pasos con avance condicionado por notas válidas, sin clasificación inventada. Click efectivo incluye selección½/1×/2× y velocidad del transporte; desfase visible a dos decimales.
+
+Verificación: npm test49/49, build correcto, auditoría de dependencias de ejecución sin avisos conocidos, diff sin errores de espacios. Pruebas nuevas preservan todos los IDs y contratos del shell, agrupan ajustes sin duplicación y verifican compuertas del recorrido vocal. Detector visual ejecutado una vez sobre cuatro archivos: tres avisos por Montserrat, conservada por preferencia explícita; no equivale a auditoría WCAG.
+
+Navegador real de escritorio: ejercicio sintético propio16s, análisis120BPM, reproducción/pausa/parada, velocidad75%, afinación+3, click90/45BPM, marca Entrada, edición de texto con acorde manual y C→C#. DOCX descargado: ZIP legible y XML válido, acorde transpuesto conservado. Sin errores de consola en la recarga final comprobada. Capturas1440×900,1024×768,768×1024 y390×844 sin desbordamiento horizontal. Revisión independiente: corregido doble scroll en chart/voz, recapturas aprobadas; disposición ship limitada a los defectos evaluados. Datos privados originales no modificados.
+
+Pendiente: voz humana y permiso positivo de micrófono, iPad físico, PDF impreso, aspecto del DOCX en Word, MusicXML en el nuevo diseño y escucha de sincronía en toda la matriz de seek/bucle/velocidades. El tempo es global estimado: no sigue rubato, no garantiza click perfecto ni latencia cero. Sin transcripción de voz ni stems. Full sigue evaluación pública: suscripciones, pagos y derechos de acceso de servidor no implementados.
+
+Graphify se utilizó como mapa inicial de relaciones; no se confunde esa consulta con una reindexación posterior. El estado final de los índices se registra en tasks/release-3.3.md.
+
+Referencias oficiales de diseño consultadas para jerarquía/flujo, sin copiar recursos: Logic Pro (https://www.apple.com/logic-pro/), Pro Tools (https://www.avid.com/pro-tools), Ableton Live (https://www.ableton.com/en/live/) y UAD LUNA (https://www.uaudio.com/products/luna). La evaluación no afirma un ranking top10. PRODUCT.md y DESIGN.md documentan las decisiones y tokens.
+
+---
+
+# Revisión local Studio3.2 — 2 diciembre2026
+
+**Estado: implementación local guardada; no publicada.** La rama remota main se consultó durante esta ejecución y continúa en f965d7f8ebaae5610874c1bed5329958da902d4b (Studio3.1). No se cambió el sitio público.
+
+Cambios: editor único con páginas manuales, texto libre, formato básico, acordes manuales, transposición/cifrados, deshacer/rehacer, TXT y DOCX ZIP/OOXML, impresión/PDF, Montserrat local/OFL. Se conserva MusicXML y la migración de charts anteriores. No se insertan acordes tras análisis/importación. Referencia armónica agrupada con tiempos mm:ss, búsqueda LRCLIB colapsable y eliminación del eslogan solicitado. Click conectado al mismo SoundTouch/cadena de audio para compartir procesamiento, con adaptación de polaridad para cancelación central; reloj, fase, velocidad y bucles conservados.
+
+Verificación actual: npm test **47/47** (37 previas conservadas,10 nuevas), npm run build correcto, npm audit (incluyendo desarrollo)0 avisos conocidos y git diff --check correcto. Las nuevas pruebas cubren migración sin perder sílabas/acordes, validación/bounds, TXT transpuesto, XML escapado, reloj/loops/ruta del click, inicialización de Chart Studio, agrupación de tiempos/búsqueda, preservación del documento al analizar, selección e inserción de acorde, páginas, formato, ZIP DOCX legible y XML bien formado, deshacer/rehacer, solo lectura y acordes terminales. jsdom emula DOM; no es una prueba de renderizado ni de comandos de edición nativos del navegador. No se falsearon estas APIs para hacer pasar esas comprobaciones.
+
+Bloqueo de revisión de navegador: Safari CUA devolvió **cgWindowNotFound**. Inventario de CUA: navegador local no disponible para este chat y ninguna ventana accesible. No hay evidencia de interfaz nativa disponible; no se ha intentado sortear bloqueos del equipo. Por ello no se publica una actualización cuyo editor y nuevo click aún necesitan revisión real. La autorización de publicación del usuario sigue vigente; no hace falta solicitarla otra vez cuando el navegador esté disponible.
+
+Pendiente: prueba visual/edición/selección/portapapeles real, impresión PDF y apertura visual en Word, MusicXML en esta nueva interfaz, iPad físico, sincronía auditiva en reproducción/pausa/seek/bucles/cambio de velocidad. Paginación automática en pantalla aún no implementada: páginas manuales con flujo de impresión del navegador. DOCX usa acordes en superíndice, no garantiza la misma geometría sobre sílabas que HTML/PDF. La afinación/EQ/volumen generales afectan ahora también al click. Se mantienen límites previos de tempo global estimado, análisis no profesional y Full abierto sin derechos de pago.
+
+Controles: documento persistido como datos normalizados (texto, formato, acorde validado), nunca HTML del usuario. Pegado solo texto y drag/drop bloqueado en el editor; serialización DOCX escapa XML. Las partituras siguen su validación existente. Sin nuevas dependencias de ejecución: jsdom es solo herramienta de pruebas. No se modifican biblioteca personal, archivos originales ni modelos archivados.
+
+Fuentes consultadas2diciembre2026: documentación de edición nativa https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand (API obsoleta, con límites de compatibilidad; exige prueba real y ofrece menú/atajos como alternativa); fuente/licencia Montserrat https://github.com/google/fonts/tree/main/ofl/montserrat; API de jsdom https://github.com/jsdom/jsdom. El ZIP usa fflate0.8.2 ya incluido, sin modificar.
+
+La reindexación posterior a cambios y su cobertura se registran en tasks/release-3.2.md y evidencia local. Las pruebas históricas que siguen corresponden a versiones anteriores; no representan pruebas nuevas de3.2.
+
+---
+
 # Verificación Studio 3 — 1 diciembre 2026, Bogotá
 
 ## Alcance y amenazas

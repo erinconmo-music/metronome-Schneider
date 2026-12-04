@@ -1,0 +1,33 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+web
+
+## Users
+Músicos y cantantes que preparan canciones y charts para práctica y ensayos de worship. El usuario ha establecido iPad como referencia principal de espacio y tacto; la misma web debe funcionar en computador y móvil.
+
+## Product Purpose
+Flujo prioritario confirmado: subir audio, modificar velocidad y tonalidad, analizar tempo/tonalidad, usar marcas y click sincronizado, y después transcribir el material en Chart Studio. En registro vocal, una guía mínima debe responder con el rango medido. La suscripción es el modelo de negocio previsto; su autenticación y derechos de acceso reales siguen pendientes de implementación/configuración.
+
+Escuchar, repetir pasajes y preparar un chart editable con el menor esfuerzo posible. Reproducción y práctica, Chart Studio y registro vocal son herramientas reales que se conservan.
+
+## Operating Context
+Importar audio propio, navegar con dos ondas conectadas, ajustar velocidad/tono, bucles y marcas, escribir acordes y letras, importar MusicXML y descargar resultados. Referencias de oficio solicitadas: Logic, Pro Tools, Ableton y UAD; no se copian recursos propietarios.
+
+## Capabilities and Constraints
+Aplicación estática con Web Audio, AudioWorklet e IndexedDB. Datos locales; búsqueda de letras LRCLIB por acción del usuario. Análisis estimado de tempo y armonía en navegador; no hay stems, motor externo ni transcripción de voz a texto. Full es evaluación abierta; Prueba admite una canción y bloquea procesamiento. Se conservan bibliotecas, charts y partituras existentes. No se simulan cuentas ni pagos. El editor usa Montserrat Semibold14pt por preferencia explícita del usuario.
+
+## Brand Commitments
+Nombre Schneider Practice Studio. Interfaz en español, limpia, responsive y sin redundancias. El usuario delega decisiones de mejora desde la evaluación. No se presenta una clasificación competitiva top10 como un hecho verificable.
+
+## Evidence on Hand
+Código local3.2, documentación de pruebas y gráfico Graphify en graphify-out/. Datos personales de audio y evidencia privada quedan fuera de publicación. Existen capturas históricas; una captura nueva del sitio publicado se revisó al iniciar este rediseño.
+
+## Product Principles
+- La canción y el chart tienen prioridad sobre la configuración.
+- Una acción mantiene el mismo nombre y comportamiento en todas las superficies.
+- La edición nunca sobrescribe trabajo manual automáticamente.
+- Los controles mantienen funciones y accesibilidad al cambiar de tamaño.
+- Se distinguen análisis estimado, ajustes manuales y resultados sin medir.

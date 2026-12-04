@@ -1,18 +1,13 @@
-import { songQuery, rankLyrics, searchLyrics, lyricsChart } from "./lyrics.mjs?v=3.1.0";
-import { time } from "./core.mjs?v=3.1.0";
+import { normalizeDocument } from "./rich-document.mjs?v=3.3.0";
+import { RichChart } from "./rich-chart.mjs?v=3.3.0";
+import { songQuery, rankLyrics, searchLyrics, lyricsChart } from "./lyrics.mjs?v=3.3.0";
+import { time } from "./core.mjs?v=3.3.0";
 import {
   NOTES,
   chordLabel,
   transposeKey,
   navigateMarker,
-} from "./chart-format.mjs?v=3.1.0";
-import {
-  SECTIONS,
-  readChart,
-  writeChart,
-  editText,
-  putChord,
-} from "./chart-document.mjs?v=3.1.0";
+} from "./chart-format.mjs?v=3.3.0";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, className) => {
   const n = document.createElement(tag);
@@ -21,7 +16,7 @@ const el = (tag, text, className) => {
   return n;
 };
 export async function setupAdvanced(ctx) {
-  const markup = await fetch(new URL("./advanced.html?v=3.1.0", import.meta.url)).then(
+  const markup = await fetch(new URL("./advanced.html?v=3.3.0", import.meta.url)).then(
     (r) => {
       if (!r.ok) throw Error("No se pudo abrir Chart Studio.");
       return r.text();
@@ -49,10 +44,7 @@ export async function setupAdvanced(ctx) {
     };
   const current = () => ctx.current,
     s = () => ctx.s;
-  let documentId = null,
-    source = null,
-    sections = [],
-    scoreStamp = "";
+  let scoreStamp = "";
   function chart() {
     if (!current()) return null;
     if (
@@ -70,23 +62,8 @@ export async function setupAdvanced(ctx) {
       keySource: current().analysis?.key ? "analysis" : "provisional",
     });
   }
-  function loadDocument() {
-    const c = chart();
-    if (!c) return;
-    if (documentId !== current().id || source !== c.text) {
-      documentId = current().id;
-      source = c.text;
-      sections = readChart(c.text);
-    }
-  }
   function save() {
     ctx.queueSave();
-  }
-  function saveDocument() {
-    chart().text = writeChart(sections);
-    source = chart().text;
-    save();
-    renderPreview();
   }
   async function seek(at) {
     if (s().loop && (at < s().a || at >= s().b))
@@ -116,243 +93,23 @@ export async function setupAdvanced(ctx) {
   function setStatus(message) {
     $("chart-progress").textContent = message;
   }
+  const editor = new RichChart(
+    $("chart-preview"),
+    () => chart(),
+    () => {
+      save();
+    },
+    setStatus,
+  );
   function renderPreview() {
-    const c = chart();
-    if (!c) return;
-    $("detected-key").textContent =
-      current().analysis?.key || c.keySource === "manual"
-        ? transposeKey(c.key, c.shift)
-        : "—";
-    const preview = $("chart-preview");
-    preview.replaceChildren(
-      el("h3", current().name),
-      el(
-        "p",
-        `${current().analysis?.key || c.keySource === "manual" ? transposeKey(c.key, c.shift) : "Tonalidad sin medir"} · ${current().bpmManual || (current().analysis?.status === "ready" && current().analysis?.bpm) ? s().bpm + " BPM" : "Tempo sin medir"}`,
-        "chart-meta",
-      ),
-    );
-    if (!sections.some((x) => x.text))
-      preview.append(
-        el(
-          "p",
-          "Tu chart aparecerá aquí. Añade la letra y sus acordes.",
-          "chart-empty",
-        ),
-      );
-    sections.forEach((section) => {
-      if (section.label) preview.append(el("h4", section.label));
-      let offset = 0;
-      for (const line of section.text.split("\n")) {
-        const lineNode = el("div", undefined, "lyric-line");
-        const boundaries = new Set([0, line.length]);
-        section.anchors.forEach((a) => {
-          if (a.at >= offset && a.at <= offset + line.length) {
-            boundaries.add(a.at - offset);
-            boundaries.add(Math.min(line.length, a.end - offset));
-          }
-        });
-        section.bold.forEach((a) => {
-          if (a.at >= offset && a.at <= offset + line.length) {
-            boundaries.add(a.at - offset);
-            boundaries.add(Math.min(line.length, a.end - offset));
-          }
-        });
-        const points = [...boundaries].sort((a, b) => a - b);
-        for (let i = 0; i < points.length; i++) {
-          const at = offset + points[i],
-            anchor = section.anchors.find((a) => a.at === at);
-          if (i === points.length - 1 && !anchor) continue;
-          const text = line.slice(points[i], points[i + 1] ?? points[i]),
-            piece = el("span", undefined, "lyric-piece");
-          piece.append(
-            el(
-              "span",
-              anchor ? chordLabel(anchor.chord, c) : "\u00a0",
-              "chart-chord",
-            ),
-          );
-          const bold =
-            section.anchors.some((a) => at >= a.at && at < a.end) ||
-            section.bold.some((a) => at >= a.at && at < a.end);
-          piece.append(el(bold ? "strong" : "span", text));
-          lineNode.append(piece);
-        }
-        preview.append(lineNode);
-        offset += line.length + 1;
-      }
-    });
-  }
-  function renderSections() {
-    $("chart-sections").replaceChildren();
-    sections.forEach((section, index) => {
-      const block = el("article", undefined, "chart-section-card"),
-        head = el("div", undefined, "section-card-heading");
-      const type = el("select"),
-        number = el("input");
-      const parsed = section.label.match(/^(.*?)\s+(\d+)$/),
-        name = parsed ? parsed[1] : section.label;
-      for (const label of [
-        ...new Set([...SECTIONS, ...(name ? [name] : [])]),
-      ]) {
-        const o = el("option", label);
-        o.value = label;
-        type.append(o);
-      }
-      type.value = name || "Verso";
-      type.setAttribute("aria-label", `Sección ${index + 1}`);
-      number.type = "number";
-      number.min = "1";
-      number.max = "99";
-      number.value = parsed ? parsed[2] : "";
-      number.placeholder = "N.º";
-      number.setAttribute("aria-label", "Número de sección");
-      const rename = () => {
-        section.label =
-          type.value +
-          (number.value
-            ? " " + Math.max(1, Math.min(99, Number(number.value)))
-            : "");
-        saveDocument();
-      };
-      type.onchange = rename;
-      number.onchange = rename;
-      head.append(type, number);
-      for (const [label, delta] of [
-        ["↑", -1],
-        ["↓", 1],
-      ]) {
-        const b = el("button", label);
-        b.title = delta < 0 ? "Subir sección" : "Bajar sección";
-        b.setAttribute("aria-label", b.title);
-        b.disabled = index + delta < 0 || index + delta >= sections.length;
-        b.onclick = () => {
-          [sections[index], sections[index + delta]] = [
-            sections[index + delta],
-            sections[index],
-          ];
-          saveDocument();
-          renderSections();
-        };
-        head.append(b);
-      }
-      const remove = el("button", "Quitar");
-      remove.onclick = () => {
-        if (
-          (section.text || section.anchors.length) &&
-          !confirm("¿Quitar esta sección y su contenido?")
-        )
-          return;
-        sections.splice(index, 1);
-        if (!sections.length) sections = readChart("");
-        saveDocument();
-        renderSections();
-      };
-      head.append(remove);
-      const input = el("textarea");
-      input.rows = 5;
-      input.maxLength = 100000;
-      input.value = section.text;
-      input.placeholder = "Escribe o pega aquí la letra de esta sección…";
-      input.setAttribute(
-        "aria-label",
-        "Letra de " + (section.label || `sección ${index + 1}`),
-      );
-      input.oninput = () => {
-        if (
-          sections.reduce((sum, x) => sum + x.text.length, 0) -
-            section.text.length +
-            input.value.length >
-          95000
-        ) {
-          input.value = section.text;
-          setStatus("El chart admite hasta 95.000 caracteres de letra.");
-          return;
-        }
-        editText(section, input.value);
-        saveDocument();
-        renderAnchors();
-      };
-      const tools = el("div", undefined, "section-chord-tools"),
-        chord = el("input");
-      chord.placeholder = "Cmaj7";
-      chord.maxLength = 24;
-      chord.value = "C";
-      chord.setAttribute(
-        "aria-label",
-        "Acorde americano para " + (section.label || "sección"),
-      );
-      const selection = () => {
-        const at = input.selectionStart;
-        let end = input.selectionEnd;
-        if (end === at && at < section.text.length) {
-          const word =
-            section.text.slice(at).match(/^\S+/)?.[0] || section.text[at];
-          end = at + (window.StageCore?.firstSyllable(word) || word).length;
-        }
-        return { at, end };
-      };
-      const insert = el("button", "Poner acorde");
-      insert.title =
-        "Selecciona una sílaba en la letra y coloca el acorde encima";
-      insert.onclick = safe(() => {
-        const { at, end } = selection();
-        putChord(section, at, end, chord.value.trim());
-        saveDocument();
-        renderAnchors();
-        setStatus("Acorde colocado. La sílaba aparece en negrita en el chart.");
-        input.focus();
-        input.setSelectionRange(at, end);
-      });
-      const bold = el("button", "Negrita");
-      bold.onclick = () => {
-        const { at, end } = selection();
-        if (at === end) return;
-        const existing = section.bold.findIndex(
-          (a) => a.at === at && a.end === end,
-        );
-        if (existing >= 0) section.bold.splice(existing, 1);
-        else section.bold.push({ at, end });
-        saveDocument();
-        input.focus();
-        input.setSelectionRange(at, end);
-      };
-      tools.append(chord, insert, bold);
-      const anchors = el("div", undefined, "section-chord-list");
-      function renderAnchors() {
-        anchors.replaceChildren();
-        for (const anchor of section.anchors) {
-          const token = section.text.slice(anchor.at, anchor.end) || "final",
-            b = el(
-              "button",
-              `${chordLabel(anchor.chord, chart())} · ${token} ×`,
-            );
-          b.title = "Quitar este acorde";
-          b.setAttribute(
-            "aria-label",
-            `Quitar acorde ${anchor.chord} sobre ${token}`,
-          );
-          b.onclick = () => {
-            section.anchors = section.anchors.filter((a) => a !== anchor);
-            saveDocument();
-            renderAnchors();
-          };
-          anchors.append(b);
-        }
-      }
-      renderAnchors();
-      block.append(head, input, tools, anchors);
-      $("chart-sections").append(block);
-    });
+    editor.load(current()?.id);
   }
   function renderChart() {
     const c = chart();
     if (!c) return;
-    loadDocument();
     $("chart-key").value = c.key;
     $("chart-shift").value = c.shift;
     $("chart-notation").value = c.notation;
-    renderSections();
     renderPreview();
     const stamp = JSON.stringify([current().id, c.shift, c.key, c.scores]);
     if (stamp !== scoreStamp) {
@@ -455,57 +212,33 @@ export async function setupAdvanced(ctx) {
     const chords = current()?.analysis?.chords || [],
       root = $("detected-chords");
     root.replaceChildren();
-    $("apply-detected-chords").disabled = !chords.length;
     $("chords-status").textContent = chords.length
-      ? `${chords.length} cambios estimados. Toca un acorde para escuchar ese pasaje. La posición sobre sílabas se aproxima y es editable.`
-      : "Sin acordes concluyentes todavía. Pulsa Analizar audio o revisa si la pista tiene armonía.";
-    for (const event of chords) {
-      const b = el(
-        "button",
-        `${time(event.start)} · ${chordLabel(event.chord, chart() || {})}`,
-      );
-      b.onclick = safe(() => seek(event.start));
-      b.title = `Hasta ${time(event.end)} · estimación ${Math.round((event.confidence || 0) * 100)}%`;
-      root.append(b);
+      ? "Acordes estimados · elige una posición para escuchar. Añádelos al documento manualmente."
+      : "Sin acordes concluyentes. Puedes analizar el audio de nuevo.";
+    const groups = new Map();
+    for (const e of chords) {
+      if (!groups.has(e.chord)) groups.set(e.chord, []);
+      groups.get(e.chord).push(e.start);
     }
-  }
-  function applyHarmony(automatic = false) {
-    const c = chart();
-    if (!c) return;
-    const chords = current().analysis?.chords || [];
-    if (!chords.length) return;
-    if (automatic && c.text && c.text !== c.autoGeneratedText) return;
-    if (
-      !automatic &&
-      c.text &&
-      c.text !== c.autoGeneratedText &&
-      !confirm(
-        "¿Reubicar los acordes sobre esta letra? Revisa después las posiciones estimadas.",
-      )
-    )
-      return;
-    const record = c.lyricsRecord || {
-      plainLyrics: readChart(c.text)
-        .map((s) => s.text)
-        .join("\n"),
-    };
-    if (!record.plainLyrics && !record.syncedLyrics) return;
-    const generated = lyricsChart(
-      record,
-      chords,
-      current().duration,
-      (w) => window.StageCore?.firstSyllable(w) || w,
-    );
-    c.text = generated.text;
-    c.autoGeneratedText = c.text;
-    source = null;
-    save();
-    setStatus(
-      generated.synchronized
-        ? "Letra completa importada. Los tiempos de línea sirven de referencia; acordes y sílabas son aproximados y editables."
-        : "Acordes colocados con tiempos aproximados; esta letra no tiene sincronización. Revisa todas las posiciones.",
-    );
-    if ($("chart-dialog").open) renderChart();
+    for (const [chord, times] of groups) {
+      const label = el("label", chordLabel(chord, chart() || {})),
+        select = el("select");
+      select.setAttribute("aria-label", `Posiciones de ${chord}`);
+      select.append(el("option", "Escuchar…"));
+      for (const at of times) {
+        const o = el(
+          "option",
+          `${Math.floor(at / 60)}:${String(Math.floor(at % 60)).padStart(2, "0")}`,
+        );
+        o.value = at;
+        select.append(o);
+      }
+      select.onchange = safe(async () => {
+        if (select.selectedIndex) await seek(Number(select.value));
+      });
+      label.append(select);
+      root.append(label);
+    }
   }
   function importLyrics(record, automatic = false) {
     const c = chart();
@@ -527,13 +260,13 @@ export async function setupAdvanced(ctx) {
     };
     const generated = lyricsChart(
       c.lyricsRecord,
-      current().analysis?.chords || [],
+      [],
       current().duration,
       (w) => window.StageCore?.firstSyllable(w) || w,
     );
     c.text = generated.text;
+    delete c.document;
     c.autoGeneratedText = c.text;
-    source = null;
     const a = $("lyrics-source");
     a.href = `https://lrclib.net/api/get/${record.id}`;
     a.textContent = `Fuente: ${record.trackName} · ${record.artistName} · LRCLIB`;
@@ -541,10 +274,9 @@ export async function setupAdvanced(ctx) {
     $("lyrics-search-status").textContent =
       `Letra importada: ${record.trackName} · ${record.artistName}. Comprueba que sea la versión de tu grabación.`;
     setStatus(
-      generated.anchored
-        ? "Letra y acordes estimados listos. Revisa las sílabas y corrige cualquier cambio."
-        : "Letra importada. Los acordes se añadirán cuando termine el análisis local.",
+      "Letra importada. Edita el texto y coloca los acordes manualmente.",
     );
+    $("lyrics-panel").open = false;
     save();
     renderChart();
     renderHarmony();
@@ -610,7 +342,6 @@ export async function setupAdvanced(ctx) {
       findLyrics(false);
     }
   };
-  $("apply-detected-chords").onclick = () => applyHarmony(false);
   window.addEventListener("pagehide", () => lyricsController?.abort());
   function refresh() {
     const c = chart();
@@ -642,7 +373,7 @@ export async function setupAdvanced(ctx) {
           `Fuente: ${c.lyricsRecord.trackName} · ${c.lyricsRecord.artistName} · LRCLIB`;
       }
       renderHarmony();
-      if (!c.text.trim()) queueMicrotask(() => findLyrics(true));
+      $("lyrics-panel").open = false;
     }
   }
   const libraryImport = el("button", "Importar desde enlace", "library-link");
@@ -682,38 +413,14 @@ export async function setupAdvanced(ctx) {
     o.value = i;
     $("chart-shift").append(o);
   }
-  for (const label of SECTIONS) {
-    const o = el("option", label);
-    o.value = label;
-    $("section-type").append(o);
-  }
-  $("section-type").value = "Verso";
   $("chart-open").onclick = () => {
     if (!current()) return;
     renderChart();
-    $("chart-dialog").showModal();
+    $("chart-dialog").show();
   };
   document
     .querySelectorAll(".studio-dialog [data-close],#link-dialog [data-close]")
     .forEach((b) => (b.onclick = () => b.closest("dialog").close()));
-  $("chart-section").onclick = () => {
-    if (sections.length >= 200) {
-      setStatus("Máximo 200 secciones por chart.");
-      return;
-    }
-    sections.push({
-      label:
-        $("section-type").value +
-        " " +
-        Math.max(1, Math.min(99, Number($("section-number").value) || 1)),
-      text: "",
-      anchors: [],
-      bold: [],
-    });
-    saveDocument();
-    renderSections();
-    $("chart-sections").lastElementChild.querySelector("textarea").focus();
-  };
   $("chart-key").onchange = () => {
     chart().key = $("chart-key").value;
     chart().keySource = "manual";
@@ -738,12 +445,13 @@ export async function setupAdvanced(ctx) {
     const on = $("chart-dialog").classList.toggle("chart-reading");
     $("chart-view").setAttribute("aria-pressed", on);
     $("chart-view").textContent = on ? "Editar chart" : "Solo lectura";
+    editor.readonly(on);
   };
   $("chart-file").onchange = safe(async (e) => {
     const file = e.target.files[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 512000) throw Error("Máximo 500 KB por letra o ChordPro.");
+    if (file.size > 512000) throw Error("Máximo 500 KB por letra.");
     const text = await file.text();
     if (text.length > 95000) throw Error("El chart supera 95.000 caracteres.");
     if (
@@ -752,31 +460,23 @@ export async function setupAdvanced(ctx) {
     )
       return;
     chart().text = text;
-    source = null;
+    chart().document = normalizeDocument([
+      text.split("\n").map((text) => ({ runs: [{ text }] })),
+    ]);
     save();
     renderChart();
     setStatus(
       "Archivo importado. Revisa las secciones y los acordes antes de usarlo.",
     );
   });
-  $("chart-download").onclick = () => {
-    const c = chart();
-    const header = `{title: ${current().name.replace(/[{}\r\n]/g, "")}}\n{key: ${transposeKey(c.key, c.shift)}}\n`;
+  $("chart-download").onclick = () =>
     ctx.download(
-      new Blob(
-        [
-          header +
-            c.text.replace(
-              /\[([^\]]+)\]/g,
-              (_, chord) =>
-                "[" + chordLabel(chord, { ...c, notation: "american" }) + "]",
-            ),
-        ],
-        { type: "text/plain;charset=utf-8" },
-      ),
-      `${current().name}.cho`,
+      new Blob([editor.text()], { type: "text/plain;charset=utf-8" }),
+      `${current().name}.txt`,
     );
-  };
+  $("chart-word").onclick = safe(() =>
+    ctx.download(editor.docx(), `${current().name}.docx`),
+  );
   $("chart-print").onclick = () => window.print();
   $("score-file").onchange = safe(async (e) => {
     const file = e.target.files[0];
@@ -844,7 +544,6 @@ export async function setupAdvanced(ctx) {
     draw,
     analysisReady() {
       renderHarmony();
-      applyHarmony(true);
     },
     seek,
     syncControls: () => {},

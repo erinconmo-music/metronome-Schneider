@@ -59,6 +59,7 @@ export class AlignedClick {
       settings.beats,
       duration,
       settings.bpm,
+      settings.mode,
     ];
     if (
       !this.cache ||
@@ -76,12 +77,24 @@ export class AlignedClick {
         ),
       };
     const source = engine.ctx.createBufferSource();
-    source.buffer = this.cache.buffer;
+    // Enter the same time/pitch processor as the song: both signals share latency.
+    // In centre-cancellation mode use opposite polarity so the click survives.
+    if (settings.mode === "center") {
+      const stereo = engine.ctx.createBuffer(
+        2,
+        this.cache.buffer.length,
+        engine.ctx.sampleRate,
+      );
+      const mono = this.cache.buffer.getChannelData(0);
+      stereo.getChannelData(0).set(mono);
+      stereo.getChannelData(1).set(mono.map((v) => -v));
+      source.buffer = stereo;
+    } else source.buffer = this.cache.buffer;
     source.playbackRate.value = settings.tempo / 100;
     source.loop = settings.loop;
     source.loopStart = settings.a;
     source.loopEnd = settings.b;
-    source.connect(engine.ctx.destination);
+    source.connect(engine.st);
     this.source = source;
     const when = Math.max(engine.ctx.currentTime, engine.anchor),
       at = when === engine.anchor ? engine.offset : engine.position();

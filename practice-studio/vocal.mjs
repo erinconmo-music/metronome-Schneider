@@ -1,10 +1,11 @@
+import { vocalGuideState } from "./vocal-guide.mjs?v=3.3.0";
 import {
   detectPitch,
   midiLabel,
   midiToHz,
   VocalRangeTracker,
   fittingTranspositions,
-} from "./pitch.mjs?v=3.1.0";
+} from "./pitch.mjs?v=3.3.0";
 
 const HISTORY_KEY = "schneider-vocal-history-v1";
 export function setupVocal() {
@@ -14,15 +15,16 @@ export function setupVocal() {
   dialog.className = "studio-dialog vocal-dialog";
   dialog.setAttribute("aria-labelledby", "vocal-title");
   dialog.innerHTML = `<button class="close" id="vocal-close" aria-label="Cerrar registro vocal">×</button>
-    <div class="eyebrow">VOICE LAB · EN TU DISPOSITIVO</div><h2 id="vocal-title">Registro vocal</h2>
-    <p>Canta una nota cómoda y sostenla. Explora graves y agudos sin forzar: cada nota necesita mantenerse 350 ms para entrar en tu registro.</p>
-    <div class="vocal-controls"><button id="vocal-start" class="primary">Activar micrófono</button><button id="vocal-stop" disabled>Detener</button><button id="vocal-reset">Nuevo registro</button><label>Micrófono <select id="vocal-device"><option value="">Predeterminado</option></select></label></div>
+    <h2 id="vocal-title">Encuentra tu registro vocal</h2>
+    <p class="vocal-intro">Una voz, unos segundos por nota. Usa auriculares y canta sin forzar.</p>
+    <section class="vocal-guide" aria-labelledby="vocal-guide-title"><ol class="vocal-steps" aria-label="Pasos de la medición"><li data-guide-step="0" aria-current="step">Tu grave</li><li data-guide-step="1">Tu agudo</li><li data-guide-step="2">Tu rango</li></ol><h3 id="vocal-guide-title">Empieza por una nota cómoda</h3><p id="vocal-guide-copy">Activa el micrófono. Baja poco a poco y sostén tu nota grave cómoda durante un segundo.</p><button id="vocal-guide-next" disabled>Continuar con los agudos</button><output id="vocal-answer" aria-live="polite"></output></section>
+    <div class="vocal-controls"><button id="vocal-start" class="primary">Activar micrófono</button><button id="vocal-stop" disabled>Detener</button><button id="vocal-reset">Nuevo registro</button><details class="vocal-device-options"><summary>Elegir micrófono</summary><label>Micrófono <select id="vocal-device"><option value="">Predeterminado</option></select></label></details></div>
     <p id="vocal-status" role="status" aria-live="polite">El micrófono está apagado. Tu voz no se graba ni se envía a la nube.</p>
-    <div class="vocal-meter"><div><span>NOTA ACTUAL</span><strong id="vocal-note">—</strong><output id="vocal-hz">Sin señal</output></div><div><span>AFINACIÓN</span><strong id="vocal-cents">—</strong><meter id="vocal-tuning" min="-50" max="50" value="0" aria-label="Desviación en cents"></meter><output id="vocal-stability">Sostén una nota</output></div></div>
+    <div class="vocal-meter"><div><span>Nota que estás cantando</span><strong id="vocal-note">—</strong><output id="vocal-hz">Sin señal</output></div><div><span>Afinación</span><strong id="vocal-cents">—</strong><meter id="vocal-tuning" min="-50" max="50" value="0" aria-label="Desviación en cents"></meter><output id="vocal-stability">Sostén una nota</output></div></div>
     <canvas id="vocal-trace" height="140" aria-label="Historial visual de las últimas notas detectadas" role="img"></canvas>
-    <div class="vocal-range"><div><span>GRAVE</span><strong id="vocal-low">—</strong><button id="vocal-capture-low">Fijar grave actual</button></div><div><span>EXTENSIÓN</span><strong id="vocal-span">—</strong><button id="vocal-save">Guardar resultado</button></div><div><span>AGUDO</span><strong id="vocal-high">—</strong><button id="vocal-capture-high">Fijar agudo actual</button></div></div>
-    <p class="vocal-hint">Extensión observada, no clasificación de voz ni tesitura cómoda. El ruido, otros instrumentos y los altavoces pueden alterar la medición. Usa una sola voz y auriculares.</p>
-    <details open><summary>Teclado de referencia</summary><label>Octava <select id="vocal-octave"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></label><div id="vocal-keyboard" class="vocal-keyboard"></div><p id="vocal-target">Toca una nota para escucharla. La captura se pausa mientras suena.</p></details>
+    <div class="vocal-range"><div><span>Tu grave</span><strong id="vocal-low">—</strong><button id="vocal-capture-low">Fijar grave actual</button></div><div><span>Extensión observada</span><strong id="vocal-span">—</strong><button id="vocal-save">Guardar resultado</button></div><div><span>Tu agudo</span><strong id="vocal-high">—</strong><button id="vocal-capture-high">Fijar agudo actual</button></div></div>
+    <details class="vocal-measure-help"><summary>Cómo interpretar mi resultado</summary><p class="vocal-hint">Estas son tus notas observadas hoy, no una clasificación de voz. Repite con una sola voz, sin música de fondo y sin forzar los extremos. El ruido y otros instrumentos pueden alterar la medición.</p></details>
+    <details><summary>Escuchar una nota de referencia</summary><label>Octava <select id="vocal-octave"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></label><div id="vocal-keyboard" class="vocal-keyboard"></div><p id="vocal-target">Toca una nota para escucharla. La captura se pausa mientras suena.</p></details>
     <details><summary>Adaptar una melodía a tu registro</summary><p>Introduce las notas extremas de la melodía que conoces. Esto compara intervalos; no analiza una canción ni determina tu comodidad vocal.</p><div class="vocal-controls"><label>Grave de melodía <select id="vocal-song-low"></select></label><label>Agudo de melodía <select id="vocal-song-high"></select></label><button id="vocal-fit">Calcular transporte</button></div><p id="vocal-fit-result" role="status"></p></details>
     <details><summary>Mis registros guardados</summary><div id="vocal-history"></div><div class="vocal-controls"><button id="vocal-export">Descargar registros</button><button id="vocal-clear-history">Borrar historial</button></div></details>`;
   document.body.append(dialog);
@@ -41,7 +43,21 @@ export function setupVocal() {
     highOverride = null,
     lastSample = 0,
     muteUntil = 0,
-    lastAnnouncement = 0;
+    lastAnnouncement = 0,
+    guideStep = 0;
+  const manual = document.createElement("details");
+  manual.className = "vocal-manual";
+  const manualTitle = document.createElement("summary");
+  manualTitle.textContent = "Ajustar los extremos manualmente";
+  manual.append(manualTitle);
+  for (const id of ["vocal-capture-low", "vocal-capture-high"]) {
+    manual.append($(id));
+  }
+  $("vocal-trace").after(manual);
+  const guideActions = document.createElement("div");
+  guideActions.className = "vocal-guide-actions";
+  $("vocal-guide-next").before(guideActions);
+  guideActions.append($("vocal-start"), $("vocal-guide-next"));
   const trace = [];
   let history = [];
   try {
@@ -70,6 +86,32 @@ export function setupVocal() {
     low: lowOverride ?? tracker.low,
     high: highOverride ?? tracker.high,
   });
+  function updateGuide() {
+    const { low, high } = range();
+    const state = vocalGuideState(guideStep, low, high);
+    $("vocal-guide-title").textContent = state.title;
+    $("vocal-guide-copy").textContent = state.copy;
+    $("vocal-guide-next").textContent = state.action;
+    $("vocal-guide-next").disabled = state.disabled;
+    for (const li of dialog.querySelectorAll("[data-guide-step]")) {
+      if (Number(li.dataset.guideStep) === guideStep)
+        li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    }
+    $("vocal-answer").textContent = state.answer;
+    dialog.dataset.guide = String(guideStep);
+  }
+  $("vocal-guide-next").onclick = () => {
+    if (guideStep === 2) {
+      $("vocal-reset").click();
+      return;
+    }
+    if (guideStep === 0) lowOverride = tracker.low;
+    guideStep++;
+    if (guideStep === 2)
+      stop("Medición terminada. Puedes guardar tu rango o repetir la prueba.");
+    updateGuide();
+  };
   function showRange() {
     const { low, high } = range();
     $("vocal-low").textContent = midiLabel(low);
@@ -78,6 +120,7 @@ export function setupVocal() {
       low !== null && high !== null && high >= low
         ? `${Math.floor((high - low) / 12)} oct · ${(high - low) % 12} st`
         : "—";
+    updateGuide();
   }
   function showHistory() {
     const root = $("vocal-history");
@@ -113,7 +156,7 @@ export function setupVocal() {
     canvas.height = height * ratio;
     const g = canvas.getContext("2d");
     g.scale(ratio, ratio);
-    g.fillStyle = "#111a31";
+    g.fillStyle = "#15232d";
     g.fillRect(0, 0, width, height);
     const values = trace.filter(Number.isFinite),
       min = Math.min(48, ...values) - 2,
@@ -129,7 +172,7 @@ export function setupVocal() {
       g.lineTo(width, y(n));
       g.stroke();
     }
-    g.strokeStyle = "#5fe4ee";
+    g.strokeStyle = "#6ec7c6";
     g.lineWidth = 2;
     g.beginPath();
     let connected = false;
@@ -308,6 +351,7 @@ export function setupVocal() {
   dialog.addEventListener("close", () => stop("Micrófono apagado."));
   $("vocal-reset").onclick = () => {
     tracker.reset();
+    guideStep = 0;
     lowOverride = highOverride = null;
     trace.length = 0;
     showRange();
@@ -456,9 +500,12 @@ export function setupVocal() {
       status("Micrófono apagado al salir de la ventana.");
     }
   });
+  window.addEventListener("resize", () => {
+    if (dialog.open) requestAnimationFrame(drawTrace);
+  });
   navigator.mediaDevices?.addEventListener?.("devicechange", refreshDevices);
   document.querySelector("#openVocal")?.addEventListener("click", () => {
-    dialog.showModal();
+    dialog.show();
     refreshDevices();
     drawTrace();
   });
@@ -466,7 +513,7 @@ export function setupVocal() {
   showHistory();
   return {
     open() {
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) dialog.show();
       refreshDevices();
       drawTrace();
     },

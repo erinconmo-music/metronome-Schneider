@@ -1,3 +1,4 @@
+import { normalizeDocument } from "./rich-document.mjs";
 import { clamp } from "./core.mjs";
 export function analysisData(raw, duration) {
   if (!raw || typeof raw !== "object") return null;
@@ -64,6 +65,7 @@ export function chartData(raw) {
       toMeasure: Math.round(clamp(s.toMeasure, 1, 10000)),
     }));
   return {
+    document: normalizeDocument(raw.document),
     text: typeof raw.text === "string" ? raw.text.slice(0, 100000) : "",
     key: /^[A-G][#b]?m?$/.test(raw.key) ? raw.key : "C",
     shift: Math.round(clamp(raw.shift, -12, 12, 0)),

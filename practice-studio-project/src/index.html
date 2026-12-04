@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#121518" />
+    <meta name="theme-color" content="#111923" />
     <meta
       name="description"
       content="Estudio de práctica musical: tempo y tono independientes, bucles, marcas y ecualización. Tu audio permanece en tu dispositivo."
@@ -37,7 +37,7 @@
         ><button id="openVocal">Registro vocal</button
         ><button id="help">Guía</button>
       </nav>
-      <span class="private">Audio y voz en tu dispositivo</span>
+      <span class="private"></span>
     </header>
     <div class="layout">
       <aside class="library">
@@ -81,16 +81,16 @@
         </div>
         <div class="song-heading">
           <div>
-            <h1 id="title">Cada detalle cuenta.</h1>
+            <h1 id="title">Importa una canción</h1>
             <p id="subtitle">Importa una pista y practica a tu ritmo.</p>
           </div>
           <button id="export-open" class="outline" data-loaded disabled>
-            DESCARGAR
+            Descargar
           </button>
         </div>
         <section class="wave-section" id="dropzone" aria-label="Forma de onda">
           <div class="wave-top">
-            <span id="file-info">ARRASTRA TU AUDIO AQUÍ</span
+            <span id="file-info">Audio de práctica</span
             ><span id="loop-status">Sin selección</span>
           </div>
           <div class="wave-container">
@@ -247,7 +247,7 @@
           </div>
           <div class="loop-controls">
             <label
-              >INICIO A<input
+              >Inicio A<input
                 id="a"
                 type="number"
                 min="0"
@@ -256,7 +256,7 @@
                 aria-label="Inicio del bucle en segundos" /></label
             ><button id="set-a" data-loaded disabled>Fijar A aquí</button
             ><label
-              >FINAL B<input
+              >Final B<input
                 id="b"
                 type="number"
                 min="0"

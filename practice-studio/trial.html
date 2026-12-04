@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#121518" />
+    <meta name="theme-color" content="#111923" />
     <meta
       name="description"
       content="Estudio de práctica musical: tempo y tono independientes, bucles, marcas y ecualización. Tu audio permanece en tu dispositivo."
@@ -13,10 +13,10 @@
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Schneider · Practice Studio</title>
-    <link rel="stylesheet" href="style.css?v=3.1.0" />
-    <link rel="stylesheet" href="studio.css?v=3.1.0" />
-    <link rel="stylesheet" href="chart.css?v=3.1.0" />
-    <link rel="stylesheet" href="vocal.css?v=3.1.0" />
+    <link rel="stylesheet" href="style.css?v=3.3.0" />
+    <link rel="stylesheet" href="studio.css?v=3.3.0" />
+    <link rel="stylesheet" href="chart.css?v=3.3.0" />
+    <link rel="stylesheet" href="vocal.css?v=3.3.0" />
     <script src="score-vendor/fflate-0.8.2.min.js" defer></script>
     <script src="score-vendor/stage-chart-core.js" defer></script>
     <script src="score-vendor/musicxml.js" defer></script>
@@ -24,7 +24,7 @@
       src="score-vendor/opensheetmusicdisplay-2.3.1.min.js"
       defer
     ></script>
-    <script type="module" src="app.mjs?v=3.1.0"></script>
+    <script type="module" src="app.mjs?v=3.3.0"></script>
   </head>
   <body>
     <header>
@@ -37,7 +37,7 @@
         ><button id="openVocal">Registro vocal</button
         ><button id="help">Guía</button>
       </nav>
-      <span class="private">Audio y voz en tu dispositivo</span>
+      <span class="private"></span>
     </header>
     <div class="layout">
       <aside class="library">
@@ -81,16 +81,16 @@
         </div>
         <div class="song-heading">
           <div>
-            <h1 id="title">Cada detalle cuenta.</h1>
+            <h1 id="title">Importa una canción</h1>
             <p id="subtitle">Importa una pista y practica a tu ritmo.</p>
           </div>
           <button id="export-open" class="outline" data-loaded disabled>
-            DESCARGAR
+            Descargar
           </button>
         </div>
         <section class="wave-section" id="dropzone" aria-label="Forma de onda">
           <div class="wave-top">
-            <span id="file-info">ARRASTRA TU AUDIO AQUÍ</span
+            <span id="file-info">Audio de práctica</span
             ><span id="loop-status">Sin selección</span>
           </div>
           <div class="wave-container">
@@ -247,7 +247,7 @@
           </div>
           <div class="loop-controls">
             <label
-              >INICIO A<input
+              >Inicio A<input
                 id="a"
                 type="number"
                 min="0"
@@ -256,7 +256,7 @@
                 aria-label="Inicio del bucle en segundos" /></label
             ><button id="set-a" data-loaded disabled>Fijar A aquí</button
             ><label
-              >FINAL B<input
+              >Final B<input
                 id="b"
                 type="number"
                 min="0"

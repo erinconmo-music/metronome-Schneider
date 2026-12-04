@@ -12,4 +12,4 @@ Commercial account access and physical iPad/human voice validation remain explic
 - [x] Implementar análisis de tempo/armonía local y proteger cambios manuales
 - [x] Buscar/importar letra LRCLIB con identificación, cancelación y selección
 - [x] Verificar37 pruebas, worker Safari y búsquedaAPI real
-- [ ] Publicar3.1 y verificar recursos públicos
+- [x] Publicar3.1 y verificar recursos públicos

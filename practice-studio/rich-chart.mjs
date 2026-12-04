@@ -1,0 +1,468 @@
+import { icon } from "./studio-shell.mjs?v=3.3.0";
+import {
+  normalizeDocument,
+  migrateDocument,
+  documentText,
+  documentXML,
+} from "./rich-document.mjs?v=3.3.0";
+import { chordLabel } from "./chart-format.mjs?v=3.3.0";
+import { validChord } from "./chart-document.mjs?v=3.3.0";
+const node = (tag, text) => {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+// Only normalized text/format data is persisted; pasted HTML never enters the editor.
+export class RichChart {
+  constructor(root, chart, save, status) {
+    Object.assign(this, {
+      root,
+      chart,
+      save,
+      status,
+      id: null,
+      stamp: null,
+      range: null,
+    });
+    this.toolbar = node("div");
+    this.toolbar.className = "rich-tools";
+    this.toolbar.setAttribute("aria-label", "Formato del documento");
+    this.pages = node("div");
+    this.pages.className = "rich-pages";
+    root.replaceChildren(this.toolbar, this.pages);
+    const button = (text, title, fn) => {
+      const b = node("button", text);
+      const commandIcons = {
+        "↶": "undo",
+        "↷": "redo",
+        "⇤": "alignLeft",
+        "↔": "alignCenter",
+        "⇥": "alignRight",
+        "☰": "alignFull",
+      };
+      if (commandIcons[text]) b.replaceChildren(icon(commandIcons[text]));
+      b.type = "button";
+      b.title = title;
+      b.setAttribute("aria-label", title);
+      b.onpointerdown = (e) => e.preventDefault();
+      b.onclick = fn;
+      this.toolbar.append(b);
+      return b;
+    };
+    for (const [label, cmd, title] of [
+      ["↶", "undo", "Deshacer"],
+      ["↷", "redo", "Rehacer"],
+      ["B", "bold", "Negrita"],
+      ["U", "underline", "Subrayado"],
+      ["⇤", "justifyLeft", "Alinear a la izquierda"],
+      ["↔", "justifyCenter", "Centrar"],
+      ["⇥", "justifyRight", "Alinear a la derecha"],
+      ["☰", "justifyFull", "Justificar"],
+    ])
+      button(label, title, () => this.command(cmd));
+    button("Cortar", "Cortar selección", () => this.clipboard(true));
+    button("Copiar", "Copiar selección", () => this.clipboard(false));
+    button("Pegar", "Pegar texto sin formato", async () => {
+      try {
+        this.restore();
+        this.insert(await navigator.clipboard.readText());
+      } catch {
+        this.status(
+          "Usa Pegar del menú del dispositivo o ⌘/Ctrl+V dentro del documento.",
+        );
+      }
+    });
+    const chord = node("input");
+    chord.placeholder = "C, F#m, G/B";
+    chord.maxLength = 24;
+    chord.setAttribute("aria-label", "Acorde americano para la selección");
+    this.toolbar.append(chord);
+    button("+ Acorde", "Colocar acorde sobre la selección", () => {
+      if (!validChord(chord.value.trim())) {
+        this.status("Escribe un acorde americano, por ejemplo C, F#m o G/B.");
+        return;
+      }
+      this.restore();
+      const selection = getSelection();
+      if (!this.validRange() || selection.isCollapsed) {
+        this.status(
+          "Selecciona primero una sílaba o palabra dentro de una página.",
+        );
+        return;
+      }
+      const r = selection.getRangeAt(0);
+      if (r.toString().includes("\n") || !r.toString().trim()) {
+        this.status("Selecciona texto de una sola línea.");
+        return;
+      }
+      // Plain selected text prevents nested editable chord wrappers.
+      const span = node("span", r.toString());
+      span.dataset.chord = chord.value.trim();
+      span.dataset.label = chordLabel(span.dataset.chord, this.chart());
+      span.className = "manual-chord";
+      for (const old of this.pages.querySelectorAll("[data-chord]")) {
+        if (r.intersectsNode(old)) {
+          delete old.dataset.chord;
+          delete old.dataset.label;
+          old.classList.remove("manual-chord");
+        }
+      }
+      r.deleteContents();
+      r.insertNode(span);
+      r.selectNodeContents(span);
+      selection.removeAllRanges();
+      selection.addRange(r);
+      this.remember();
+      this.commit();
+    });
+    button("− Acorde", "Quitar acorde de la selección", () => {
+      this.restore();
+      const sel = getSelection();
+      if (!this.validRange()) return;
+      const r = sel.getRangeAt(0);
+      for (const s of this.pages.querySelectorAll("[data-chord]"))
+        if (r.intersectsNode(s)) {
+          s.replaceWith(...s.childNodes);
+        }
+      this.commit();
+    });
+    button("+ Página", "Añadir página al final", () => {
+      if (this.pages.children.length >= 100) return;
+      const p = this.makePage([]);
+      this.pages.append(p);
+      p.focus();
+      this.commit();
+    });
+    const zoom = node("select");
+    zoom.setAttribute("aria-label", "Zoom del documento");
+    for (const v of [75, 100, 125, 150]) {
+      const o = node("option", `${v}%`);
+      o.value = v;
+      zoom.append(o);
+    }
+    zoom.value = 100;
+    zoom.onchange = () =>
+      this.pages.style.setProperty(
+        "--document-size",
+        `${(14 * Number(zoom.value)) / 100}pt`,
+      );
+    this.toolbar.append(zoom);
+    const editMenu = node("details");
+    editMenu.className = "rich-menu";
+    const editSummary = node("summary", "Editar"),
+      editBody = node("div");
+    for (const label of [
+      "Deshacer",
+      "Rehacer",
+      "Cortar selección",
+      "Copiar selección",
+      "Pegar texto sin formato",
+      "Quitar acorde de la selección",
+      "Añadir página al final",
+    ]) {
+      const b = [...this.toolbar.querySelectorAll("button")].find(
+        (b) => b.getAttribute("aria-label") === label,
+      );
+      if (b) editBody.append(b);
+    }
+    editMenu.append(editSummary, editBody);
+    this.toolbar.prepend(editMenu);
+    document.addEventListener("selectionchange", () => this.remember());
+  }
+  pageOf(n) {
+    return (n?.nodeType === 1 ? n : n?.parentElement)?.closest(".rich-page");
+  }
+  validRange() {
+    const s = getSelection();
+    return !!(
+      s?.rangeCount &&
+      this.pages.contains(s.anchorNode) &&
+      this.pages.contains(s.focusNode) &&
+      this.pageOf(s.anchorNode) === this.pageOf(s.focusNode)
+    );
+  }
+  remember() {
+    if (this.validRange())
+      this.range = getSelection().getRangeAt(0).cloneRange();
+  }
+  restore() {
+    if (this.range && this.pages.contains(this.range.commonAncestorContainer)) {
+      const s = getSelection();
+      this.pageOf(this.range.startContainer)?.focus();
+      s.removeAllRanges();
+      s.addRange(this.range);
+    }
+  }
+  command(cmd) {
+    if (cmd === "undo" || cmd === "redo") {
+      this.travel(cmd === "undo" ? -1 : 1);
+      return;
+    }
+    this.restore();
+    if (!this.validRange()) {
+      this.status("Toca primero el documento o selecciona el texto.");
+      return;
+    }
+    if (!document.execCommand(cmd, false, null))
+      this.status(
+        "Usa el menú de edición o el atajo del dispositivo para esta acción.",
+      );
+    this.commit();
+    this.remember();
+  }
+  async clipboard(cut) {
+    this.restore();
+    if (!this.validRange()) return;
+    const text = getSelection().toString();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (cut) this.command("delete");
+    } catch {
+      this.status("Usa Cortar/Copiar del menú del dispositivo o ⌘/Ctrl+X/C.");
+    }
+  }
+  insert(text) {
+    if (!this.validRange()) return;
+    const n = String(text).slice(
+      0,
+      Math.max(
+        0,
+        95000 -
+          this.pages.textContent.length +
+          getSelection().toString().length,
+      ),
+    );
+    document.execCommand("insertText", false, n);
+    this.commit();
+    this.remember();
+  }
+  readPage(page) {
+    const blocks = [];
+    const seen = new WeakSet();
+    let current = { align: "left", runs: [] };
+    const push = () => {
+      blocks.push(current);
+      current = { align: "left", runs: [] };
+    };
+    const visit = (n, style = {}) => {
+      if (n.nodeType === 3) {
+        if (n.textContent) {
+          const { anchor, ...format } = style;
+          current.runs.push({
+            text: n.textContent,
+            ...format,
+            chord: anchor && !seen.has(anchor) ? anchor.dataset.chord : "",
+          });
+          if (anchor) seen.add(anchor);
+        }
+        return;
+      }
+      if (
+        n.nodeType !== 1 ||
+        ["SCRIPT", "STYLE", "IFRAME", "OBJECT", "IMG"].includes(n.tagName)
+      )
+        return;
+      if (n.tagName === "BR") {
+        push();
+        return;
+      }
+      const block = ["P", "DIV", "H1", "H2", "H3", "H4", "LI"].includes(
+        n.tagName,
+      );
+      if (block && current.runs.length) push();
+      if (block)
+        current.align = ["left", "right", "center", "justify"].includes(
+          n.style.textAlign,
+        )
+          ? n.style.textAlign
+          : "left";
+      const next = {
+        ...style,
+        bold:
+          style.bold ||
+          ["B", "STRONG", "H1", "H2", "H3", "H4"].includes(n.tagName) ||
+          Number(n.style.fontWeight) >= 700,
+        underline:
+          style.underline ||
+          n.tagName === "U" ||
+          n.style.textDecoration.includes("underline"),
+      };
+      if (validChord(n.dataset.chord)) {
+        next.anchor = n;
+        if (!n.textContent) {
+          current.runs.push({
+            text: "",
+            chord: n.dataset.chord,
+            bold: !!next.bold,
+            underline: !!next.underline,
+          });
+          seen.add(n);
+        }
+      }
+      for (const child of n.childNodes) visit(child, next);
+      if (block) push();
+    };
+    for (const n of page.childNodes) visit(n);
+    if (current.runs.length || !blocks.length) push();
+    return blocks;
+  }
+  travel(delta) {
+    if (!this.history) return;
+    const next = this.historyIndex + delta;
+    if (next < 0 || next >= this.history.length) return;
+    this.historyIndex = next;
+    this.chart().document = JSON.parse(this.history[next]);
+    this.chart().text = documentText(this.chart().document);
+    this.stamp = null;
+    this.replaying = true;
+    this.load(this.id);
+    this.replaying = false;
+    this.save();
+  }
+  commit() {
+    const c = this.chart();
+    if (!c) return;
+    c.document = normalizeDocument(
+      [...this.pages.children].map((p) => this.readPage(p)),
+    );
+    c.text = documentText(c.document);
+    this.stamp = JSON.stringify([
+      this.id,
+      c.document,
+      c.shift,
+      c.key,
+      c.notation,
+    ]);
+    const snapshot = JSON.stringify(c.document);
+    if (this.history?.[this.historyIndex] !== snapshot) {
+      this.history = (this.history || []).slice(
+        0,
+        (this.historyIndex ?? -1) + 1,
+      );
+      this.history.push(snapshot);
+      if (this.history.length > 100) this.history.shift();
+      this.historyIndex = this.history.length - 1;
+    }
+    this.save();
+  }
+  makePage(paragraphs) {
+    const page = node("div");
+    page.className = "rich-page";
+    page.contentEditable = String(!this.isReadonly);
+    page.spellcheck = true;
+    page.setAttribute("role", "textbox");
+    page.setAttribute("aria-multiline", "true");
+    page.setAttribute("aria-label", "Página editable del chart");
+    for (const data of paragraphs) {
+      const p = node("p");
+      p.style.textAlign = data.align;
+      for (const r of data.runs) {
+        let part = node(r.bold ? "strong" : "span", r.text);
+        if (r.underline) {
+          const u = node("u");
+          u.append(part);
+          part = u;
+        }
+        if (r.chord) {
+          const wrap = node("span");
+          wrap.className = "manual-chord";
+          wrap.dataset.chord = r.chord;
+          wrap.dataset.label = chordLabel(r.chord, this.chart());
+          wrap.append(part);
+          part = wrap;
+        }
+        p.append(part);
+      }
+      if (!p.childNodes.length) p.append(node("br"));
+      page.append(p);
+    }
+    if (!page.childNodes.length) page.append(node("p"));
+    page.onbeforeinput = (e) => {
+      if (e.data && this.pages.textContent.length + e.data.length > 95000) {
+        e.preventDefault();
+        this.status("Máximo 95.000 caracteres por documento.");
+      }
+    };
+    page.onkeydown = (e) => {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        ["z", "y"].includes(e.key.toLowerCase())
+      ) {
+        e.preventDefault();
+        this.travel(e.key.toLowerCase() === "y" || e.shiftKey ? 1 : -1);
+      }
+    };
+    page.oninput = () => {
+      this.commit();
+    };
+    page.onpaste = (e) => {
+      e.preventDefault();
+      this.insert(e.clipboardData.getData("text/plain"));
+    };
+    page.ondrop = (e) => {
+      e.preventDefault();
+      this.status("Pega texto sin formato o usa Importar letra.");
+    };
+    return page;
+  }
+  load(id) {
+    const c = this.chart();
+    if (!c) return;
+    const doc = c.document
+      ? normalizeDocument(c.document)
+      : migrateDocument(c.text);
+    const stamp = JSON.stringify([id, doc, c.shift, c.key, c.notation]);
+    if (stamp === this.stamp) return;
+    if (!this.replaying && (this.id !== id || !this.history)) {
+      this.history = [JSON.stringify(doc)];
+      this.historyIndex = 0;
+    }
+    this.id = id;
+    this.stamp = stamp;
+    this.range = null;
+    this.pages.replaceChildren(
+      ...(doc?.length ? doc : [[]]).map((p) => this.makePage(p)),
+    );
+    if (!c.document) {
+      c.document = doc;
+      this.save();
+    }
+  }
+  readonly(on) {
+    this.isReadonly = on;
+    for (const p of this.pages.children) p.contentEditable = String(!on);
+    this.toolbar.hidden = on;
+  }
+  text() {
+    this.commit();
+    return documentText(this.chart().document, this.chart());
+  }
+  docx() {
+    this.commit();
+    if (!window.fflate?.zipSync)
+      throw Error(
+        "No se pudo cargar la exportación Word. Puedes descargar TXT o PDF.",
+      );
+    const encoder = new TextEncoder(),
+      files = {
+        "[Content_Types].xml":
+          '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+        "_rels/.rels":
+          '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+        "word/document.xml": documentXML(this.chart().document, this.chart()),
+      };
+    return new Blob(
+      [
+        window.fflate.zipSync(
+          Object.fromEntries(
+            Object.entries(files).map(([k, v]) => [k, encoder.encode(v)]),
+          ),
+        ),
+      ],
+      {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      },
+    );
+  }
+}

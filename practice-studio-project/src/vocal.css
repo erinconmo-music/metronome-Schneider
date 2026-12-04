@@ -1,101 +1,230 @@
-.vocal-dialog {
-  width: min(1000px, 96vw);
-  max-height: 94dvh;
-  overflow: auto;
+#vocal-dialog h2 {
+  margin: 0 44px 6px 0;
+  font-size: 1.25rem;
 }
-.vocal-dialog p {
-  max-width: 80ch;
+#vocal-dialog p {
+  max-width: 70ch;
+}
+.vocal-intro {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+.vocal-guide {
+  padding: 20px 24px;
+  background: #1a2b35;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+.vocal-steps {
+  display: flex;
+  list-style: none;
+  gap: 20px;
+  padding: 0;
+  margin: 0 0 20px;
+  counter-reset: voice-step;
+}
+.vocal-steps li {
+  counter-increment: voice-step;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.vocal-steps li:before {
+  content: counter(voice-step);
+  border: 1px solid #607784;
+  min-width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.6875rem;
+}
+.vocal-steps li[aria-current="step"] {
+  color: #f7d69f;
+}
+.vocal-steps li[aria-current="step"]:before {
+  background: var(--accent);
+  color: #182027;
+  border-color: transparent;
+}
+.vocal-guide h3 {
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.vocal-guide p {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+#vocal-guide-next {
+  background: transparent;
+  border-color: #526e7c;
+  font-size: 0.8125rem;
+}
+#vocal-answer {
+  display: block;
+  font-size: 2rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--audio);
+  font-variant-numeric: tabular-nums;
+  margin-top: 16px;
+}
+#vocal-answer:empty {
+  display: none;
 }
 .vocal-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  align-items: end;
+  align-items: center;
+  gap: 8px;
   margin: 16px 0;
 }
 .vocal-controls label {
   display: grid;
   gap: 5px;
-  flex: 1 1 180px;
+  font-size: 0.75rem;
 }
-.vocal-controls button,
-.vocal-dialog select,
-.vocal-dialog button {
-  min-height: 44px;
+.vocal-controls button {
+  font-size: 0.75rem;
 }
 .vocal-controls select {
   max-width: 100%;
   width: 100%;
+  padding: 8px;
+}
+.vocal-controls .vocal-device-options {
+  border: 0;
+  padding: 0;
+  position: relative;
+  margin-left: auto;
+}
+.vocal-device-options summary {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.vocal-device-options[open] label {
+  margin-top: 8px;
+}
+#vocal-status {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.6;
+  min-height: 20px;
 }
 .vocal-meter {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin: 18px 0;
+  gap: 24px;
+  margin: 20px 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
-.vocal-meter > div,
-.vocal-range > div {
+.vocal-meter > div {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 18px;
-  border: 1px solid #6279a855;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #203650, #262445);
 }
 .vocal-meter span,
 .vocal-range span {
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #bdd0ed;
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+  color: var(--muted);
 }
 .vocal-meter strong {
-  font-size: clamp(36px, 7vw, 72px);
-  line-height: 1;
-  color: #64f0ed;
+  font-size: 2.75rem;
+  line-height: 1.2;
+  font-weight: 500;
+  color: var(--audio);
+  font-variant-numeric: tabular-nums;
+}
+.vocal-meter > div:nth-child(2) strong {
+  font-size: 1.75rem;
+  color: var(--text);
 }
 .vocal-meter output {
-  color: #d4e4f5;
-  font-size: 13px;
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 .vocal-meter meter {
   width: min(240px, 90%);
-  height: 16px;
+  height: 12px;
+  accent-color: var(--audio);
+}
+.vocal-dialog #vocal-trace {
+  width: 100%;
+  height: 100px;
+  display: block;
+  border-radius: 8px;
+  margin: 0 0 12px;
 }
 .vocal-range {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  padding: 20px 0;
+  margin: 0;
+}
+.vocal-range > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 10px;
-  margin: 14px 0;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
 }
 .vocal-range strong {
-  font-size: 24px;
-  color: #ffd08a;
+  font-size: 1.375rem;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.4;
 }
 .vocal-range button {
-  font-size: 12px;
-  padding: 8px;
+  font-size: 0.75rem;
+  min-height: 40px;
+}
+.vocal-range #vocal-save {
+  background: var(--accent);
+  border: 0;
+  color: #182027;
+}
+#vocal-dialog:not([data-guide="2"]) #vocal-save {
+  display: none;
 }
 .vocal-hint {
-  font-size: 12px;
-  color: #b4c6df;
-}
-.vocal-dialog #vocal-trace {
-  width: 100%;
-  height: 140px;
-  display: block;
-  border-radius: 14px;
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 .vocal-dialog details {
-  padding: 14px 0;
-  border-top: 1px solid #64759944;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
 }
 .vocal-dialog summary {
   cursor: pointer;
-  font-weight: 650;
-  padding: 8px 0;
+  font-weight: 500;
+  font-size: 0.75rem;
+  padding: 10px 0;
   min-height: 44px;
+  color: var(--muted);
+}
+.vocal-dialog details p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.vocal-manual button {
+  margin: 0 8px 8px 0;
+  font-size: 0.75rem;
 }
 .vocal-keyboard {
   display: grid;
@@ -106,51 +235,130 @@
 }
 .vocal-keyboard button {
   min-width: 0;
-  padding: 20px 0;
-  min-height: 84px;
-  font-size: 12px;
-  border-radius: 0 0 10px 10px;
+  min-height: 72px;
+  padding: 16px 0;
+  font-size: 0.6875rem;
+  border-radius: 0 0 6px 6px;
 }
 .vocal-keyboard .white-key {
-  background: #e3ecfa;
-  color: #112034;
+  background: #edf2f5;
+  color: #182027;
+  border: 0;
 }
 .vocal-keyboard .black-key {
-  background: #172238;
-  color: #c8e4ff;
-  border: 1px solid #7186a3;
+  background: #1c2c37;
+  color: var(--text);
+  border: 1px solid #607784;
 }
 .vocal-dialog button:focus-visible,
 .vocal-dialog select:focus-visible,
 .vocal-dialog summary:focus-visible {
-  outline: 3px solid #6cf1ef;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-@media (max-width: 600px) {
+@media (min-width: 1200px) {
+  #vocal-dialog > * {
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #vocal-dialog > .close {
+    margin: 0;
+  }
+  #vocal-dialog h2 {
+    max-width: 900px;
+    margin: 0 auto 8px;
+  }
+}
+@media (max-width: 767px) {
+  .vocal-guide {
+    padding: 16px;
+    margin: 16px 0;
+  }
+  .vocal-guide h3 {
+    font-size: 1rem;
+  }
+  .vocal-steps {
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .vocal-steps li {
+    font-size: 0.6875rem;
+    gap: 5px;
+  }
+  .vocal-controls {
+    gap: 6px;
+  }
+  .vocal-controls button {
+    padding: 10px;
+    font-size: 0.6875rem;
+  }
+  .vocal-controls .vocal-device-options {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .vocal-controls .vocal-device-options summary {
+    padding: 6px 0;
+    min-height: 32px;
+  }
+  .vocal-meter {
+    gap: 12px;
+    padding: 16px 0;
+    margin: 16px 0;
+  }
+  .vocal-meter strong {
+    font-size: 2.25rem;
+  }
+  .vocal-meter > div:nth-child(2) strong {
+    font-size: 1.5rem;
+  }
+  .vocal-meter output {
+    font-size: 0.6875rem;
+  }
   .vocal-range {
-    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
-  .vocal-range > div:nth-child(2) {
-    grid-column: 1/-1;
-    grid-row: 2;
+  .vocal-range strong {
+    font-size: 1rem;
   }
-  .vocal-range > div {
-    padding: 12px;
-  }
-  .vocal-meter > div {
-    padding: 14px 8px;
+  .vocal-range span {
+    font-size: 0.625rem;
   }
   .vocal-keyboard {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .vocal-keyboard button {
-    min-height: 54px;
+    min-height: 50px;
     padding: 10px 0;
   }
-  .vocal-controls {
-    gap: 8px;
+  #vocal-answer {
+    font-size: 1.75rem;
   }
-  .vocal-controls label {
-    flex-basis: 100%;
+  .vocal-dialog #vocal-trace {
+    height: 80px;
   }
+}
+@media (min-width: 1200px) {
+  #vocal-dialog > p {
+    max-width: 900px;
+    width: 100%;
+    text-align: left;
+  }
+  #vocal-dialog #vocal-trace {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 900px;
+  }
+}
+.vocal-guide-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.vocal-guide-actions button {
+  font-size: 0.75rem;
+}
+#vocal-dialog:not([data-guide="0"]) #vocal-start {
+  display: none;
 }

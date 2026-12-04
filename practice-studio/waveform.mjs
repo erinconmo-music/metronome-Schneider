@@ -2,6 +2,9 @@ export class Waveform {
   constructor(canvas, { overview = false } = {}) {
     this.overview = overview;
     this.canvas = canvas;
+    canvas.setAttribute?.("role", "slider");
+    canvas.setAttribute?.("aria-orientation", "horizontal");
+    canvas.setAttribute?.("aria-valuemin", "0");
     this.zoom = 1;
     this.start = 0;
     this.channels = [];
@@ -11,6 +14,8 @@ export class Waveform {
     this.zoom = 1;
     this.start = 0;
     this.duration = buffer?.duration || 0;
+    this.canvas.setAttribute?.("aria-valuemax", String(this.duration));
+    this.canvas.setAttribute?.("aria-disabled", String(!this.duration));
     this.channels = [];
     if (!buffer) return;
     for (let c = 0; c < Math.min(2, buffer.numberOfChannels); c++) {
@@ -79,6 +84,15 @@ export class Waveform {
       w = r.width,
       h = r.height;
     if (!w) return;
+    const accessiblePosition = Math.round(position * 10) / 10;
+    if (this.lastAccessiblePosition !== accessiblePosition) {
+      this.lastAccessiblePosition = accessiblePosition;
+      canvas.setAttribute?.("aria-valuenow", String(accessiblePosition));
+      canvas.setAttribute?.(
+        "aria-valuetext",
+        `${Math.floor(position / 60)}:${String(Math.floor(position % 60)).padStart(2, "0")}`,
+      );
+    }
     if (
       canvas.width !== Math.round(w * dpr) ||
       canvas.height !== Math.round(h * dpr)
@@ -93,8 +107,8 @@ export class Waveform {
     const { start, span } = this.range(position),
       x = (t) => ((t - start) / span) * w;
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, "#172c38");
-    grad.addColorStop(1, "#121821");
+    grad.addColorStop(0, "#15232d");
+    grad.addColorStop(1, "#15232d");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
     ctx.font = "11px system-ui";
@@ -141,7 +155,7 @@ export class Waveform {
           ] || [0, 0],
           height = Math.max(1, peak[0] * band * 0.9),
           rms = peak[1] * band * 0.9;
-        ctx.fillStyle = t < position ? "#ffb783" : "#62c8d2";
+        ctx.fillStyle = t < position ? "#eec078" : "#6ec7c6";
         ctx.globalAlpha = t < position ? 0.9 : 0.65;
         ctx.fillRect(i * 2, middle - height / 2, 1.3, height);
         ctx.globalAlpha = 1;
@@ -152,9 +166,9 @@ export class Waveform {
     if (viewport && this.overview) {
       const left = x(viewport.start),
         width = x(viewport.start + viewport.span) - left;
-      ctx.fillStyle = "#a88bff22";
+      ctx.fillStyle = "#6ec7c622";
       ctx.fillRect(left, 0, width, h);
-      ctx.strokeStyle = "#c0a9ff";
+      ctx.strokeStyle = "#8cd7d5";
       ctx.lineWidth = 2;
       ctx.strokeRect(left + 1, 1, Math.max(0, width - 2), h - 2);
     }
@@ -189,7 +203,7 @@ export class Waveform {
     }
     const playX = x(position);
     ctx.shadowColor = "#ffe1ba";
-    ctx.shadowBlur = 8;
+    ctx.shadowBlur = 0;
     ctx.fillStyle = "#fff4e5";
     ctx.fillRect(playX, 0, 1.5, h);
     ctx.shadowBlur = 0;
