@@ -124,7 +124,7 @@ export function setupSongAnalysis(ctx) {
         const result = data.result;
         track.analysis = { ...result, status: "ready", source: "browser-v1" };
         renderChoices(result);
-        if (revision === ctx.tempoRevision && result.bpm) {
+        if (revision === ctx.tempoRevision && !track.bpmManual && result.bpm) {
           ctx.applyTempo(result.bpm, result.offset || 0);
         }
         if (result.key && track.chart?.keySource !== "manual" && track.chart) {

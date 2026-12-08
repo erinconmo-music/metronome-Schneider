@@ -1,4 +1,4 @@
-import { readCatalog, filterCatalog } from "./catalog.mjs?v=3.4.0";
+import { readCatalog, filterCatalog } from "./catalog.mjs?v=3.5.0";
 import {
   NOTES,
   CHORD_TYPES,
@@ -6,9 +6,9 @@ import {
   chordName,
   noteName,
   scaleChords,
-} from "./music-theory.mjs?v=3.4.0";
-import { Metronome } from "./metronome.mjs?v=3.4.0";
-import { icon } from "./studio-shell.mjs?v=3.4.0";
+} from "./music-theory.mjs?v=3.5.0";
+import { Metronome } from "./metronome.mjs?v=3.5.0";
+import { icon } from "./studio-shell.mjs?v=3.5.0";
 const make = (tag, text, cls) => {
   const n = document.createElement(tag);
   if (text !== undefined) n.textContent = text;
@@ -16,7 +16,7 @@ const make = (tag, text, cls) => {
   return n;
 };
 export async function setupMusicLab(ctx) {
-  const response = await fetch("./lab.html?v=3.4.0");
+  const response = await fetch("./lab.html?v=3.5.0");
   if (!response.ok)
     throw Error("No se pudieron cargar las herramientas. Recarga la página.");
   const template = document.createElement("template");

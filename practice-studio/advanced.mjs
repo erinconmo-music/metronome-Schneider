@@ -1,14 +1,14 @@
-import { lacuerdaSearchURL } from "./catalog.mjs?v=3.4.0";
-import { normalizeDocument } from "./rich-document.mjs?v=3.4.0";
-import { RichChart } from "./rich-chart.mjs?v=3.4.0";
-import { songQuery, rankLyrics, searchLyrics, lyricsChart } from "./lyrics.mjs?v=3.4.0";
-import { time } from "./core.mjs?v=3.4.0";
+import { lacuerdaSearchURL } from "./catalog.mjs?v=3.5.0";
+import { normalizeDocument } from "./rich-document.mjs?v=3.5.0";
+import { RichChart } from "./rich-chart.mjs?v=3.5.0";
+import { songQuery, rankLyrics, searchLyrics, lyricsChart } from "./lyrics.mjs?v=3.5.0";
+import { time } from "./core.mjs?v=3.5.0";
 import {
   NOTES,
   chordLabel,
   transposeKey,
   navigateMarker,
-} from "./chart-format.mjs?v=3.4.0";
+} from "./chart-format.mjs?v=3.5.0";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, className) => {
   const n = document.createElement(tag);
@@ -17,7 +17,7 @@ const el = (tag, text, className) => {
   return n;
 };
 export async function setupAdvanced(ctx) {
-  const markup = await fetch(new URL("./advanced.html?v=3.4.0", import.meta.url)).then(
+  const markup = await fetch(new URL("./advanced.html?v=3.5.0", import.meta.url)).then(
     (r) => {
       if (!r.ok) throw Error("No se pudo abrir Chart Studio.");
       return r.text();

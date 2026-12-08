@@ -1,6 +1,9 @@
 import { setupMusicLab } from "./music-lab.mjs";
+import { setupSite } from "./site.mjs";
+import { sampleChart, sampleAudio } from "./library-model.mjs";
 import { setupStudioShell, icon } from "./studio-shell.mjs";
 let studioShell = null;
+let siteShell = null;
 import { setupSongAnalysis } from "./analysis-controller.mjs";
 import { AlignedClick, clickBuffer } from "./click.mjs";
 import { trial, canAddSong, updateEdition } from "./edition.mjs";
@@ -310,6 +313,7 @@ function ui() {
   studioShell?.refresh();
   advanced?.refresh();
   advanced?.syncControls();
+  siteShell?.refresh();
   updateEdition();
   draw();
 }
@@ -763,7 +767,17 @@ window.addEventListener("drop", (e) => e.preventDefault());
 window.addEventListener(
   "keydown",
   protect(async (e) => {
-    if (document.querySelector("#vocal-dialog[open],#lab-dialog[open],#resources-dialog[open]")) return;
+    if (
+      document.body.classList.contains("site-shell") &&
+      document.body.dataset.site !== "workspace"
+    )
+      return;
+    if (
+      document.querySelector(
+        "#vocal-dialog[open],#lab-dialog[open],#resources-dialog[open]",
+      )
+    )
+      return;
     const editable =
       e.target.isContentEditable ||
       /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
@@ -902,8 +916,13 @@ badge.href = trial ? "index.html" : "trial.html";
 updateEdition();
 
 await setupMusicLab({
- current:()=>current, settings:()=>s, tracks:()=>tracks,
- openTrack:async track=>{await load(track);}, download,
+  current: () => current,
+  settings: () => s,
+  tracks: () => tracks,
+  openTrack: async (track) => {
+    await load(track);
+  },
+  download,
 });
 studioShell = setupStudioShell({
   onVocalOpen: () => {
@@ -911,3 +930,53 @@ studioShell = setupStudioShell({
     ui();
   },
 });
+siteShell = await setupSite({
+  current: () => current,
+  settings: () => s,
+  tracks: () => tracks,
+  save: queueSave,
+  trial,
+  pause() {
+    engine.pause();
+    alignedClick.stop();
+  },
+  async openSong(song) {
+    let track = tracks.find(
+      (t) => t.id === song.id || t.id === `wsl-sample-${song.id}`,
+    );
+    if (!track) {
+      if (!song.sample)
+        throw Error("Esta canción ya no está en tu biblioteca.");
+      if (!canAddSong(tracks.length, trial))
+        throw Error(
+          "Prueba permite una canción. Abre tu canción actual o usa Full de evaluación.",
+        );
+      await engine.init();
+      const buffer = sampleAudio(engine.ctx, song);
+      track = {
+        id: `wsl-sample-${song.id}`,
+        name: song.title,
+        blob: wav(buffer),
+        duration: buffer.duration,
+        bpmManual: true,
+        chart: sampleChart(song),
+        editorial: {
+          artist: song.artist,
+          genre: song.genre,
+          instrumentation: song.instrumentation,
+          format: song.format,
+          cover: song.cover,
+        },
+        settings: settings({ bpm: song.bpm }, buffer.duration),
+      };
+      if (storageAvailable) await storage.put(track);
+      tracks.push(track);
+      await load(track, buffer);
+    } else if (current?.id !== track.id) await load(track);
+    if (current?.id !== track.id)
+      throw Error(
+        "Espera a que termine la operación de audio y vuelve a abrir la canción.",
+      );
+  },
+});
+siteShell.refresh();

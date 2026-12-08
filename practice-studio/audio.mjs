@@ -1,4 +1,4 @@
-import { SoundTouchNode } from "./vendor/SoundTouchNode.js?v=3.4.0";
+import { SoundTouchNode } from "./vendor/SoundTouchNode.js?v=3.5.0";
 export const processorUrl = new URL(
   "./vendor/soundtouch-processor.js",
   import.meta.url,
@@ -242,4 +242,4 @@ export async function renderAudio(buffer, s, from, to) {
     route.disconnect();
   }
 }
-export { Metronome } from "./metronome.mjs?v=3.4.0";
+export { Metronome } from "./metronome.mjs?v=3.5.0";

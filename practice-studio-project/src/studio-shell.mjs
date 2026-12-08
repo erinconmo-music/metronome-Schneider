@@ -140,15 +140,20 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
     };
   }
   const syncWorkspace = () => {
-    const mode = $("lab-dialog")?.open
-      ? "lab"
-      : $("resources-dialog")?.open
-        ? "resources"
-        : $("vocal-dialog")?.open
-          ? "voice"
-          : $("chart-dialog")?.open
-            ? "chart"
-            : "practice";
+    const mode =
+      document.body.dataset.site === "home"
+        ? "home"
+        : document.body.dataset.site === "library"
+          ? "resources"
+          : $("lab-dialog")?.open
+            ? "lab"
+            : $("resources-dialog")?.open
+              ? "resources"
+              : $("vocal-dialog")?.open
+                ? "voice"
+                : $("chart-dialog")?.open
+                  ? "chart"
+                  : "practice";
     document.body.dataset.workspace = mode;
     const sidebar = document.querySelector(".library");
     if (sidebar)

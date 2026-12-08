@@ -1,5 +1,5 @@
-import { normalizeDocument } from "./rich-document.mjs?v=3.4.0";
-import { clamp } from "./core.mjs?v=3.4.0";
+import { normalizeDocument } from "./rich-document.mjs?v=3.5.0";
+import { clamp } from "./core.mjs?v=3.5.0";
 export function analysisData(raw, duration) {
   if (!raw || typeof raw !== "object") return null;
   const key = /^[A-G][#b]?m?$/.test(raw.key) ? raw.key : null,

@@ -1,12 +1,12 @@
-import { icon } from "./studio-shell.mjs?v=3.4.0";
+import { icon } from "./studio-shell.mjs?v=3.5.0";
 import {
   normalizeDocument,
   migrateDocument,
   documentText,
   documentXML,
-} from "./rich-document.mjs?v=3.4.0";
-import { chordLabel } from "./chart-format.mjs?v=3.4.0";
-import { validChord } from "./chart-document.mjs?v=3.4.0";
+} from "./rich-document.mjs?v=3.5.0";
+import { chordLabel } from "./chart-format.mjs?v=3.5.0";
+import { validChord } from "./chart-document.mjs?v=3.5.0";
 const node = (tag, text) => {
   const n = document.createElement(tag);
   if (text !== undefined) n.textContent = text;

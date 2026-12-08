@@ -2,3 +2,6 @@
 .impeccable/review/**
 # App PNG icons are generated derivatives of the authored brand.svg.
 src/icons/*.png
+
+# Design mockups are review references, not shipping product source.
+.impeccable/mocks/**

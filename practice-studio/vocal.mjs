@@ -1,11 +1,11 @@
-import { vocalGuideState } from "./vocal-guide.mjs?v=3.4.0";
+import { vocalGuideState } from "./vocal-guide.mjs?v=3.5.0";
 import {
   detectPitch,
   midiLabel,
   midiToHz,
   VocalRangeTracker,
   fittingTranspositions,
-} from "./pitch.mjs?v=3.4.0";
+} from "./pitch.mjs?v=3.5.0";
 
 const HISTORY_KEY = "schneider-vocal-history-v1";
 export function setupVocal() {

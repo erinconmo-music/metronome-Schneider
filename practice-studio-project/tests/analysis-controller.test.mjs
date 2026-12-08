@@ -132,6 +132,16 @@ test("manual tempo edited while analysis runs is preserved", () =>
     assert.equal(h.applied.length, 0);
     assert.equal(h.track().analysis.bpm, 120);
   }));
+test("saved manual tempo is preserved when a new audio analysis finishes", () =>
+  harness((h) => {
+    h.track().bpmManual = true;
+    h.controller.analyze();
+    const w = h.workers[0];
+    w.onmessage({ data: { id: w.data.id, result: result(144) } });
+    assert.equal(h.applied.length, 0);
+    assert.equal(h.track().analysis.bpm, 144);
+    assert.equal(h.track().bpmManual, true);
+  }));
 test("saved analysis restores detected BPM and key while preserving manual decisions", () =>
   harness((h) => {
     const track = h.track();

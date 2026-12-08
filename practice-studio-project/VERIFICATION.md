@@ -100,3 +100,15 @@ LRCLIB oficial https://lrclib.net/docs y API search consultados el1diciembre2026
 Tempo: estima un pulso global (puede existir ambigüedad mitad/doble); no sigue rubato o tempo variable. Armonía por cromas/bajo y ventanas estables: aproximación sin modelo entrenado. Sílabas se aproximan dentro de tiempos LRC; sin LRC la colocación es aún menos precisa. Posiciones y acordes requieren revisión, y los cambios manuales no se sobrescriben automáticamente.
 
 Pruebas de voz real/iPad físico y acceso comercial continúan pendientes del release anterior. La versión sigue siendo Full de evaluación abierta.
+
+## 3.5 · Portada, biblioteca y Chart Profesional · 2026-12-07
+
+Implementación de la primera propuesta clara aprobada por el usuario, dentro del producto existente. Pruebas: 60/60; build estático correcto; auditoría npm de dependencias de producción sin vulnerabilidades conocidas. Prueba de integración adicional conserva todos los IDs del editor, comprueba filtros, listas persistidas, transposición C→C# y navegación chart→herramientas→portada sin carreras de cierre.
+
+Revisión mediante navegador real con vistas emuladas a 320,390,768,1024,1440,1920px: portada, biblioteca, chart y herramientas sin desborde horizontal del documento/contenedor activo. Las navegaciones de pestañas/secciones son carriles internos intencionales. Chart muestra el rail debajo hasta 850px, biblioteca usa 2/3/6 columnas y en móvil pliega filtros. No se afirma validación en todos los dispositivos físicos ni en todos los navegadores.
+
+Descargas reales del navegador: TXT del ejercicio contiene Verso/Puente y texto completo del ejercicio; DOCX es un ZIP íntegro con word/document.xml válido y el texto correspondiente. MusicXML del ejercicio En quietud se dibujó con notas y acordes en OSMD. PDF usa la ruta existente de impresión, con corrección de CSS para la nueva jerarquía; no se ejecutó un guardado PDF nativo en esta revisión. Transposición/vistas y accesos al metrónomo comprobados. La nueva guía melódica de muestra es de cuatro compases, identificada como tal.
+
+Capturas locales: .impeccable/review/light-3.5/ (portada/biblioteca/chart1440, chart768 y chart390); no se publican. Detector visual estático ejecutado: se revisan las advertencias de fuente/paleta contra el brief; Montserrat está expresamente elegida por el usuario y los tonos de interacción pertenecen al sistema claro. Los avisos no sustituyen inspección visual. La revisión encontró y corrigió el ancho del input de archivo, la cabecera móvil, la selección de navegación y un acceso al editor retirado temporalmente del DOM durante recomposición.
+
+Limitaciones explícitas: Google/correo y agenda no conectados, sin pagos ni sincronización remota; registro de acceso informativo y evaluación sin cuenta. Colección editorial vacía; seis ejercicios de muestra propios separados de canciones personales. No se exportaron audios de usuario, tokens ni cachés. Falta validar acceso en dispositivos físicos iOS/Android antes de una campaña comercial.

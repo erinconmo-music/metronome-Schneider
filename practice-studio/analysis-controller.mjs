@@ -89,7 +89,7 @@ export function setupSongAnalysis(ctx) {
         samples[i] = count ? sum / count : 0;
       }
       worker = new Worker(
-        new URL("./song-analysis-worker.mjs?v=3.4.0", import.meta.url),
+        new URL("./song-analysis-worker.mjs?v=3.5.0", import.meta.url),
         { type: "module" },
       );
       const fail = (message) => {
@@ -124,7 +124,7 @@ export function setupSongAnalysis(ctx) {
         const result = data.result;
         track.analysis = { ...result, status: "ready", source: "browser-v1" };
         renderChoices(result);
-        if (revision === ctx.tempoRevision && result.bpm) {
+        if (revision === ctx.tempoRevision && !track.bpmManual && result.bpm) {
           ctx.applyTempo(result.bpm, result.offset || 0);
         }
         if (result.key && track.chart?.keySource !== "manual" && track.chart) {

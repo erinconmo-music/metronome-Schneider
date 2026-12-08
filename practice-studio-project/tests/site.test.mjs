@@ -1,0 +1,174 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
+import { setupAdvanced } from "../src/advanced.mjs";
+import { setupMusicLab } from "../src/music-lab.mjs";
+import { setupStudioShell } from "../src/studio-shell.mjs";
+import { setupSite } from "../src/site.mjs";
+import { SAMPLE_SONGS, sampleChart } from "../src/library-model.mjs";
+import { defaults } from "../src/core.mjs";
+
+test("site preserves editor controls, filters songs, persists lists and closes workspaces without routing races", async () => {
+  const root = new URL("../src/", import.meta.url);
+  const dom = new JSDOM(await readFile(new URL("index.html", root), "utf8"), {
+    url: "https://studio.example/#home",
+    pretendToBeVisual: true,
+  });
+  const names = [
+    "window",
+    "document",
+    "MutationObserver",
+    "getSelection",
+    "location",
+    "localStorage",
+    "requestAnimationFrame",
+    "cancelAnimationFrame",
+    "matchMedia",
+    "fetch",
+  ];
+  const previous = Object.fromEntries(
+    names.map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]),
+  );
+  let site;
+  let current = null;
+  const s = defaults();
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
+  try {
+    for (const k of [
+      "window",
+      "document",
+      "MutationObserver",
+      "location",
+      "localStorage",
+    ])
+      globalThis[k] = k === "window" ? dom.window : dom.window[k];
+    globalThis.getSelection = () => dom.window.getSelection();
+    globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(
+      dom.window,
+    );
+    globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(
+      dom.window,
+    );
+    globalThis.matchMedia = () => ({ matches: false });
+    dom.window.scrollTo = () => {};
+    dom.window.HTMLDialogElement.prototype.show = function () {
+      this.open = true;
+    };
+    dom.window.HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    dom.window.HTMLDialogElement.prototype.close = function () {
+      if (!this.open) return;
+      this.open = false;
+      queueMicrotask(() => this.dispatchEvent(new dom.window.Event("close")));
+    };
+    globalThis.fetch = async (url) => {
+      const name = String(url).match(/(advanced|lab|site)\.html/)?.[0];
+      return {
+        ok: true,
+        text: () => readFile(new URL(name || "lab.html", root), "utf8"),
+        json: async () => [],
+      };
+    };
+    const advanced = await setupAdvanced({
+      get current() {
+        return current;
+      },
+      get s() {
+        return s;
+      },
+      engine: { position: () => 0 },
+      queueSave() {},
+      status() {},
+    });
+    await setupMusicLab({
+      current: () => current,
+      settings: () => s,
+      tracks: () => (current ? [current] : []),
+      openTrack: async () => {},
+      download() {},
+    });
+    setupStudioShell();
+    const originalIds = [...document.querySelectorAll("[id]")].map((n) => n.id);
+    site = await setupSite({
+      current: () => current,
+      settings: () => s,
+      tracks: () => (current ? [current] : []),
+      save() {},
+      trial: false,
+      async openSong(song) {
+        current = {
+          id: `wsl-sample-${song.id}`,
+          name: song.title,
+          bpmManual: true,
+          settings: s,
+          chart: sampleChart(song),
+        };
+        advanced.refresh();
+      },
+    });
+    assert.equal(document.body.dataset.site, "home");
+    assert.equal(document.getElementById("chart-open").disabled, false);
+    for (const id of originalIds)
+      assert.ok(document.getElementById(id), `lost control ${id}`);
+    const allIds = [...document.querySelectorAll("[id]")].map((n) => n.id);
+    assert.equal(allIds.length, new Set(allIds).size);
+    location.hash = "library";
+    await tick();
+    assert.equal(document.body.dataset.site, "library");
+    const key = document.getElementById("explorer-key");
+    key.value = "D";
+    key.dispatchEvent(new dom.window.Event("change"));
+    assert.equal(document.querySelectorAll("#song-grid .song-card").length, 1);
+    assert.match(
+      document.getElementById("song-grid").textContent,
+      /En quietud/,
+    );
+    document.getElementById("setlist-create").click();
+    document.getElementById("setlist-name").value = "Ensayo de prueba";
+    document
+      .getElementById("setlist-form")
+      .dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+    assert.equal(
+      JSON.parse(localStorage.getItem("wsl-setlists-full-v1"))[0].name,
+      "Ensayo de prueba",
+    );
+    location.hash = `song/${SAMPLE_SONGS[0].id}`;
+    await tick();
+    assert.equal(document.getElementById("chart-dialog").open, true);
+    assert.match(
+      document.querySelector(".rich-page").textContent,
+      /Hoy comienza/,
+    );
+    const shift = document.getElementById("chart-shift");
+    shift.value = "1";
+    shift.dispatchEvent(new dom.window.Event("change"));
+    await tick();
+    assert.equal(document.querySelector(".manual-chord").dataset.label, "C#");
+    assert.match(
+      document.querySelector(".chart-song-facts").textContent,
+      /Tonalidad C#/,
+    );
+    location.hash = "tools";
+    await tick();
+    assert.equal(document.getElementById("lab-dialog").open, true);
+    assert.equal(
+      location.hash,
+      "#tools",
+      "closing chart must not navigate back to library",
+    );
+    location.hash = "home";
+    await tick();
+    assert.equal(location.hash, "#home");
+    assert.equal(document.body.dataset.site, "home");
+    site.refresh();
+  } finally {
+    site?.dispose();
+    dom.window.close();
+    for (const k of names) {
+      if (previous[k] === undefined) delete globalThis[k];
+      else Object.defineProperty(globalThis, k, previous[k]);
+    }
+  }
+});

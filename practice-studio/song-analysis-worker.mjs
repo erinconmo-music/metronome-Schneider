@@ -1,4 +1,4 @@
-import { analyzeSong } from "./song-analysis.mjs?v=3.4.0";
+import { analyzeSong } from "./song-analysis.mjs?v=3.5.0";
 self.onmessage = (event) => {
   const { id, samples, sampleRate } = event.data || {};
   try {

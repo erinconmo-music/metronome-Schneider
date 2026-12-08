@@ -1,4 +1,4 @@
-import { midiLabel } from "./pitch.mjs?v=3.4.0";
+import { midiLabel } from "./pitch.mjs?v=3.5.0";
 export function vocalGuideState(step, low, high) {
   const stage = Math.max(0, Math.min(2, Number(step) || 0));
   const validLow = Number.isInteger(low) && low >= 0 && low <= 127;

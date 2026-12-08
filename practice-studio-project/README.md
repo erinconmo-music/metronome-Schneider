@@ -55,3 +55,9 @@ Herramientas incluye metrónomo independiente (30–300BPM, compás, divisiones 
 Marca visible e iconos nuevos worshipStudioLab; se conservan claves de almacenamiento y formato de respaldos anteriores por compatibilidad. El tempo/tonalidad se analizan al cargar audio; al recuperar un análisis se aplica el BPM detectado sin pisar decisiones manuales. No concluyente no se sustituye por100BPM ni porC.
 
 Estado3.4:55 pruebas Node/DOM aprobadas, build/audit correctos y revisión visual independiente aprobada. Nueva importación original comprobó análisis automático, con tonalidadC y tempo no concluyente comunicado honestamente. Validación visual escritorio/tablet/móvil; no equivale a prueba de iPad físico ni voz humana. Ver VERIFICATION.md para detalles.
+
+## Versión 3.5 · portada y biblioteca claras
+
+La entrada principal abre la portada. Rutas: `#home`, `#library`, `#practice`, `#chart`, `#tools`, `#voice` y `#song/<id>`. Biblioteca permite combinar búsqueda y filtros, alternar cuadrícula/lista y organizar listas guardadas en este navegador. La colección de muestra incluye seis ejercicios originales y guías instrumentales sintetizadas bajo demanda; no son grabaciones comerciales. La ficha de canción reutiliza el editor y sus exportaciones, sin migrar ni borrar documentos existentes. Las referencias de YouTube se abren fuera de la app y no importan su audio.
+
+Los accesos de Google/correo y Agendar demo informan que esos servicios todavía no están conectados. Se puede probar la evaluación sin cuenta. No hay autenticación, suscripción, agenda o sincronización remota activa. No incluir secretos en esta web estática.
