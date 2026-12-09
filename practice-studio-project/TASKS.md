@@ -30,4 +30,4 @@ Actualizado: 2026-12-09. Estados: Hecho, Parcial, Pendiente, Bloqueado por confi
 
 ## Cierre de esta tarea documental
 
-Pruebas, build, revisión del diff, commit descriptivo y sincronización de los cinco documentos deben comprobarse antes de comunicar cierre. La rama documental remota no incluye el código funcional pendiente de C05. Los resultados de sincronización se registran en Git y se verifican leyendo los archivos remotos; si falla, conservar el commit local y registrar el error.
+Completado: 69/69 pruebas, build correcto, revisión del diff, commit local descriptivo y sincronización de los cinco documentos verificada por lectura remota. La rama documental remota no incluye el código funcional pendiente de C05. Los resultados de sincronización se registran en Git y se verifican leyendo los archivos remotos; si falla, conservar el commit local y registrar el error.
