@@ -5,7 +5,9 @@
 - Añadidos AGENTS.md, STATUS.md, TASKS.md, DECISIONS.md y CHANGELOG.md en la raíz del proyecto.
 - Adoptado el protocolo de apertura/cierre entre agentes y documentadas la base funcional 3.7, dependencias, verificación y tareas ordenadas.
 - Registrados el fallo de refresco de codebase-memory, la actualización pendiente de Graphify para estos documentos y el trabajo preexistente que debe conservarse.
-- Preparada sincronización documental en rama de revisión GitHub bajo `practice-studio-project/`; sin merge, despliegue ni actualización del fuente funcional remoto.
+- Sincronizados y verificados los cinco documentos en la rama GitHub `codex/continuity-protocol-2026-12-09`, bajo `practice-studio-project/`; sin merge, despliegue ni actualización del fuente funcional remoto.
+
+- Verificación de cierre: 69/69 pruebas aprobadas, build correcto y diff sin errores de espacios.
 
 ## 3.7.0 · implementada localmente, activación online pendiente
 
