@@ -22,7 +22,7 @@ Repositorio verificado: `erinconmo-music/metronome-Schneider`.
 
 - Fuente remoto: `practice-studio-project/`; web publicada: `practice-studio/`.
 - Esta copia local no tiene remoto Git configurado. No añadir `origin` y subir HEAD a la raíz del remoto: son estructuras distintas.
-- Esta tarea sincroniza únicamente los cinco documentos de continuidad en una rama de revisión `codex/continuity-protocol-2026-12-09`, mediante el conector GitHub. Comprobar SHA y lectura remota antes de declarar éxito.
+- Los cinco documentos de continuidad se sincronizaron en la rama de revisión `codex/continuity-protocol-2026-12-09`, mediante el conector GitHub. Se leyeron los cinco archivos remotos y se comprobó igualdad exacta con la copia local. La base documental inicial remota es `b6004bbf9dcf47e1004b5c9e94da684ab56d467e`; los registros de cierre posteriores permanecen en esa misma rama.
 - El código 3.6/3.7 no se sube por esta tarea documental. La sincronización del fuente completo sigue pendiente y exige comparar con los cambios del remoto; no sobrescribir otras aportaciones.
 - No se modifica main ni se despliega la web por añadir este protocolo.
 
