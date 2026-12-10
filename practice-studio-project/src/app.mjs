@@ -6,7 +6,7 @@ let studioShell = null;
 let siteShell = null;
 import { setupSongAnalysis } from "./analysis-controller.mjs";
 import { AlignedClick, clickBuffer } from "./click.mjs";
-import { trial, canAddSong, updateEdition } from "./edition.mjs";
+import { trial, canAddSong, updateEdition, configureEdition } from "./edition.mjs";
 import { Waveform } from "./waveform.mjs";
 import { setupVocal } from "./vocal.mjs";
 import { setupAdvanced } from "./advanced.mjs";
@@ -14,6 +14,7 @@ import { analysisData, chartData } from "./validation.mjs";
 import { clamp, time, defaults, settings, wav, exercise } from "./core.mjs";
 import * as storage from "./storage.mjs";
 import { Engine, renderAudio } from "./audio.mjs";
+await configureEdition();
 const $ = (id) => document.getElementById(id),
   engine = new Engine(),
   alignedClick = new AlignedClick();
@@ -966,6 +967,7 @@ siteShell = await setupSite({
           instrumentation: song.instrumentation,
           format: song.format,
           cover: song.cover,
+          meter: song.meter,
         },
         settings: settings({ bpm: song.bpm }, buffer.duration),
       };

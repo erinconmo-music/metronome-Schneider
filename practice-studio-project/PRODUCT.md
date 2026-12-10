@@ -1,5 +1,13 @@
 # Product
 
+## worshipStudioLab 3.7 · administración online preparada
+
+Código de administración remota, Supabase Auth con correo OTP y Google PKCE opcional, roles comprobados en Postgres, archivos privados, publicación dinámica y gestión de planes/vencimientos. Configuración remota y pruebas reales de Auth/Storage/Google pendientes del proyecto del propietario. Sin pago automático ni sincronización del audio y charts personales. Conserva el administrador local. No está desplegado ni se presenta la prueba PostgreSQL local como integración Supabase activa.
+
+## worshipStudioLab 3.6 · edición editorial local
+
+Administración de biblioteca en el propio proyecto, sin servicio privado: metadatos de canción y versión, adjuntos, muestra, precio, derechos, estados y revisiones. Publica un catálogo local reutilizable en despliegue estático; los originales de pago quedan fuera de src/dist. La ficha editorial funciona sin inventar una pista de audio y separa muestra de documento original. Gumroad se prepara mediante fichas y enlaces a productos externos reales, sin simular creación, cobro o validación de compra. La administración remota, autenticación y derechos comerciales siguen pendientes. La práctica personal y sus datos no se migran ni sobrescriben.
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform

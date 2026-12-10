@@ -1,3 +1,4 @@
+import { buildOnline } from "./tools/build-online.mjs";
 import { mkdir, cp, rm, readFile, writeFile, readdir } from "node:fs/promises";
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist/vendor", { recursive: true });
@@ -14,10 +15,11 @@ await writeFile(
   "dist/vendor/NOTICE.txt",
   "SoundTouchJS 2.1.1 — MPL-2.0. Unmodified files. Source: https://github.com/cutterbl/SoundTouchJS . Dependencies: @soundtouchjs/core, @soundtouchjs/worklet-base and @soundtouchjs/interpolation-strategy-lanczos, 2.1.1. See LICENSE.txt.\n",
 );
+await buildOnline();
 const { version } = JSON.parse(await readFile("package.json", "utf8"));
 // Keep each release on one module graph even if a browser cached the last UI.
 for (const file of await readdir("dist")) {
-  if (!file.endsWith(".mjs") && file !== "index.html") continue;
+  if (!file.endsWith(".mjs") && !["index.html","account.html"].includes(file)) continue;
   const path = "dist/" + file;
   let content = await readFile(path, "utf8");
   if (file.endsWith(".mjs")) {

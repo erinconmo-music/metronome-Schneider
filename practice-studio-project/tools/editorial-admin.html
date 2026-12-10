@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Biblioteca editorial · WLS</title>
+    <link rel="icon" href="/brand.svg" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <link rel="stylesheet" href="/admin/admin.css" />
+    <script type="module" src="/admin/admin.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/#library"
+        ><img
+          src="/brand.svg"
+          alt=""
+          width="36"
+          height="36"
+        />worshipStudioLab</a
+      >
+      <nav aria-label="Administración">
+        <a href="/#library" target="_blank" rel="noopener">Abrir biblioteca</a
+        ><a href="#commerce">Preparar ventas</a
+        ><button id="backup" type="button">Respaldar índice</button>
+      </nav>
+    </header>
+    <main>
+      <div class="page-heading">
+        <div>
+          <h1>Tu biblioteca editorial</h1>
+          <p>
+            Crea una canción, revisa sus materiales y publícala en el catálogo.
+          </p>
+        </div>
+        <button class="primary" id="new" type="button">Nueva canción</button>
+      </div>
+      <p class="scope">
+        Administración local de este proyecto. Los cambios aparecen en la
+        biblioteca de este equipo. Para que lleguen a la web pública hay que
+        desplegar la actualización.
+      </p>
+      <p id="status" role="status" aria-live="polite">
+        Conectando con el proyecto…
+      </p>
+      <div class="editorial-layout">
+        <aside class="catalog-panel" aria-label="Canciones del proyecto">
+          <label
+            >Buscar canción<input
+              type="search"
+              id="search"
+              placeholder="Canción o artista" /></label
+          ><label
+            >Mostrar<select id="filter">
+              <option value="all">Todos los estados</option>
+              <option value="draft">Borradores</option>
+              <option value="review">En revisión</option>
+              <option value="published">Publicadas</option>
+              <option value="withdrawn">Retiradas</option>
+            </select></label
+          >
+          <p id="count"></p>
+          <div id="items"></div>
+        </aside>
+        <section class="editor-panel" aria-labelledby="editing-title">
+          <div class="editor-heading">
+            <h2 id="editing-title">Nueva canción</h2>
+            <span id="revision">Sin guardar</span>
+          </div>
+          <form id="song-form">
+            <fieldset>
+              <legend>La canción</legend>
+              <div class="form-grid">
+                <label class="wide"
+                  >Nombre de la canción<input
+                    name="title"
+                    required
+                    maxlength="180"
+                    autocomplete="off" /></label
+                ><label
+                  >Artista o intérprete<input
+                    name="artist"
+                    maxlength="120"
+                    required /></label
+                ><label
+                  >Autores y créditos<input
+                    name="authors"
+                    maxlength="300" /></label
+                ><label
+                  >Género<input
+                    name="genre"
+                    maxlength="80"
+                    placeholder="Worship" /></label
+                ><label
+                  >Instrumentación<input
+                    name="instrumentation"
+                    maxlength="100"
+                    placeholder="Piano y voz"
+                /></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Esta versión</legend>
+              <div class="form-grid musical">
+                <label
+                  >Tonalidad<input
+                    name="key"
+                    maxlength="4"
+                    placeholder="Sin indicar"
+                    list="keys" /></label
+                ><datalist id="keys">
+                  <option>C</option>
+                  <option>C#</option>
+                  <option>D</option>
+                  <option>Eb</option>
+                  <option>E</option>
+                  <option>F</option>
+                  <option>F#</option>
+                  <option>G</option>
+                  <option>Ab</option>
+                  <option>A</option>
+                  <option>Bb</option>
+                  <option>B</option>
+                  <option>Am</option>
+                  <option>Em</option></datalist
+                ><label
+                  >Tempo · BPM<input
+                    name="bpm"
+                    type="number"
+                    min="30"
+                    max="300"
+                    step="0.1"
+                    placeholder="Sin medir" /></label
+                ><label
+                  >Compás<input
+                    name="meter"
+                    placeholder="4/4, 6/8…"
+                    maxlength="12" /></label
+                ><label
+                  >Duración<input
+                    name="duration"
+                    placeholder="mm:ss"
+                    maxlength="12"
+                /></label>
+              </div>
+              <label
+                >Video de referencia<input
+                  name="youtube"
+                  type="url"
+                  placeholder="https://www.youtube.com/watch?v=…"
+              /></label>
+              <p class="hint">
+                Deja vacíos los datos que no hayas verificado. El enlace de
+                YouTube es una referencia; no importa su audio.
+              </p>
+            </fieldset>
+            <fieldset>
+              <legend>El material</legend>
+              <div class="form-grid">
+                <label
+                  >Formato<select name="format">
+                    <option value="full-chart">Chart Profesional</option>
+                    <option value="chord-chart">Letra con acordes</option>
+                    <option value="lead-sheet">Lead sheet</option>
+                  </select></label
+                ><label
+                  >Dificultad<select name="difficulty">
+                    <option value="">Sin indicar</option>
+                    <option>Básica</option>
+                    <option>Intermedia</option>
+                    <option>Avanzada</option>
+                  </select></label
+                ><label class="wide"
+                  >Qué incluye<textarea
+                    name="description"
+                    maxlength="3000"
+                    rows="3"
+                    placeholder="Describe el contenido, la versión y para quién está preparado."
+                  ></textarea></label
+                ><label
+                  >Portada<input
+                    id="cover-file"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                  /><span id="cover-name" class="hint"
+                    >PNG, JPG o WebP · hasta 4 MB</span
+                  ></label
+                ><label
+                  >Documento original<input
+                    id="document-file"
+                    type="file"
+                    accept=".pdf,.txt,.xml"
+                  /><span id="document-name" class="hint"
+                    >PDF o MusicXML · hasta 8 MB; TXT · hasta 1 MB</span
+                  ></label
+                >
+              </div>
+              <p class="hint">
+                Un PDF conserva su diseño. Para editar o transportar acordes
+                necesitas un documento estructurado en Chart Studio.
+              </p>
+            </fieldset>
+            <fieldset>
+              <legend>Muestra y acceso</legend>
+              <div class="form-grid">
+                <label
+                  >Disponibilidad<select name="access">
+                    <option value="free">Descarga gratuita</option>
+                    <option value="paid">Venta mediante Gumroad</option>
+                  </select></label
+                ><label
+                  >Precio de este material · USD<input
+                    name="price"
+                    type="number"
+                    min="0"
+                    max="10000"
+                    step="0.01"
+                    placeholder="Solo si es de pago" /></label
+                ><label class="wide"
+                  >Enlace del producto Gumroad<input
+                    name="gumroadURL"
+                    type="url"
+                    placeholder="https://tu-tienda.gumroad.com/l/producto" /></label
+                ><label class="wide"
+                  >Texto de muestra<textarea
+                    name="previewText"
+                    maxlength="6000"
+                    rows="6"
+                    placeholder="Escribe una muestra breve. Todo lo que pongas aquí será público al publicar."
+                  ></textarea></label
+                ><label class="wide"
+                  >PDF, TXT o MusicXML de muestra<input
+                    id="preview-file"
+                    type="file"
+                    accept=".pdf,.txt,.xml"
+                  /><span id="preview-name" class="hint"
+                    >Opcional si ya incluiste texto de muestra. Nunca adjuntes
+                    aquí el original de pago completo.</span
+                  ></label
+                >
+              </div>
+              <p id="paid-notice" class="hint">
+                Los originales de pago se conservan fuera de la web. Gumroad
+                debe tener su propio archivo de entrega. Esta conexión no valida
+                compras ni crea una cuenta en WLS.
+              </p>
+              <button id="gumroad-brief" type="button">
+                Preparar ficha para Gumroad
+              </button>
+            </fieldset>
+            <fieldset>
+              <legend>Revisión editorial</legend>
+              <label class="check"
+                ><input name="rightsConfirmed" type="checkbox" />Confirmo que
+                tengo autorización para publicar estos materiales y su
+                portada.</label
+              ><label
+                >Procedencia y condiciones de uso<textarea
+                  name="rightsNote"
+                  rows="2"
+                  maxlength="500"
+                  placeholder="Obra propia, autorización, créditos o condiciones aplicables."
+                ></textarea></label
+              ><label
+                >Estado<select name="status">
+                  <option value="draft">Borrador</option>
+                  <option value="review">En revisión</option>
+                  <option value="published">
+                    Publicado en el catálogo local
+                  </option>
+                  <option value="withdrawn">Retirado</option>
+                </select></label
+              >
+            </fieldset>
+            <div class="save-bar">
+              <button id="save" class="primary" type="submit">
+                Guardar canción</button
+              ><button id="preview" type="button">Vista previa</button
+              ><button id="publish" type="button">
+                Publicar en catálogo local</button
+              ><a
+                id="view-library"
+                href="/#library"
+                target="_blank"
+                rel="noopener"
+                hidden
+                >Ver ficha publicada</a
+              >
+            </div>
+          </form>
+          <section
+            id="preview-panel"
+            class="preview-panel"
+            hidden
+            aria-label="Vista previa editorial"
+          >
+            <h3 id="preview-title"></h3>
+            <p id="preview-meta"></p>
+            <p id="preview-description"></p>
+            <pre id="preview-text"></pre>
+            <p class="hint">
+              Vista previa de los datos del formulario. Guarda para revisar
+              archivos en la ficha real.
+            </p>
+          </section>
+          <details id="history">
+            <summary>Historial de esta canción</summary>
+            <ol id="history-list"></ol>
+          </details>
+        </section>
+      </div>
+      <section id="commerce" class="commerce" aria-labelledby="commerce-title">
+        <h2 id="commerce-title">Prepara las ventas</h2>
+        <p>
+          Conecta enlaces de productos reales. Un enlace guardado no demuestra
+          que Gumroad haya aprobado la cuenta o el servicio.
+        </p>
+        <form id="commerce-form">
+          <div class="form-grid">
+            <label
+              >Servicio de guía básica · USD 4,99<input
+                name="basicURL"
+                type="url"
+                placeholder="Enlace del producto Commission" /></label
+            ><label
+              >Servicio de Chart Profesional · USD 19,99<input
+                name="fullURL"
+                type="url"
+                placeholder="Enlace del producto Commission" /></label
+            ><label
+              >Correo público de soporte<input
+                name="supportEmail"
+                type="email"
+                placeholder="Tu correo comercial"
+            /></label>
+          </div>
+          <p class="hint">
+            Antes de cobrar, define duración máxima, instrumentos, plazo y
+            revisiones. Gumroad exige al menos 30 días de antigüedad para vender
+            encargos y usa anticipo y saldo.
+          </p>
+          <label class="check"
+            ><input id="service-confirmed" type="checkbox" />He verificado que
+            los productos de servicio están habilitados y que su alcance está
+            publicado.</label
+          ><button type="submit">Guardar enlaces comerciales</button>
+        </form>
+        <details>
+          <summary>Qué necesitas para recibir pagos y publicar</summary>
+          <div class="requirements">
+            <p>
+              <strong>Cuenta receptora.</strong> Titular y país reales,
+              identidad o datos de empresa requeridos y una cuenta bancaria o
+              PayPal admitidos por Gumroad. Configura estos datos directamente
+              allí; no los pongas en WLS ni en el Sheet.
+            </p>
+            <p>
+              <strong>Dominio.</strong> Un nombre disponible a tu nombre y
+              acceso para configurar su DNS. No necesitas comprar correo o
+              alojamiento junto con el dominio. Elegiremos el alojamiento
+              comercial antes de apuntarlo.
+            </p>
+            <p>
+              <strong>Cobro.</strong> Activar la cuenta Gumroad, confirmar
+              recepción de dinero y crear cada producto con precio, entrega y
+              condiciones. Para servicios, comprobar Commission. Los permisos de
+              usuario y la suscripción dentro de WLS requieren una integración
+              de servidor posterior.
+            </p>
+            <a
+              href="https://gumroad.com/help/article/13-getting-paid"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Recepción de pagos en Gumroad</a
+            ><a
+              href="https://gumroad.com/help/article/70-can-i-sell-services"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Condiciones para encargos</a
+            >
+          </div>
+        </details>
+      </section>
+    </main>
+    <footer>
+      Los archivos personales de práctica permanecen separados del catálogo
+      editorial. Conserva también una copia de tus originales.
+    </footer>
+  </body>
+</html>

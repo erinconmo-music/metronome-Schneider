@@ -1,3 +1,4 @@
+import { loadCommerce } from "./cloud.mjs";
 import { readCatalog, filterCatalog } from "./catalog.mjs";
 import {
   NOTES,
@@ -9,6 +10,7 @@ import {
 } from "./music-theory.mjs";
 import { Metronome } from "./metronome.mjs";
 import { icon } from "./studio-shell.mjs";
+import { commerceSettings } from "./editorial.mjs";
 const make = (tag, text, cls) => {
   const n = document.createElement(tag);
   if (text !== undefined) n.textContent = text;
@@ -530,8 +532,8 @@ export async function setupMusicLab(ctx) {
         ),
       );
       const link = make("a", "Ver publicación");
-      link.href = x.url;
-      link.target = "_blank";
+      link.href = `#publication/${encodeURIComponent(x.id)}`;
+      link.target = "_self";
       link.rel = "noopener noreferrer";
       row.append(info, link);
       root.append(row);
@@ -604,6 +606,7 @@ export async function setupMusicLab(ctx) {
     $("service-summary").focus();
     $("service-status").textContent =
       "Solicitud preparada localmente. Puedes copiarla o descargarla; todavía no se envió.";
+    renderCheckout(tier);
   };
   $("service-copy").onclick = () =>
     copyText($("service-summary").value, "service-status");
@@ -614,6 +617,45 @@ export async function setupMusicLab(ctx) {
       }),
       "worshipStudioLab-solicitud.txt",
     );
+  let commerce = null;
+  const checkout = make("section", undefined, "service-checkout");
+  checkout.setAttribute("aria-label", "Contratación externa");
+  $("service-result").append(checkout);
+  function renderCheckout(tier) {
+    checkout.replaceChildren();
+    const url = tier === "full" ? commerce?.fullURL : commerce?.basicURL;
+    if (url) {
+      const a = make("a", "Abrir encargo en Gumroad", "site-button primary");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      checkout.append(
+        a,
+        make(
+          "p",
+          "Revisa allí el alcance, el anticipo y la entrega antes de contratar. El pago se realiza en Gumroad; este resumen todavía no se ha enviado.",
+          "small-note",
+        ),
+      );
+    } else
+      checkout.append(
+        make(
+          "p",
+          "La contratación online de este servicio todavía no está habilitada. Puedes conservar el resumen de tu solicitud.",
+          "small-note",
+        ),
+      );
+    if (commerce?.supportEmail) {
+      const a = make("a", "Contactar con soporte");
+      a.href = `mailto:${commerce.supportEmail}`;
+      checkout.append(a);
+    }
+  }
+  loadCommerce()
+    .then((x) => {
+      if (x) commerce = commerceSettings(x);
+    })
+    .catch(() => {});
   drawPiano();
   renderChord(true);
   renderLibrary();

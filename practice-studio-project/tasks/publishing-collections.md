@@ -1,6 +1,6 @@
 # Publicación mensual de colecciones
 
-La biblioteca pública lee src/content/catalog.json. El archivo inicial está vacío; no se anuncian obras que aún no existen. No es un panel administrativo ni un sistema de permisos o venta.
+La biblioteca pública lee src/content/catalog.json. Desde3.6 puedes gestionarla con el administrador LOCAL: abre «Iniciar administración WLS.command» y entra en http://127.0.0.1:4313/admin/. Permite borradores, archivos, revisión y publicación en el catálogo del proyecto. Consulta tasks/admin-local.md. Después hay que desplegar dist para actualizar internet. El catálogo inicial continúa vacío hasta añadir materiales reales. No hay todavía administrador remoto, permisos de compra o venta sincronizada. Las instrucciones manuales siguientes permanecen como alternativa avanzada para recursos gratuitos; los originales de pago nunca deben guardarse en src/content.
 
 Para publicar material propio o autorizado, añadir el PDF/TXT/XML a src/content/, y registrar cada publicación en el array JSON. Campos: id único, title, artist, format (chord-chart/full-chart/lead-sheet), url relativa ./content/archivo.pdf, key, instrumentation, difficulty y published en YYYY-MM-DD. Las publicaciones se ordenan por fecha descendente y se filtran por formato, mes y texto (canción/artista/instrumentación). No incluir audios personales, credenciales ni documentos no autorizados. Ejecutar build/pruebas y publicar dist/ mediante el flujo existente; no basta editar dist/ porque el build lo regenera.
 

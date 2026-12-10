@@ -1,0 +1,40 @@
+# Decisiones técnicas · worshipStudioLab
+
+Actualizado: 2026-12-09. Las decisiones históricas aquí resumidas se apoyan en el código 3.7 y sus notas de release; no acreditan despliegue ni integración real.
+
+## D01 · Continuidad persistente (2026-12-09)
+
+Se adopta el protocolo del usuario en AGENTS.md. STATUS y TASKS son el punto de entrada; DECISIONS conserva motivos y CHANGELOG el historial de cambios. Se registran pruebas, incertidumbres y dependencias externas. Un agente no debe depender del chat ni repetir tareas cerradas. Las notas antiguas en `tasks/` siguen como evidencia histórica.
+
+## D02 · Supabase para la preparación online (3.7)
+
+Se mantiene la web estática y se usa Auth, PostgreSQL/RLS y Storage privado para cuentas y catálogo remoto. Motivo: persistencia sin depender del Mac, con autorización en el servidor. Consecuencia: hacen falta proyecto, configuración y pruebas del proveedor; el SQL local no acredita integración activa. Referencia: `tasks/admin-online.md`.
+
+## D03 · Identidad y permisos separados (3.7)
+
+Correo OTP y Google PKCE opcional mediante SDK oficial Supabase JS 2.120.0; SDK servido por el propio build y cargado como script clásico. Se comprueba el rol en la base de datos. El primer administrador se asigna por UUID de Auth desde el propietario. Los miembros no cambian roles/planes propios. La sesión por pestaña usa sessionStorage; los JWT ya emitidos mantienen su caducidad, por lo que la revocación de operaciones depende de RLS.
+
+## D04 · Catálogo público y archivos de pago (3.6/3.7)
+
+Se separan datos privados y proyección pública. Los originales de pago no se publican; solo muestras y enlaces Gumroad. Storage es privado, con URLs firmadas de 60 segundos renovadas al abrir documentos. Una retirada no borra copias descargadas ni revoca instantáneamente una URL vigente. Un material antes publicado gratis no se convierte en privado de pago.
+
+## D05 · Datos personales y cobros (3.7)
+
+Audio, charts personales y listas permanecen en el dispositivo. La identidad separa el almacenamiento local por usuario; no sincroniza archivos. Prueba/Full de interfaz se comprueban al cargar, sin presentarlos como DRM. Gumroad sigue siendo checkout y entrega externos; no activa Full automáticamente. La migración entre dominios y los webhooks son tareas explícitas.
+
+## D06 · Sincronización documental acotada (2026-12-09)
+
+El remoto verificado contiene `practice-studio-project/` para fuente y `practice-studio/` para publicación. Esta tarea añade únicamente los cinco documentos de continuidad a una rama nueva basada en el main remoto, conservando el árbol existente. No conecta el repositorio local a una raíz incompatible ni publica todo su historial. El fuente 3.6/3.7 se sincronizará en otra tarea, con comparación y revisión explícitas. No se mezclan instrucciones/documentación con un despliegue de producción.
+
+## D07 · Evidencia de índices (2026-12-09)
+
+Graphify conserva un índice comprobado del código 3.7; los nuevos documentos requieren actualización posterior. codebase-memory falló por coordinación de su proceso local. Hasta reparar y verificar frescura/cobertura, se leen fuentes directamente y se declara el límite. No se sustituyen resultados de pruebas por afirmaciones del grafo.
+
+
+## D08 · Sincronización funcional en rama protegida por comparación (2026-12-09)
+
+Se usa la rama de continuidad como base del fuente 3.7 y se publica en una rama nueva `codex/sync-functional-3-7`. Antes de escribir se compara cada archivo local modificado desde `20127e2` con la versión base y el archivo remoto: remoto igual a base permite aplicar el cambio; remoto igual a local no se toca; divergencias se deben resolver antes de subir. Resultado: 44 cambios funcionales sin conflictos y documentos de continuidad ya idénticos.
+
+La escritura crea un árbol sobre el árbol remoto existente, un commit y una rama nueva mediante el conector GitHub; conserva rutas externas al fuente y el modo ejecutable del iniciador. Se verifica cada archivo descargando el commit remoto. No se fuerza ninguna referencia ni se cambia main. Motivo: las raíces local/remota tienen estructuras distintas y un push directo del repositorio local sería incorrecto.
+
+La copia combinada del remoto más los cambios aprobados es la que se prueba: 69 tests, build y auditoría de producción correctos. Se abre PR #1 como borrador porque Supabase/SMTP/Google y las pruebas contra servicios reales permanecen pendientes. Sincronización, merge y despliegue son estados separados.
