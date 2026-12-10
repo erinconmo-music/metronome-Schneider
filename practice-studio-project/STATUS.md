@@ -23,8 +23,13 @@ Repositorio verificado: `erinconmo-music/metronome-Schneider`.
 - Fuente remoto: `practice-studio-project/`; web publicada: `practice-studio/`.
 - Esta copia local no tiene remoto Git configurado. No añadir `origin` y subir HEAD a la raíz del remoto: son estructuras distintas.
 - Los cinco documentos de continuidad se sincronizaron en la rama de revisión `codex/continuity-protocol-2026-12-09`, mediante el conector GitHub. Se leyeron los cinco archivos remotos y se comprobó igualdad exacta con la copia local. La base documental inicial remota es `b6004bbf9dcf47e1004b5c9e94da684ab56d467e`; los registros de cierre posteriores permanecen en esa misma rama.
-- El código 3.6/3.7 no se sube por esta tarea documental. La sincronización del fuente completo sigue pendiente y exige comparar con los cambios del remoto; no sobrescribir otras aportaciones.
-- No se modifica main ni se despliega la web por añadir este protocolo.
+- El fuente funcional 3.6/3.7 quedó sincronizado en `codex/sync-functional-3-7`, commit funcional remoto `deafa20ddc4d7c6deb82c16b513c5616b00e848a`. Se parte del cierre documental `d45b79a00b4e8f36dae2c741509aef77ad17a9bf` y se actualizan 44 archivos; comparación de tres versiones contra el local `20127e2`, sin conflictos y sin borrar archivos remotos. Lectura Git posterior: 44/44 idénticos a la copia local; ningún cambio fuera de `practice-studio-project/`.
+- Revisión pendiente: https://github.com/erinconmo-music/metronome-Schneider/pull/1 (borrador). La rama contiene el código y los documentos de continuidad. Esta sincronización no fusiona main ni publica la web.
+- Main permanece en `026e1ccf4ba679d34989cf0988f1fa9a0efc280d` al verificar el cierre. La rama documental anterior se conserva intacta. No subir esta raíz local directamente a la raíz remota.
+
+## Comprobación de la sincronización funcional (2026-12-09)
+
+Se construyó una copia aislada del árbol remoto y se aplicaron únicamente los cambios locales aprobados. Sobre ese proyecto combinado se ejecutó `npm ci --ignore-scripts`, `npm test` (69/69), `npm run build`, `npm audit --omit=dev` (0 vulnerabilidades conocidas) y `git diff --check`. Se preservó el modo ejecutable del iniciador local. No se subieron .data, dist, node_modules, secretos ni artefactos de diseño/grafo.
 
 ## Trabajo preexistente que debe conservarse
 

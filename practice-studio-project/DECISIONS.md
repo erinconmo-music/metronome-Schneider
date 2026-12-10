@@ -29,3 +29,12 @@ El remoto verificado contiene `practice-studio-project/` para fuente y `practice
 ## D07 · Evidencia de índices (2026-12-09)
 
 Graphify conserva un índice comprobado del código 3.7; los nuevos documentos requieren actualización posterior. codebase-memory falló por coordinación de su proceso local. Hasta reparar y verificar frescura/cobertura, se leen fuentes directamente y se declara el límite. No se sustituyen resultados de pruebas por afirmaciones del grafo.
+
+
+## D08 · Sincronización funcional en rama protegida por comparación (2026-12-09)
+
+Se usa la rama de continuidad como base del fuente 3.7 y se publica en una rama nueva `codex/sync-functional-3-7`. Antes de escribir se compara cada archivo local modificado desde `20127e2` con la versión base y el archivo remoto: remoto igual a base permite aplicar el cambio; remoto igual a local no se toca; divergencias se deben resolver antes de subir. Resultado: 44 cambios funcionales sin conflictos y documentos de continuidad ya idénticos.
+
+La escritura crea un árbol sobre el árbol remoto existente, un commit y una rama nueva mediante el conector GitHub; conserva rutas externas al fuente y el modo ejecutable del iniciador. Se verifica cada archivo descargando el commit remoto. No se fuerza ninguna referencia ni se cambia main. Motivo: las raíces local/remota tienen estructuras distintas y un push directo del repositorio local sería incorrecto.
+
+La copia combinada del remoto más los cambios aprobados es la que se prueba: 69 tests, build y auditoría de producción correctos. Se abre PR #1 como borrador porque Supabase/SMTP/Google y las pruebas contra servicios reales permanecen pendientes. Sincronización, merge y despliegue son estados separados.

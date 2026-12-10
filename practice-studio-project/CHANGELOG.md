@@ -1,5 +1,12 @@
 # Changelog · worshipStudioLab
 
+## Sin publicar · 2026-12-09 · sincronización funcional 3.7
+
+- Fuente 3.6/3.7 sincronizado bajo `practice-studio-project/` en la rama GitHub `codex/sync-functional-3-7`; PR #1 en borrador.
+- Comparación de base/local/remoto sin conflictos: 44 archivos funcionales aplicados y verificados byte a byte tras descargar el commit remoto. Conservados el resto del repositorio, la rama documental y main.
+- Comprobada una copia combinada del remoto con los cambios locales: 69/69 pruebas, build correcto, auditoría de producción sin vulnerabilidades conocidas y diff sin errores.
+- Actualizados STATUS, TASKS y DECISIONS con evidencia, alcance y pendientes. Activación de proveedores, pruebas reales, merge y despliegue siguen pendientes.
+
 ## Sin publicar · 2026-12-09 · continuidad
 
 - Añadidos AGENTS.md, STATUS.md, TASKS.md, DECISIONS.md y CHANGELOG.md en la raíz del proyecto.
