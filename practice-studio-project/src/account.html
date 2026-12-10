@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Tu cuenta · worshipStudioLab</title>
+    <link rel="icon" href="./brand.svg" />
+    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="stylesheet" href="./account.css" />
+    <script type="module" src="./account.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a href="./#home" class="brand"
+        ><img
+          src="./brand.svg"
+          width="36"
+          height="36"
+          alt=""
+        />worshipStudioLab</a
+      ><a href="./#library">Biblioteca</a>
+    </header>
+    <main>
+      <section class="account-intro">
+        <h1>Tu espacio empieza aquí.</h1>
+        <p>
+          Entra con tu correo o con Google. No necesitas recordar otra
+          contraseña.
+        </p>
+        <a href="./#home">Volver al estudio</a>
+      </section>
+      <section class="account-panel" aria-labelledby="account-title">
+        <h2 id="account-title">Crear cuenta o iniciar sesión</h2>
+        <p id="account-status" role="status" aria-live="polite">
+          Comprobando conexión…
+        </p>
+        <div id="signin" hidden>
+          <button id="google" type="button" hidden>Continuar con Google</button>
+          <form id="email-form">
+            <label for="email">Correo electrónico</label
+            ><input
+              id="email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              required
+            /><button type="submit">Enviar código de acceso</button>
+          </form>
+          <form id="code-form" hidden>
+            <label for="code">Código recibido por correo</label
+            ><input
+              id="code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6,10}"
+              minlength="6"
+              maxlength="10"
+              required
+            /><button type="submit">Verificar y entrar</button>
+          </form>
+          <p class="hint">
+            Usa el código más reciente. Si caducó, solicita otro. Consulta las
+            condiciones y privacidad publicadas por el operador antes de crear
+            tu cuenta.
+          </p>
+        </div>
+        <div id="session" hidden>
+          <p id="identity"></p>
+          <p id="access"></p>
+          <a id="admin-link" href="./admin/" hidden
+            >Administrar canciones y accesos</a
+          ><a class="button" href="./#library">Explorar biblioteca</a
+          ><button id="logout" type="button">
+            Cerrar sesión en todos tus dispositivos
+          </button>
+          <p class="hint">
+            Tu audio y tus charts personales siguen guardados en cada
+            dispositivo. Iniciar sesión no los sube a la nube.
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

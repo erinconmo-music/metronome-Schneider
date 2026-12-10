@@ -68,7 +68,34 @@ test("site preserves editor controls, filters songs, persists lists and closes w
       return {
         ok: true,
         text: () => readFile(new URL(name || "lab.html", root), "utf8"),
-        json: async () => [],
+        json: async () =>
+          String(url).includes("catalog.json")
+            ? [
+                {
+                  id: "editorial-free",
+                  title: "Obra editorial de prueba",
+                  artist: "WLS",
+                  format: "full-chart",
+                  access: "free",
+                  previewText: "Intro\nC G\nTexto de muestra",
+                  meter: "6/8",
+                  bpm: 72,
+                  key: "D",
+                  url: "./content/test.pdf",
+                },
+                {
+                  id: "editorial-paid",
+                  title: "Material de pago",
+                  artist: "WLS",
+                  format: "lead-sheet",
+                  access: "paid",
+                  previewText: "Solo la muestra",
+                  price: 4.99,
+                  gumroadURL: "https://wls.gumroad.com/l/test",
+                  url: "./content/DO-NOT-EXPOSE.pdf",
+                },
+              ]
+            : [],
       };
     };
     const advanced = await setupAdvanced({
@@ -117,6 +144,10 @@ test("site preserves editor controls, filters songs, persists lists and closes w
     location.hash = "library";
     await tick();
     assert.equal(document.body.dataset.site, "library");
+    document.getElementById("explorer-source").value = "samples";
+    document
+      .getElementById("explorer-source")
+      .dispatchEvent(new dom.window.Event("change"));
     const key = document.getElementById("explorer-key");
     key.value = "D";
     key.dispatchEvent(new dom.window.Event("change"));
@@ -162,6 +193,31 @@ test("site preserves editor controls, filters songs, persists lists and closes w
     await tick();
     assert.equal(location.hash, "#home");
     assert.equal(document.body.dataset.site, "home");
+    location.hash = "publication/editorial-free";
+    await tick();
+    assert.equal(document.getElementById("site-publication").hidden, false);
+    assert.match(
+      document.getElementById("site-publication").textContent,
+      /6\/8/,
+    );
+    assert.match(
+      document.getElementById("site-publication").textContent,
+      /Texto de muestra/,
+    );
+    location.hash = "publication/editorial-paid";
+    await tick();
+    assert.equal(
+      document.querySelector("#site-publication a[data-buy]").href,
+      "https://wls.gumroad.com/l/test",
+    );
+    assert.ok(
+      !document
+        .getElementById("site-publication")
+        .innerHTML.includes("DO-NOT-EXPOSE"),
+    );
+    location.hash = "home";
+    await tick();
+    assert.equal(document.getElementById("site-publication").hidden, true);
     site.refresh();
   } finally {
     site?.dispose();

@@ -1,3 +1,9 @@
+# worshipStudioLab 3.6 — 8 diciembre 2026, Bogotá
+
+65/65 pruebas Node/DOM/servidor, build y auditoría npm de producción aprobados. Nuevos flujos y límites en tasks/release-3.6.md. Prueba real de admin local en copia aislada: TXT y portada, borrador/reapertura, derechos exigidos, publicar, ficha con 6/8 y descarga de preparación Gumroad. No se usaron obras del usuario ni se habilitaron ventas. Vistas de ficha 390/768/1280px y admin 390/768/1280px con mediciones explícitas de ancho. La inspección de Sheets por conector verificó archivo nativo, tablas, formato y opciones; el navegador pide login, por lo que su render nativo no se verificó visualmente.
+
+La API local protege mutaciones con token de sesión/origen y host loopback, valida entradas, rechaza revisiones antiguas y no sirve .data. Los tests comprueban esas condiciones y ausencia de archivos originales de pago en la salida pública. No equivalen a una auditoría universal ni a control remoto de acceso comercial. Las pruebas de identidad/pagos/nube siguen pendientes; los resultados históricos inferiores no son ejecuciones nuevas.
+
 # worshipStudioLab3.4 — 4 diciembre2026, Bogotá
 
 Estado: implementación verificada localmente; la publicación se confirma por despliegue y comparación HTTP en evidencia local. Versión3.4.0. Nueva marca visible, SVG propio, iconos PNG derivados, manifest de instalación y paleta grafito/azul. IDs de almacenamiento/backup se conservan para no perder bibliotecas. Herramientas: metrónomo, piano sintetizado,12familias de acordes×12raíces, inversiones/arpegios y biblioteca diatónica. Metronome se extrajo a módulo independiente conservando reexportación pública desde audio.mjs.
@@ -112,3 +118,9 @@ Descargas reales del navegador: TXT del ejercicio contiene Verso/Puente y texto 
 Capturas locales: .impeccable/review/light-3.5/ (portada/biblioteca/chart1440, chart768 y chart390); no se publican. Detector visual estático ejecutado: se revisan las advertencias de fuente/paleta contra el brief; Montserrat está expresamente elegida por el usuario y los tonos de interacción pertenecen al sistema claro. Los avisos no sustituyen inspección visual. La revisión encontró y corrigió el ancho del input de archivo, la cabecera móvil, la selección de navegación y un acceso al editor retirado temporalmente del DOM durante recomposición.
 
 Limitaciones explícitas: Google/correo y agenda no conectados, sin pagos ni sincronización remota; registro de acceso informativo y evaluación sin cuenta. Colección editorial vacía; seis ejercicios de muestra propios separados de canciones personales. No se exportaron audios de usuario, tokens ni cachés. Falta validar acceso en dispositivos físicos iOS/Android antes de una campaña comercial.
+
+## 3.7 · administración online preparada (2026-12-09)
+
+69/69 pruebas aprobadas; build y auditoría npm sin avisos conocidos. PostgreSQL embebido ejecuta la migración real con roles y esquemas Auth/Storage de prueba: denegación a anónimos/miembros, autoascenso, usuarios sin verificar, originales de pago privados, retirada, conflictos, vencimiento y revocación. No certifica el servicio Supabase remoto. Navegador real a 1280/390: cuenta sin configurar y administrador bloqueado sin desbordamiento observado. No hay proyecto/SMTP/OAuth configurados; quedan pendientes las pruebas de alta, correo, Google, subida y descarga contra el proveedor real. Ver tasks/admin-online.md y tasks/release-3.7.md.
+
+codebase-memory: el refresco de los índices app/tools falló al verificar la coordinación de su proceso local (worker 0.12.1). Se consultó el registro y se intentó ejecución síncrona con el mismo resultado. No se presenta el índice anterior como actualizado; las fuentes afectadas se leyeron directamente. Graphify se actualiza por separado y no depende de ese servicio.

@@ -9,3 +9,7 @@ __pycache__/
 *.pyc
 
 Conexion motor local.json
+
+.env
+.env.*
+!.env.example

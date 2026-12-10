@@ -1,17 +1,46 @@
-// Product preview only. This static build has no paid entitlement service.
+import { getCloud, accountAccess } from "./cloud.mjs";
+// Online plans are administrator-assigned. Payments do not grant them automatically.
 export const isTrialPath = (path) => /(?:^|\/)trial\.html$/.test(path);
 export const canAddSong = (count, trial) => !trial || count < 1;
-export const trial =
+export let trial =
   typeof location !== "undefined" && isTrialPath(location.pathname);
-export const libraryName = trial
+export let libraryName = trial
   ? "schneider-practice-trial-v1"
   : "schneider-practice-v1";
+export let onlineEdition = false;
+export async function configureEdition() {
+  try {
+    const cloud = await getCloud();
+    if (!cloud) return;
+    onlineEdition = true;
+    const account = await accountAccess(cloud.client);
+    const m = account?.member;
+    trial =
+      isTrialPath(location.pathname) ||
+      !(m?.active && (m.role === "admin" || m.plan === "full"));
+    libraryName = "wls-online-device-" + (account?.user?.id || "guest") + "-v1";
+  } catch {
+    onlineEdition = true;
+    trial = true;
+    libraryName = "wls-online-device-guest-v1";
+  }
+}
 export function updateEdition() {
   document.body.classList.toggle("trial-edition", trial);
   const badge = document.getElementById("edition-badge");
   badge.textContent = trial
     ? "PRUEBA · 1 canción"
-    : "FULL · evaluación abierta";
+    : onlineEdition
+      ? "FULL · tu cuenta"
+      : "FULL · evaluación abierta";
+  if (onlineEdition) {
+    badge.href = "./account.html";
+    const a = document.querySelector("#trial-notice a");
+    if (a) {
+      a.href = "./account.html";
+      a.textContent = "Ver mi acceso";
+    }
+  }
   const roots = document.querySelectorAll(
     ".controls-grid, .loop-panel, .mixer, .transport, .marks-panel, #export-dialog",
   );

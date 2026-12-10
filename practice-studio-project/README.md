@@ -1,4 +1,10 @@
-# worshipStudioLab 3.4
+## Administración online · 3.7
+
+Preparada para alojamiento estático HTTPS con Supabase. [Configuración en orden](tasks/admin-online.md), [variables públicas](.env.example) y [migración SQL](supabase/migrations/202612090001_online_editorial.sql). Rutas nuevas `/account.html` y `/admin/` en `dist/`. Sin configurar el proyecto, no se habilitan cuentas ni escrituras. Se conserva el admin local de 3.6.
+
+# worshipStudioLab 3.6
+
+Administración editorial local: abre «Iniciar administración WLS.command» o ejecuta `npm run admin`, y entra en http://127.0.0.1:4313/admin/. Permite crear canciones, subir archivos y publicar en la biblioteca del proyecto. Los originales de pago quedan fuera de la web y Gumroad se prepara con enlaces de producto reales, sin activar cobros. [Guía de uso](tasks/admin-local.md) y [estado verificado/límites](tasks/release-3.6.md). El administrador remoto con cuentas y la publicación comercial siguen pendientes.
 
 Estudio de práctica musical y charts que funciona en el navegador. Audio, biblioteca, letras, partituras y resultados vocales permanecen en el dispositivo. No requiere companion, Python de audio, modelos ni servicio IA. Sin afiliación con Anytune, SingRange, Vocal Range Finder o Moises; no distribuye sus recursos ni algoritmos propietarios.
 

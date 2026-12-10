@@ -36,6 +36,7 @@ export const SAMPLE_SONGS = [
   cover,
   artist: "worshipStudioLab",
   genre: "Worship",
+  meter: '4/4',
   sample: true,
   published: "2026-12-07",
 }));

@@ -5,9 +5,11 @@ import {
   readSetlists,
   youtubeReference,
 } from "./library-model.mjs";
+import { getCloud, remoteCatalog, unwrap } from "./cloud.mjs";
 import { readCatalog } from "./catalog.mjs";
 import { transposeKey } from "./chart-format.mjs";
 import { icon } from "./studio-shell.mjs";
+import { renderPublication } from "./publications.mjs";
 
 const make = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -94,10 +96,21 @@ export async function setupSite(ctx) {
     "Crear cuenta gratis",
     "primary site-account-entry",
   );
-  entry.onclick = () => $("site-account").showModal();
+  entry.onclick = () => {
+    location.href = new URL("./account.html", import.meta.url).href;
+  };
   const signin = make("button", "Iniciar sesión", "site-signin");
   signin.onclick = entry.onclick;
   header.append(signin, entry);
+  if (location.hostname === "127.0.0.1" && location.port === "4313") {
+    const admin = make(
+      "a",
+      "Administrar biblioteca",
+      "site-button local-admin-link",
+    );
+    admin.href = "/admin/";
+    $("site-library").prepend(admin);
+  }
   for (const [hash, id] of Object.entries(paths))
     $(id).onclick = () => go(hash);
   $("resources-open").onclick = () => go("library");
@@ -149,10 +162,19 @@ export async function setupSite(ctx) {
       cover = make("span", undefined, `song-cover cover-${song.cover ?? 5}`);
     cover.setAttribute("aria-hidden", "true");
     a.href = `#song/${encodeURIComponent(song.id)}`;
-    if (song.url) {
+    if (song.editorial) a.href = `#publication/${encodeURIComponent(song.id)}`;
+    else if (song.url) {
       a.href = song.url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
+    }
+    if (song.coverImage) {
+      cover.className = "song-cover editorial-cover";
+      const img = make("img");
+      img.src = song.coverImage;
+      img.alt = "";
+      img.loading = "lazy";
+      cover.append(img);
     }
     const info = make("div", undefined, "song-card-info");
     info.append(make("h3", song.title), make("p", song.artist || "Mi canción"));
@@ -167,6 +189,21 @@ export async function setupSite(ctx) {
       "song-format",
     );
     info.append(meta, format);
+    if (song.editorial)
+      info.append(
+        make(
+          "span",
+          song.access === "paid"
+            ? song.price === null
+              ? "De pago"
+              : new Intl.NumberFormat("es", {
+                  style: "currency",
+                  currency: "USD",
+                }).format(song.price)
+            : "Gratuito",
+          "song-access",
+        ),
+      );
     a.append(cover, info);
     const add = make("button", undefined, "song-add");
     add.append(icon("plus"));
@@ -360,7 +397,10 @@ export async function setupSite(ctx) {
       const song = known.find((s) => s.id === id),
         row = make("div", undefined, "setlist-row");
       const a = make("a", song?.title || "Canción no disponible");
-      if (song) a.href = song.url || `#song/${encodeURIComponent(id)}`;
+      if (song)
+        a.href = song.editorial
+          ? `#publication/${encodeURIComponent(id)}`
+          : song.url || `#song/${encodeURIComponent(id)}`;
       const b = make("button", "Quitar");
       b.setAttribute(
         "aria-label",
@@ -678,7 +718,9 @@ export async function setupSite(ctx) {
         bpm
           ? `${bpm} BPM${track.bpmManual ? "" : " · estimado"}`
           : "Tempo sin medir",
-        "Compás 4/4",
+        metadata.meter || song?.meter
+          ? `Compás ${metadata.meter || song.meter}`
+          : "Compás sin indicar",
         metadata.instrumentation ||
           song?.instrumentation ||
           "Instrumentación sin indicar",
@@ -740,6 +782,41 @@ export async function setupSite(ctx) {
       for (const d of workspaceDialogs()) {
         routeClosures.add(d);
         d.close();
+      }
+      $("site-publication").hidden = true;
+      if (mode === "publication") {
+        const song = published.find(
+          (s) => s.id === hash.slice("publication/".length),
+        );
+        if (!song) {
+          toast(
+            "La publicación no está disponible. Puede haber sido retirada.",
+          );
+          go("library");
+          return;
+        }
+        document.body.dataset.site = "library";
+        document.body.dataset.workspace = "resources";
+        $("site-home").hidden = true;
+        $("site-library").hidden = true;
+        $("site-publication").hidden = false;
+        renderPublication($("site-publication"), song, {
+          addToList: listDialog,
+          resolveAsset: async (path) => {
+            const cloud = await getCloud();
+            return unwrap(
+              await cloud.client.storage
+                .from("wls-editorial")
+                .createSignedUrl(path, 60),
+            ).signedUrl;
+          },
+        });
+        for (const id of Object.values(paths))
+          $(id).setAttribute("aria-pressed", "false");
+        $("resources-open").setAttribute("aria-pressed", "true");
+        document.querySelector(".layout").inert = true;
+        window.scrollTo(0, 0);
+        return;
       }
       if (mode === "song") {
         const id = hash.slice(5),
@@ -827,9 +904,20 @@ export async function setupSite(ctx) {
     attributeFilter: ["data-workspace", "data-library"],
   });
   try {
-    const res = await fetch(new URL("./content/catalog.json", import.meta.url));
-    if (!res.ok) throw Error();
-    published = readCatalog(await res.json(), location.href);
+    const cloud = await getCloud();
+    if (cloud) {
+      published = readCatalog(await remoteCatalog(cloud), location.href, {
+        assetOrigin: cloud.config.url,
+      });
+    } else {
+      const res = await fetch(
+        new URL("./content/catalog.json", import.meta.url),
+        { cache: "no-cache" },
+      );
+      if (!res.ok) throw Error();
+      published = readCatalog(await res.json(), location.href);
+    }
+    if (published.length) $("explorer-source").value = "published";
   } catch {
     publicationError = true;
   }
