@@ -1,15 +1,112 @@
-import { analyzeSong } from "./song-analysis.mjs";
-self.onmessage = (event) => {
-  const { id, samples, sampleRate } = event.data || {};
+import * as ort from "./vendor/ort/ort.wasm.min.mjs";
+import { createLVChordia, ARTIFACTS } from "./vendor/lv-chordia/index.js";
+import { estimateTempo } from "./song-analysis.mjs";
+import {
+  normalizeLVChords,
+  estimateKeyFromChords,
+  LV_SOURCE,
+  LV_REVISION,
+} from "./lv-chord-adapter.mjs";
+ort.env.wasm.numThreads = 1;
+ort.env.wasm.proxy = false;
+ort.env.wasm.wasmPaths = new URL("./vendor/ort/", import.meta.url).href;
+const artifacts = Object.fromEntries(
+  Object.entries(ARTIFACTS).map(([name, asset]) => [
+    name,
+    {
+      ...asset,
+      url: new URL(
+        "./vendor/lv-chordia/assets/" +
+          (name === "model"
+            ? "lv_chordia.onnx"
+            : name === "chords"
+              ? "chords.json"
+              : "dsp/manifest.json"),
+        import.meta.url,
+      ).href,
+    },
+  ]),
+);
+let engine;
+self.onmessage = async ({ data: { id, samples, sampleRate } }) => {
+  const progress = (stage, percent) =>
+    self.postMessage({ id, progress: { stage, percent } });
   try {
-    const result = analyzeSong(samples, sampleRate, (progress) =>
-      self.postMessage({ id, progress }),
+    if (
+      !(samples instanceof Float32Array) ||
+      sampleRate !== 22050 ||
+      samples.length < sampleRate * 0.5 ||
+      samples.length > sampleRate * 1800
+    )
+      throw Error("Usa audio de 0,5 segundos a 30 minutos.");
+    let energy = 0;
+    for (const n of samples) {
+      if (!Number.isFinite(n))
+        throw Error("El audio contiene muestras inválidas.");
+      energy += n * n;
+    }
+    progress("tempo", 3);
+    const tempo = estimateTempo(samples, sampleRate);
+    // Silence is absence of evidence, never a default C chord or 100 BPM.
+    if (Math.sqrt(energy / samples.length) < 0.0001) {
+      self.postMessage({
+        id,
+        result: {
+          ...tempo,
+          chords: [],
+          key: null,
+          keyConfidence: null,
+          source: LV_SOURCE,
+          engine: "lv-chordia",
+          modelRevision: LV_REVISION,
+          duration: samples.length / sampleRate,
+          estimated: true,
+        },
+      });
+      return;
+    }
+    engine ||= createLVChordia({
+      ort,
+      artifacts,
+      executionProviders: ["wasm"],
+    });
+    const milestones = {
+      model: 8,
+      tuning: 20,
+      cqt: 35,
+      inference: 65,
+      decoding: 90,
+      complete: 100,
+    };
+    const started = performance.now();
+    const output = await engine.analyze(samples, {
+      onProgress: (p) => progress(p.stage, milestones[p.stage] || 5),
+    });
+    const chords = normalizeLVChords(
+      output.rawChords,
+      samples.length / sampleRate,
     );
-    self.postMessage({ id, result });
+    self.postMessage({
+      id,
+      result: {
+        ...tempo,
+        ...estimateKeyFromChords(chords),
+        chords,
+        duration: samples.length / sampleRate,
+        estimated: true,
+        source: LV_SOURCE,
+        engine: "lv-chordia",
+        modelRevision: LV_REVISION,
+        analysisSeconds: (performance.now() - started) / 1000,
+        tuning: output.tuning,
+      },
+    });
   } catch (error) {
     self.postMessage({
       id,
-      error: error.message || "No se pudo analizar el audio.",
+      error:
+        "No se pudo completar LV-Chordia. Reintenta con esta pestaña abierta. " +
+        (error.message || "Error de análisis."),
     });
   }
 };

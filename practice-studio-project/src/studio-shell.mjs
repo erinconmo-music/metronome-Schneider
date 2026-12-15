@@ -188,6 +188,12 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
     toolbar = document.querySelector(".studio-toolbar");
   const facts = toolbar.querySelector(".song-facts");
   heading.append(facts);
+  const harmonyAccess = el("div", undefined, "harmony-access");
+  harmonyAccess.append(
+    $("harmony-open"),
+    el("span", "Acordes estimados por IA · escucha y revisa."),
+  );
+  $("dropzone").after(harmonyAccess);
   const analysis = el("details", undefined, "analysis-tools"),
     analysisSummary = el("summary", "Análisis");
   analysisSummary.title =

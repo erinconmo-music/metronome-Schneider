@@ -10,7 +10,7 @@
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="brand.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="lab.css" />
     <link rel="stylesheet" href="site.css" />
     <link rel="stylesheet" href="editorial.css" />
+    <link rel="stylesheet" href="harmony.css" />
     <script src="score-vendor/fflate-0.8.2.min.js" defer></script>
     <script src="score-vendor/stage-chart-core.js" defer></script>
     <script src="score-vendor/musicxml.js" defer></script>

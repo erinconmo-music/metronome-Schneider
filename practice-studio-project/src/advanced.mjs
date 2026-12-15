@@ -1,3 +1,5 @@
+import { setupHarmonyReview } from "./harmony-review.mjs";
+import { DISCLAIMER, activeChordIndex } from "./lv-chord-adapter.mjs";
 import { lacuerdaSearchURL } from "./catalog.mjs";
 import { normalizeDocument } from "./rich-document.mjs";
 import { RichChart } from "./rich-chart.mjs";
@@ -87,6 +89,7 @@ export async function setupAdvanced(ctx) {
   transport.append(play, position);
   $("chart-heading").after(transport);
   function draw() {
+    harmonyReview.tick();
     updateCurrentChord();
     play.textContent = ctx.engine.running ? "Pausar" : "Reproducir";
     position.textContent = time(ctx.engine.position());
@@ -202,44 +205,43 @@ export async function setupAdvanced(ctx) {
     lyricsController = null,
     lyricsRequest = 0;
   function updateCurrentChord() {
-    const active = current()?.analysis?.chords?.find(
-      (c) => c.start <= ctx.engine.position() && c.end > ctx.engine.position(),
-    );
+    const chords = current()?.analysis?.chords || [];
+    const active = chords[activeChordIndex(chords, ctx.engine.position())];
     $("current-chord").textContent = active
       ? chordLabel(active.chord, { shift: s().pitch })
       : "—";
   }
+  const harmonyReview = setupHarmonyReview({
+    current,
+    duration: () => ctx.engine.buffer?.duration,
+    position: () => ctx.engine.position(),
+    running: () => ctx.engine.running,
+    seek,
+    togglePlay: () => ctx.togglePlay(),
+    label: (chord) => chordLabel(chord, { shift: s().pitch }),
+    save,
+    changed: updateCurrentChord,
+    trial: ctx.trial,
+  });
+  const openHarmony = () => harmonyReview.open();
+  $("harmony-open").onclick = openHarmony;
   function renderHarmony() {
     const chords = current()?.analysis?.chords || [],
       root = $("detected-chords");
     root.replaceChildren();
-    $("chords-status").textContent = chords.length
-      ? "Acordes estimados · elige una posición para escuchar. Añádelos al documento manualmente."
-      : "Sin acordes concluyentes. Puedes analizar el audio de nuevo.";
-    const groups = new Map();
-    for (const e of chords) {
-      if (!groups.has(e.chord)) groups.set(e.chord, []);
-      groups.get(e.chord).push(e.start);
-    }
-    for (const [chord, times] of groups) {
-      const label = el("label", chordLabel(chord, chart() || {})),
-        select = el("select");
-      select.setAttribute("aria-label", `Posiciones de ${chord}`);
-      select.append(el("option", "Escuchar…"));
-      for (const at of times) {
-        const o = el(
-          "option",
-          `${Math.floor(at / 60)}:${String(Math.floor(at % 60)).padStart(2, "0")}`,
-        );
-        o.value = at;
-        select.append(o);
-      }
-      select.onchange = safe(async () => {
-        if (select.selectedIndex) await seek(Number(select.value));
-      });
-      label.append(select);
-      root.append(label);
-    }
+    $("chords-status").textContent = DISCLAIMER;
+    $("harmony-open").textContent = chords.length
+      ? `Revisar acordes · ${chords.length}`
+      : "Revisar acordes";
+    const button = el(
+      "button",
+      chords.length
+        ? `Revisar ${chords.length} cambios de acorde`
+        : "Abrir revisión de acordes",
+    );
+    button.onclick = openHarmony;
+    root.append(button);
+    harmonyReview.refresh();
   }
   function importLyrics(record, automatic = false) {
     const c = chart();
@@ -352,7 +354,9 @@ export async function setupAdvanced(ctx) {
       ? `${s().bpm} BPM${current()?.bpmManual ? " · manual" : " · estimado"}`
       : a?.status === "running"
         ? "Analizando…"
-        : a?.status === 'ready' ? 'No concluyente' : 'Sin medir';
+        : a?.status === "ready"
+          ? "No concluyente"
+          : "Sin medir";
     $("detected-key").textContent =
       c && (a?.key || c.keySource === "manual")
         ? transposeKey(c.key, c.shift)

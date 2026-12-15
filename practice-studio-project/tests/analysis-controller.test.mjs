@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { setupSongAnalysis } from "../src/analysis-controller.mjs";
-function harness(run) {
+async function harness(run) {
   const previous = {
       document: globalThis.document,
       window: globalThis.window,
@@ -45,6 +45,7 @@ function harness(run) {
     revision = 0;
   const applied = [];
   const ctx = {
+    preparePCM: async () => new Float32Array(22050),
     engine: {
       buffer: {
         sampleRate: 11025,
@@ -65,7 +66,7 @@ function harness(run) {
     chooseTempo() {},
   };
   try {
-    run({
+    await run({
       controller: setupSongAnalysis(ctx),
       workers,
       elements,
@@ -94,13 +95,13 @@ const result = (bpm) => ({
   alternatives: [],
 });
 test("worker results apply detected tempo and offset, never manufacture a tempo for silence", () =>
-  harness((h) => {
-    h.controller.analyze();
+  harness(async (h) => {
+    await h.controller.analyze();
     const w = h.workers[0];
     w.onmessage({ data: { id: w.data.id, result: result(75) } });
     assert.deepEqual(h.applied, [[75, 0.1]]);
     assert.equal(h.track().analysis.bpm, 75);
-    h.controller.analyze(true);
+    await h.controller.analyze(true);
     const second = h.workers[1];
     second.onmessage({
       data: { id: second.data.id, result: { ...result(null), key: null } },
@@ -109,11 +110,11 @@ test("worker results apply detected tempo and offset, never manufacture a tempo 
     assert.equal(h.track().analysis.bpm, null);
   }));
 test("changing track cancels old worker and late replies cannot alter the selected song", () =>
-  harness((h) => {
-    h.controller.analyze();
+  harness(async (h) => {
+    await h.controller.analyze();
     const old = h.workers[0];
     h.select({ id: "two", duration: 1 });
-    h.controller.analyze();
+    await h.controller.analyze();
     assert.equal(old.terminated, true);
     old.onmessage({ data: { id: old.data.id, result: result(150) } });
     assert.equal(h.applied.length, 0);
@@ -124,8 +125,8 @@ test("changing track cancels old worker and late replies cannot alter the select
     assert.deepEqual(h.applied, [[90, 0.1]]);
   }));
 test("manual tempo edited while analysis runs is preserved", () =>
-  harness((h) => {
-    h.controller.analyze();
+  harness(async (h) => {
+    await h.controller.analyze();
     h.editTempo();
     const w = h.workers[0];
     w.onmessage({ data: { id: w.data.id, result: result(120) } });
@@ -133,9 +134,9 @@ test("manual tempo edited while analysis runs is preserved", () =>
     assert.equal(h.track().analysis.bpm, 120);
   }));
 test("saved manual tempo is preserved when a new audio analysis finishes", () =>
-  harness((h) => {
+  harness(async (h) => {
     h.track().bpmManual = true;
-    h.controller.analyze();
+    await h.controller.analyze();
     const w = h.workers[0];
     w.onmessage({ data: { id: w.data.id, result: result(144) } });
     assert.equal(h.applied.length, 0);
@@ -143,16 +144,37 @@ test("saved manual tempo is preserved when a new audio analysis finishes", () =>
     assert.equal(h.track().bpmManual, true);
   }));
 test("saved analysis restores detected BPM and key while preserving manual decisions", () =>
-  harness((h) => {
+  harness(async (h) => {
     const track = h.track();
-    track.analysis = { ...result(75), status: "ready", source: "browser-v1" };
+    track.analysis = {
+      ...result(75),
+      status: "ready",
+      source: "lv-chordia-v1",
+    };
     track.chart = { key: "D", keySource: "provisional" };
-    h.controller.analyze();
+    await h.controller.analyze();
     assert.deepEqual(h.applied, [[75, 0.1]]);
     assert.equal(track.chart.key, "C");
     track.bpmManual = true;
     track.chart = { key: "F", keySource: "manual" };
-    h.controller.analyze();
+    await h.controller.analyze();
     assert.equal(h.applied.length, 1);
     assert.equal(track.chart.key, "F");
   }));
+test('old harmony cache is replaced and an LV failure never selects the old recognizer',()=>harness(async h=>{
+ h.track().analysis={source:'browser-v1',status:'ready',chords:[{start:0,end:1,chord:'C'}]};
+ await h.controller.analyze();assert.equal(h.workers.length,1);assert.equal(h.track().analysis.source,'lv-chordia-v1');assert.equal(h.track().analysis.chords,undefined);
+ h.workers[0].onerror();assert.equal(h.track().analysis.status,'error');assert.equal(h.workers.length,1);assert.equal(h.elements.get('reanalyze-audio').disabled,false);
+}));
+test('cancel control terminates inference, ignores late replies and allows retry',()=>harness(async h=>{
+ await h.controller.analyze();const old=h.workers[0];h.elements.get('cancel-audio-analysis').onclick();
+ assert.equal(old.terminated,true);assert.equal(h.track().analysis.status,'pending');assert.equal(h.elements.get('cancel-audio-analysis').hidden,true);
+ old.onmessage({data:{id:old.data.id,result:result(150)}});assert.equal(h.applied.length,0);
+ await h.controller.analyze();assert.equal(h.workers.length,2);
+}));
+test('completed reanalysis preserves edited LV chords and does not replace the manual chart',()=>harness(async h=>{
+ const chord={start:0,end:1,chord:'C7(b9)',edited:true,originalChord:'C7'};
+ h.track().analysis={source:'lv-chordia-v1',status:'ready',chords:[chord]};h.track().chart={text:'Mi chart',key:'F',keySource:'manual'};
+ await h.controller.analyze(true);const w=h.workers[0];w.onmessage({data:{id:w.data.id,result:{...result(90),chords:[{start:0,end:1,chord:'C'}]}}});
+ assert.equal(h.track().analysis.chords[0].chord,'C7(b9)');assert.equal(h.track().chart.text,'Mi chart');assert.equal(h.track().chart.key,'F');assert.equal(h.track().analysis.correctionsPreserved,true);
+}));

@@ -13,7 +13,7 @@ function environment(html) {
   globalThis.confirm = () => true;
   return dom;
 }
-test("Chart Studio initializes, migrates legacy charts, groups chord times and never applies analysis to the document", async () => {
+test("Chart Studio initializes, migrates legacy charts, opens paginated chord review and never applies analysis to the document", async () => {
   const dom = environment(
     await readFile(new URL("src/index.html", root), "utf8"),
   );
@@ -61,15 +61,18 @@ test("Chart Studio initializes, migrates legacy charts, groups chord times and n
   try {
     const api = await setupAdvanced(ctx);
     api.refresh();
-    assert.equal(document.querySelectorAll("#detected-chords label").length, 2);
-    const select = document.querySelector("#detected-chords select");
-    assert.deepEqual(
-      [...select.options].map((o) => o.textContent),
-      ["Escuchar…", "0:01", "0:10"],
-    );
-    select.selectedIndex = 2;
-    await select.onchange();
+    const review = document.querySelector("#harmony-dialog");
+    review.showModal = () => review.setAttribute("open", "");
+    const canvas = dom.window.HTMLCanvasElement.prototype;
+    canvas.getContext = () => null; // JSDOM has no Canvas renderer; browser QA covers drawing.
+    document.querySelector("#detected-chords button").click();
+    assert.equal(review.open, true);
+    assert.equal(review.querySelectorAll("ol li").length, 3);
+    assert.match(review.textContent, /0:10/);
+    review.querySelectorAll("ol li button")[2].click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(ctx.seeked, 10.8);
+    review.removeAttribute("open");
     document.querySelector("#chart-open").onclick = () => {}; // jsdom does not implement native modal opening.
     const editor = document.querySelector("#chart-preview");
     assert.equal(editor.querySelectorAll(".rich-tools").length, 1);

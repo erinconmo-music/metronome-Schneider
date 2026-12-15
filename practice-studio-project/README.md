@@ -1,3 +1,5 @@
+> **Versión piloto 3.8 · LV-Chordia**: este checkout pertenece a `codex/lv-chordia-pilot`. Abrir `Iniciar WLS LV-Chordia.command` o ejecutar `npm run pilot` para probar en http://127.0.0.1:4328/#practice. El reconocimiento anterior fue retirado en este piloto. Leer [alcance, pruebas y pendientes](tasks/lv-chordia-pilot.md), especialmente antes de redistribuir binarios públicamente. La versión 3.7 original no se fusionó ni publicó.
+
 ## Administración online · 3.7
 
 Preparada para alojamiento estático HTTPS con Supabase. [Configuración en orden](tasks/admin-online.md), [variables públicas](.env.example) y [migración SQL](supabase/migrations/202612090001_online_editorial.sql). Rutas nuevas `/account.html` y `/admin/` en `dist/`. Sin configurar el proyecto, no se habilitan cuentas ni escrituras. Se conserva el admin local de 3.6.

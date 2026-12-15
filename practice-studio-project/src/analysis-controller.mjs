@@ -1,3 +1,5 @@
+import { prepareAnalysisPCM } from "./analysis-pcm.mjs";
+import { LV_SOURCE, preserveCorrections } from "./lv-chord-adapter.mjs";
 // Browser worker orchestration: cancellation is tied to the selected track.
 export function setupSongAnalysis(ctx) {
   let worker = null,
@@ -25,15 +27,17 @@ export function setupSongAnalysis(ctx) {
     serial++;
     worker?.terminate();
     worker = null;
+    $("reanalyze-audio").disabled = false;
+    $("cancel-audio-analysis").hidden = true;
   }
-  function analyze(force = false) {
+  async function analyze(force = false) {
     cancel();
     const track = ctx.current,
       buffer = ctx.engine.buffer;
     if (!track || !buffer) return;
     if (
       !force &&
-      track.analysis?.source === "browser-v1" &&
+      track.analysis?.source === LV_SOURCE &&
       track.analysis.status === "ready"
     ) {
       if (!track.bpmManual && track.analysis.bpm)
@@ -58,36 +62,17 @@ export function setupSongAnalysis(ctx) {
     const id = serial,
       revision = ctx.tempoRevision;
     track.analysis = {
-      ...(track.analysis || {}),
+      ...(track.analysis?.source === LV_SOURCE ? track.analysis : {}),
       status: "running",
-      source: "browser-v1",
+      source: LV_SOURCE,
     };
     renderChoices(null);
     show("Preparando análisis local…", 0);
+    $("cancel-audio-analysis").hidden = false;
     ctx.refresh();
     try {
-      const stride = Math.max(1, Math.ceil(buffer.sampleRate / 11025)),
-        rate = buffer.sampleRate / stride;
-      const samples = new Float32Array(Math.ceil(buffer.length / stride));
-      const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) =>
-        buffer.getChannelData(c),
-      );
-      for (let i = 0; i < samples.length; i++) {
-        let sum = 0,
-          count = 0;
-        for (
-          let j = i * stride;
-          j < Math.min(buffer.length, (i + 1) * stride);
-          j++
-        ) {
-          // Equal-power energy is not used here: preserve actual mixture phase.
-          for (const channel of channels) {
-            sum += channel[j];
-            count++;
-          }
-        }
-        samples[i] = count ? sum / count : 0;
-      }
+      const samples = await (ctx.preparePCM || prepareAnalysisPCM)(buffer);
+      if (id !== serial || ctx.current?.id !== track.id) return;
       worker = new Worker(
         new URL("./song-analysis-worker.mjs", import.meta.url),
         { type: "module" },
@@ -111,7 +96,7 @@ export function setupSongAnalysis(ctx) {
           return;
         if (data.progress) {
           show(
-            `Analizando ${data.progress.stage === "tempo" ? "tempo" : data.progress.stage === "harmony" ? "armonía" : "audio"}…`,
+            `LV-Chordia · ${{ tempo: "tempo", model: "cargando modelo", tuning: "afinación", cqt: "preparando armonía", inference: "reconociendo acordes", decoding: "ordenando cambios", complete: "listo" }[data.progress.stage] || "analizando"}…`,
             data.progress.percent,
           );
           return;
@@ -121,8 +106,8 @@ export function setupSongAnalysis(ctx) {
           return;
         }
         if (!data.result) return;
-        const result = data.result;
-        track.analysis = { ...result, status: "ready", source: "browser-v1" };
+        const result = preserveCorrections(track.analysis, data.result);
+        track.analysis = { ...result, status: "ready", source: LV_SOURCE };
         renderChoices(result);
         if (revision === ctx.tempoRevision && !track.bpmManual && result.bpm) {
           ctx.applyTempo(result.bpm, result.offset || 0);
@@ -133,7 +118,7 @@ export function setupSongAnalysis(ctx) {
         }
         show(
           result.bpm
-            ? `Tempo estimado ${result.bpm} BPM · ${result.chords.length} cambios de acorde · revisa el resultado`
+            ? `Tempo estimado ${result.bpm} BPM · ${result.chords.length} cambios de acorde · revisa el resultado${result.correctionsPreserved ? " · correcciones conservadas" : ""}`
             : "Tempo no concluyente. Ajusta BPM o usa Tap.",
         );
         $("reanalyze-audio").disabled = false;
@@ -143,7 +128,7 @@ export function setupSongAnalysis(ctx) {
         cancel();
       };
       $("reanalyze-audio").disabled = true;
-      worker.postMessage({ id, samples, sampleRate: rate }, [samples.buffer]);
+      worker.postMessage({ id, samples, sampleRate: 22050 }, [samples.buffer]);
     } catch (error) {
       track.analysis.status = "error";
       show("Análisis no disponible: " + error.message);
@@ -152,6 +137,15 @@ export function setupSongAnalysis(ctx) {
       cancel();
     }
   }
+  $("cancel-audio-analysis").onclick = () => {
+    const track = ctx.current;
+    cancel();
+    if (track?.analysis?.status === "running")
+      track.analysis.status = "pending";
+    show("Análisis detenido. Puedes volver a analizar cuando quieras.");
+    ctx.save();
+    ctx.refresh();
+  };
   $("reanalyze-audio").onclick = () => analyze(true);
   window.addEventListener("pagehide", cancel);
   return { analyze, cancel };

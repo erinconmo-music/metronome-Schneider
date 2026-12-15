@@ -1,7 +1,8 @@
 <div class="studio-toolbar">
   <div>
     <span class="tool-tag">CREAR Y PRACTICAR</span
-    ><button id="chart-open" data-loaded disabled>Chart Studio</button>
+    ><button id="chart-open" data-loaded disabled>Chart Studio</button
+    ><button id="harmony-open">Revisar acordes</button>
   </div>
   <div class="song-facts">
     <span>Tempo <strong id="detected-bpm">—</strong></span
@@ -9,6 +10,7 @@
   </div>
   <div class="analysis-row">
     <button id="reanalyze-audio" data-loaded disabled>Analizar audio</button
+    ><button id="cancel-audio-analysis" hidden>Detener análisis</button
     ><progress
       id="audio-analysis-progress"
       max="100"
@@ -17,7 +19,8 @@
       aria-label="Progreso del análisis"
     ></progress
     ><span id="audio-analysis-status" role="status"
-      >Tempo y acordes se analizan en este dispositivo al abrir audio.</span
+      >LV-Chordia analiza el audio aquí. Los acordes pueden contener
+      errores.</span
     >
   </div>
   <div

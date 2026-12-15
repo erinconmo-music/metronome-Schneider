@@ -534,6 +534,13 @@ export async function setupSite(ctx) {
     referenceStatus,
   );
   rail.append(reference);
+  const reviewHarmony = make(
+    "button",
+    "Revisar acordes del audio",
+    "chart-tool-link",
+  );
+  reviewHarmony.onclick = () => $("harmony-open").click();
+  rail.append(reviewHarmony);
   for (const [label, tool] of [
     ["Afinador", "voice"],
     ["Metrónomo", "metronome"],

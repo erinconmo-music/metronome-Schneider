@@ -9,7 +9,7 @@ export function analysisData(raw, duration) {
       .sort((a, b) => a - b)
       .filter((t, i, a) => !i || t > a[i - 1]);
   const chords = (Array.isArray(raw.chords) ? raw.chords : [])
-    .slice(0, 10000)
+    .slice(0, 100000)
     .filter(
       (c) =>
         c &&
@@ -20,17 +20,30 @@ export function analysisData(raw, duration) {
         c.end > c.start &&
         /^(?:N|[A-G][#b]?[A-Za-z0-9#b+()°ø/−-]{0,24})$/.test(c.chord),
     )
+    .sort((a, b) => a.start - b.start)
     .map((c) => ({
       start: c.start,
       end: c.end,
       chord: c.chord,
-      confidence: clamp(c.confidence, 0, 1),
+      confidence: c.confidence == null ? null : clamp(c.confidence, 0, 1),
+      label: typeof c.label === "string" ? c.label.slice(0, 40) : undefined,
+      edited: c.edited === true,
+      originalChord: /^(?:N|[A-G][#b]?[A-Za-z0-9#b+()°ø/−-]{0,24})$/.test(
+        c.originalChord,
+      )
+        ? c.originalChord
+        : undefined,
     }));
   return {
     bpm: Number(raw.bpm) > 0 ? clamp(raw.bpm, 30, 300) : null,
     confidence: clamp(raw.confidence, 0, 1),
     offset: clamp(raw.offset, 0, 5),
-    source: raw.source === "browser-v1" ? "browser-v1" : "imported",
+    source: raw.source === "lv-chordia-v1" ? "lv-chordia-v1" : "imported",
+    engine: raw.source === "lv-chordia-v1" ? "lv-chordia" : undefined,
+    modelRevision:
+      raw.modelRevision === "30ca3b290eeed981539a6c8a757da18613972b21"
+        ? raw.modelRevision
+        : undefined,
     status: raw.status === "ready" ? "ready" : "pending",
     alternatives: (Array.isArray(raw.alternatives) ? raw.alternatives : [])
       .slice(0, 4)

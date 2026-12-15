@@ -42,3 +42,15 @@ La copia combinada del remoto más los cambios aprobados es la que se prueba: 69
 ## D09 · Evaluar antes de integrar LV-Chordia (2026-12-14)
 
 Se propone LV-Chordia JS como candidato de análisis avanzado opcional, y Chordotomy como referencia de edición/armonía y comparador con posprocesamiento. Su motor neuronal usa LV-Chordia; no son dos modelos independientes. El diccionario JS tiene 301 estados (25 por raíz más N), sin alteraciones b9/#9/#11/b13 explícitas. La precisión en góspel/jazz y soporte móvil no están acreditados por nuestra evaluación. Se conservan motor ligero, datos manuales y click separados; aprobación y prueba musical preceden a cualquier integración. MusicXML será un exportador adicional, no una capacidad automática del modelo. Ver informe técnico para versiones, licencias y prueba propuesta.
+
+## D10 · Sustitución aprobada en piloto aislado (2026-12-14)
+
+La nueva instrucción de Edwin sustituye D09 respecto al motor: en 3.8 LV-Chordia es el único reconocedor y se elimina el clasificador armónico anterior, sin fallback/selector. Se conservan cálculo de BPM, click y chart manual porque no son ese reconocedor. Se desarrolla en otro worktree/rama, puerto y base local para no alterar 3.7 ni datos originales. La autorización no equivale a merge ni publicación comercial.
+
+## D11 · Tiempo real, edición conservada y densidad (2026-12-14)
+
+Se conservan tiempos subpulso del decoder y etiquetas N, sin cuantizarlos al BPM estimado. La conversión Harte calcula bajos reales y no inventa alteraciones ausentes del vocabulario. La tonalidad se infiere de acordes ponderados, no se atribuye a una salida del modelo. No se publican porcentajes de confianza no calibrados. Overview+detalle en canvas y lista paginada evitan un DOM por cada acorde de una canción larga. Una corrección conserva la línea temporal completa en futuros reanálisis del mismo audio y lo informa; el documento manual no se reemplaza. La detección original de cada acorde queda disponible para restaurar.
+
+## D12 · Artefactos verificados y límite de redistribución (2026-12-14)
+
+Se fija revisión de fuente, modelo, 301 estados, 100 tablas DSP, ORT y Soxr. Build descarga/cachea y verifica hashes; sirve modelo y WASM desde el mismo origen, sin enviar PCM a APIs. Los binarios quedan fuera de Git. La fuente histórica de libsoxr que identifica el wrapper no está disponible en los remotos probados; por tanto no se declara verificada su fuente correspondiente/rebuild ni despejada la redistribución pública. La entrega es un piloto local; ese punto es un bloqueo de publicación de binarios, además de los pendientes comerciales existentes.

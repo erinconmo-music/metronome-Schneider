@@ -1,8 +1,21 @@
 # Estado del proyecto · worshipStudioLab
 
-Actualizado: 2026-12-09. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
+Actualizado: 2026-12-14. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
 
-## Base comprobada
+## Piloto 3.8 · LV-Chordia (vigente en esta rama)
+
+- Worktree separado: `/Volumes/Acordivo T7/Codex/Worktrees/lv-chordia-pilot/wls`; rama `codex/lv-chordia-pilot`; versión `3.8.0-pilot.1`. Original 3.7 intacto; no merge ni despliegue público.
+- Reemplazado el reconocedor anterior por LV-Chordia JS/ONNX/WASM; sin fallback. Tempo independiente conservado. Audio procesado en navegador, artefactos propios verificados. Biblioteca personal aislada para el piloto.
+- Revisor: overview, zoom temporal, actual/siguiente, seguimiento, lista paginada/filtrable, corrección/deshacer/restaurar y aviso de errores. Disponible desde audio y Chart Studio. No sobrescribe chart manual.
+- 75/75 pruebas completas, 15/15 dirigidas tras ajuste de normalización; build y auditoría correctos. Inferencia real en IAB con WAV sintético original de 48 s: 90,01 BPM, C, 9 segmentos, inversión C/E; error observado F→Fmaj7. Reanálisis real conserva corrección F y reproducción avanza. No es benchmark profesional.
+- Revisión responsive 390/768/1280 sin desbordamiento del revisor; pendiente Safari/iPad y Android físicos, canciones largas y corpus anotado de 10 canciones.
+- **Antes de redistribuir públicamente binarios**: resolver fuente correspondiente/rebuild de libsoxr histórico; revisión exacta no recuperable de su remoto. Se conservan licencias y se documenta el bloqueo; no se afirma cumplimiento cerrado por añadir avisos. Ver `src/vendor/lv-chordia/source/README.md`.
+- Copia combinada del remoto validada: instalación limpia npm ci --ignore-scripts, 75/75 tests, build y audit de producción sin vulnerabilidades. Sincronización de nueva rama pendiente de cierre verificado. Base remota `fe179ac049ea708d64542f8a42c9da4cf73f8cc5`, comparación de tres versiones sin conflictos.
+- Revisión visual independiente por revisor general alternativo: ship al alcance de la extensión, sin correcciones materiales. Se usó ese revisor porque el rol específico no está disponible en el entorno. Capturas móviles/tablet repetidas para eliminar padding negro del navegador. codebase-memory indexado en la ruta nueva; se refrescará al cierre. Graphify de 3.7 permanece histórico; no se declara actualizado con estos cambios.
+- Arranque: `npm run pilot` o iniciador `.command`; http://127.0.0.1:4328/#practice. Evidencia y límites: `tasks/lv-chordia-pilot.md`.
+
+## Base 3.7 preservada (histórico)
+
 
 - Versión del código local: 3.7.0; rama `codex/online-admin-3-7`.
 - Último commit funcional de esta versión: `51a4d0d` (carga clásica del SDK Supabase). Los commits posteriores de continuidad son documentales.

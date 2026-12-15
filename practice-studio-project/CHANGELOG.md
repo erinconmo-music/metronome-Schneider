@@ -1,3 +1,10 @@
+# 3.8.0-pilot.1 · 2026-12-14 · piloto local, sin publicar
+
+- LV-Chordia sustituye el reconocedor armónico previo en una versión separada. Análisis íntegro en navegador con Worker, ORT y artefactos verificados; tempo independiente conservado.
+- Revisión de acordes con mapa, zoom, actual/siguiente, seguimiento, filtro/paginación y corrección reversible conservada al reanalizar. Aviso explícito de posibles errores; integración con Chart Studio.
+- Reparado el acceso a las acciones del estado vacío de audio y el contraste heredado de diálogos oscuros.
+- 75 pruebas, build/audit y prueba real de inferencia. Pendientes: corpus profesional, dispositivos/canciones largas, fuente/rebuild de libsoxr antes de redistribuir públicamente binarios. Evidencia en `tasks/lv-chordia-pilot.md`.
+
 # Changelog · worshipStudioLab
 
 ## Análisis previo · 2026-12-14 · candidatos de acordes

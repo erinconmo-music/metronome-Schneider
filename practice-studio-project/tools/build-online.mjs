@@ -27,7 +27,7 @@ export async function buildOnline() {
     await writeFile("dist/index.html", index);
   }
   const policy =
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: " +
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: " +
     (enabled ? config.url : "") +
     "; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
   await writeFile(

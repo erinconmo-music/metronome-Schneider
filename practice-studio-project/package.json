@@ -1,17 +1,20 @@
 {
   "name": "schneider-practice-studio",
-  "version": "3.7.0",
+  "version": "3.8.0-pilot.1",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test tests/*.test.mjs",
     "start": "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist",
-    "admin": "npm run build && node tools/editorial-server.mjs"
+    "admin": "npm run build && node tools/editorial-server.mjs",
+    "pilot": "npm run build && python3 -m http.server 4328 --bind 127.0.0.1 --directory dist"
   },
   "dependencies": {
     "@soundtouchjs/audio-worklet": "2.1.1",
-    "@supabase/supabase-js": "2.120.0"
+    "@supabase/supabase-js": "2.120.0",
+    "onnxruntime-web": "1.23.2",
+    "wasm-audio-resampler": "2.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",

@@ -1,6 +1,22 @@
 # Tareas y siguiente relevo
 
-Actualizado: 2026-12-09. Estados: Hecho, Parcial, Pendiente, Bloqueado por configuración. Ninguna tarea está asignada a un agente de manera exclusiva hasta que este lo declare al retomarla.
+Actualizado: 2026-12-14. Estados: Hecho, Parcial, Pendiente, Bloqueado por configuración. Ninguna tarea está asignada a un agente de manera exclusiva hasta que este lo declare al retomarla.
+
+## Piloto LV-Chordia · orden de continuidad
+
+| ID | Estado | Responsable | Criterio / siguiente paso |
+|---|---|---|---|
+| LV01 | Hecho | Desarrollo | Rama/worktree separados, reconocedor único LV, análisis local y disclaimer. |
+| LV02 | Hecho | Desarrollo | Navegar muchos cambios, paginación, zoom, seguimiento, edición y persistencia; chart manual conservado. |
+| LV03 | Hecho | Desarrollo | 75 tests/build/audit en copia combinada del remoto, instalación limpia; inferencia real, reanálisis con corrección y revisión responsive independiente. |
+| LV04 | Pendiente de cierre | Desarrollo | Commit y nueva rama GitHub conservando el árbol remoto; verificar todos los archivos leídos de vuelta. No merge/deploy. |
+| LV05 | Bloquea redistribución pública de binarios | Desarrollo / proveedor | Obtener fuente histórica exacta de libsoxr o reconstruir con fuente verificable y comprobar paridad. Véase aviso de fuente. |
+| LV06 | Pendiente | Edwin + desarrollo | Proporcionar 10 canciones/versiones y acordes revisados. Medir raíz, calidad, bajo y cambios; plantilla CSV preparada. |
+| LV07 | Pendiente | Desarrollo + dispositivos reales | Safari/iPad, Android, canciones largas y memoria limitada. No atribuir cobertura real a emulación de viewport. |
+| LV08 | Pendiente futuro | Desarrollo | Exportación de armonía detectada a MusicXML y asistencia para charts. No confundir con importación XML o exportación del documento manual, ya existentes. |
+| LV09 | Parcial | Desarrollo | codebase-memory nuevo indexado; Graphify histórico aún pendiente de actualización específica del piloto. |
+
+Los pendientes C01–C12 de lanzamiento 3.7 continúan abiertos donde corresponde. El piloto local no configura proveedores ni derechos comerciales por sí solo.
 
 ## Implementado en el fuente
 
