@@ -13,3 +13,9 @@ Conexion motor local.json
 .env
 .env.*
 !.env.example
+
+# Local machine index and Graphify extraction cache; shared exports are explicit.
+.codebase-memory/
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/.needs_update

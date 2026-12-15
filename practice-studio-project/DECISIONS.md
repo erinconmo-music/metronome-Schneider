@@ -70,3 +70,11 @@ La onda principal es la superficie primaria de acordes: canvas usa tiempos reale
 ## D16 · Documento manual y audio de herramientas (2026-12-14)
 
 Chart Studio usa runs de texto con tamaños 8–48pt y colores hex normalizados; editor y Word conservan estilos, con interlineado simple. Se eliminan anclajes nuevos +Acorde y letras online; anclajes históricos se leen sin pérdida. El piano usa muestras acústicas CC BY 3.0 verificadas por hash, servidas del mismo origen y con atribución, sin sintetizador disfrazado como piano. Click tiene nivel PCM propio y la canción gain propio antes de la cadena temporal compartida, conservando sincronía sin atenuar click al bajar canción. Registro vocal deja un único propietario de apertura (router) para evitar la carrera que devolvía a Practicar.
+
+## D17 · Nodos temporales de audio y persistencia (2026-12-15)
+
+Los nodos se pintan en canvas y usan hit-test, sin generar un DOM por acorde. Arrastre usa desplazamiento en segundos originales y Ctrl/Meta reduce escala a 1/10, independiente de la velocidad de reproducción. Inicio y final vecino contiguo se ajustan juntos con mínimo 20ms para impedir cruces/solapamientos. Inserción divide el tramo actual. timingEdited/manual y tiempos originales se normalizan en respaldos y activan la conservación del timeline completo tras reanálisis (D11). Cancelar/lost capture revierte; selección se invalida al reemplazar el array externamente, evitando editar índices desplazados por inserción. Controles numéricos/botones y teclado cubren táctil/accesibilidad.
+
+## D18 · Piano de referencia y contraste (2026-12-15)
+
+Registro vocal reutiliza PianoSampler y fuentes acústicas verificadas/atribuidas de D16; no usa seno. Piano siempre visible con geometría blanca/negra, octava seleccionable y pausa temporal de captura al escucharlo. Nueva marca conserva fondo oscuro con texto blanco; se excluye de selectores genéricos :not(#dialog) cuyo peso de especificidad anulaba colores locales.

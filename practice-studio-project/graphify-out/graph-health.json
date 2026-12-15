@@ -1,0 +1,217 @@
+{
+  "node_count": 583,
+  "unverified_node_count": 0,
+  "raw_edge_count": 1491,
+  "non_object_edges": 0,
+  "missing_endpoint_edges": 0,
+  "dangling_endpoint_edges": 27,
+  "external_reference_edges": 96,
+  "self_loop_edges": 4,
+  "valid_candidate_edges": 1368,
+  "exact_duplicate_edges": 0,
+  "directed_unique_endpoint_pairs": 1274,
+  "directed_same_endpoint_collapsed_edges": 94,
+  "undirected_unique_endpoint_pairs": 1272,
+  "undirected_same_endpoint_collapsed_edges": 96,
+  "same_endpoint_group_count": 89,
+  "relation_variant_groups": 88,
+  "source_file_variant_groups": 0,
+  "source_location_variant_groups": 3,
+  "context_variant_groups": 0,
+  "post_build_graph_type": "Graph",
+  "post_build_node_count": 618,
+  "post_build_edge_count": 1395,
+  "post_build_error": "",
+  "producer_suppression": {
+    "path": "/Users/edwinysandy/.local/share/uv/tools/graphifyy/lib/python3.14/site-packages/graphify/extract.py",
+    "total_sites": 12,
+    "sites": [
+      {
+        "line": 2087,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 2785,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 2787,
+        "name": "seen_doc_refs",
+        "tuple_arity": 0,
+        "sample": "seen_doc_refs: set[str] = set()"
+      },
+      {
+        "line": 3413,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 3560,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n.get(\"id\") for n in nodes}"
+      },
+      {
+        "line": 6008,
+        "name": "seen_keys",
+        "tuple_arity": 0,
+        "sample": "seen_keys: set[tuple] = set()"
+      },
+      {
+        "line": 6194,
+        "name": "seen_keys",
+        "tuple_arity": 0,
+        "sample": "seen_keys: set[tuple] = set()"
+      },
+      {
+        "line": 11245,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 11353,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 11432,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 11957,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 11958,
+        "name": "seen_edges",
+        "tuple_arity": 4,
+        "sample": "seen_edges: set[tuple[str, str, str, str | None]] = set()"
+      }
+    ],
+    "error": ""
+  },
+  "examples": [
+    {
+      "source": "src_advanced_setupadvanced",
+      "target": "src_advanced_setupadvanced_setstatus",
+      "edge_count": 3,
+      "relations": [
+        "calls",
+        "contains",
+        "indirect_call"
+      ],
+      "source_files": [
+        "src/advanced.mjs"
+      ],
+      "source_locations": [
+        "L106",
+        "L364",
+        "L97"
+      ],
+      "contexts": [
+        "",
+        "argument",
+        "call"
+      ]
+    },
+    {
+      "source": "src_app",
+      "target": "src_app_s",
+      "edge_count": 3,
+      "relations": [
+        "contains",
+        "indirect_call"
+      ],
+      "source_files": [
+        "src/app.mjs"
+      ],
+      "source_locations": [
+        "L30",
+        "L848",
+        "L859"
+      ],
+      "contexts": [
+        "",
+        "argument"
+      ]
+    },
+    {
+      "source": "src_app",
+      "target": "src_app_current",
+      "edge_count": 3,
+      "relations": [
+        "contains",
+        "indirect_call"
+      ],
+      "source_files": [
+        "src/app.mjs"
+      ],
+      "source_locations": [
+        "L849",
+        "L856",
+        "L879"
+      ],
+      "contexts": [
+        "",
+        "argument"
+      ]
+    },
+    {
+      "source": "src_song_analysis_estimatetempo",
+      "target": "src_song_analysis_estimatetempo_fit",
+      "edge_count": 3,
+      "relations": [
+        "calls",
+        "contains",
+        "indirect_call"
+      ],
+      "source_files": [
+        "src/song-analysis.mjs"
+      ],
+      "source_locations": [
+        "L136",
+        "L179",
+        "L87"
+      ],
+      "contexts": [
+        "",
+        "argument",
+        "call"
+      ]
+    },
+    {
+      "source": "src_vocal_setupvocal",
+      "target": "src_vocal_setupvocal_refreshdevices",
+      "edge_count": 3,
+      "relations": [
+        "calls",
+        "contains",
+        "indirect_call"
+      ],
+      "source_files": [
+        "src/vocal.mjs"
+      ],
+      "source_locations": [
+        "L194",
+        "L550",
+        "L554"
+      ],
+      "contexts": [
+        "",
+        "argument",
+        "call"
+      ]
+    }
+  ]
+}

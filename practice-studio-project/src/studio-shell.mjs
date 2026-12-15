@@ -191,7 +191,7 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
   const harmonyAccess = el("div", undefined, "harmony-access");
   harmonyAccess.append(
     $("harmony-open"),
-    el("span", "Acordes estimados por IA · escucha y revisa."),
+    el("span", "Los acordes son aproximados · escucha y revisa."),
   );
   harmonyAccess.append($("chord-sensitivity").closest("label"));
   $("dropzone").after(harmonyAccess);

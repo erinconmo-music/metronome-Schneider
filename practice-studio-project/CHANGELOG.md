@@ -1,5 +1,14 @@
 # 3.8.0-pilot.1 · 2026-12-14 · piloto local, sin publicar
 
+## 3.8.0-pilot.3 · 2026-12-15 · rama de revisión
+
+- Nodos de inicio para acordes/marcas: arrastre, Ctrl fino, ±10ms y tiempo editable.
+- Inserción manual en cursor con división del tramo, límites seguros y persistencia tras reanálisis.
+- Contraste de Nueva marca y aviso de aproximación corregidos.
+- Piano vocal visible con muestras acústicas; conserva guía/medición.
+- Graphify anterior conservado; refresco semántico pilot.3 pendiente por créditos de agentes, registrado en TASKS.
+
+
 ## 3.8.0-pilot.2 · 2026-12-14 · rama de revisión
 
 - Acordes en la onda, corrección inline y mini onda en revisión; estabilidad configurable.

@@ -209,7 +209,7 @@ export async function setupAdvanced(ctx) {
       ? chordLabel(active.chord, { shift: s().pitch })
       : "—";
   }
-  const inlineHarmony=setupInlineHarmony({current, position:()=>ctx.engine.position(),label:c=>chordLabel(c,{shift:s().pitch}),save,changed:updateCurrentChord});
+  const inlineHarmony=setupInlineHarmony({current,trial:ctx.trial, position:()=>ctx.engine.position(),duration:()=>ctx.engine.buffer?.duration||current()?.duration||0,label:c=>chordLabel(c,{shift:s().pitch}),save,changed:updateCurrentChord});
   const harmonyReview = setupHarmonyReview({
     current,
     duration: () => ctx.engine.buffer?.duration,

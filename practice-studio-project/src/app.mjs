@@ -1,3 +1,4 @@
+import {setupWaveTimeline} from './wave-timeline.mjs';
 import {chordLabel} from "./chart-format.mjs";
 import { setupMusicLab } from "./music-lab.mjs";
 import { setupSite } from "./site.mjs";
@@ -19,6 +20,7 @@ await configureEdition();
 const $ = (id) => document.getElementById(id),
   engine = new Engine(),
   alignedClick = new AlignedClick();
+let timelineEditor = null;
 let advanced = null,
   songAnalysis = null,
   tempoRevision = 0;
@@ -365,6 +367,7 @@ function draw() {
   $("wave-window").textContent =
     `${time(detailWave.start)} – ${time(detailWave.start + detailWave.duration / detailWave.zoom)}`;
   advanced?.draw();
+  timelineEditor?.refresh();
 }
 async function change(k, value) {
   if (k === "bpm") {
@@ -581,6 +584,8 @@ for (const [id, wave] of [
     }
   });
 }
+timelineEditor=setupWaveTimeline({wave:detailWave,current:()=>current,settings:()=>s,duration:()=>engine.buffer?.duration||0,
+  trial,pause:()=>{engine.pause();alignedClick.stop();},seek:at=>advanced?.seek(at).catch(e=>status(e.message,true)),draw,save:queueSave,marksChanged:renderMarks});
 async function seekWave(e, wave) {
   if (!current) return;
   try {

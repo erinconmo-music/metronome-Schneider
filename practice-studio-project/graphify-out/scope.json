@@ -1,0 +1,15 @@
+{
+  "root": "/Volumes/Acordivo T7/Codex/Worktrees/lv-chordia-pilot/wls",
+  "extra_excludes": [
+    ".data/**",
+    "dist/**",
+    "node_modules/**",
+    "src/vendor/**",
+    "src/score-vendor/**",
+    "src/assets/**",
+    "src/fonts/**",
+    ".impeccable/**",
+    "tests/fixtures/**",
+    ".codebase-memory/**"
+  ]
+}

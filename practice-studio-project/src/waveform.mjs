@@ -68,6 +68,10 @@ export class Waveform {
         this.zoom
     );
   }
+  hitNode(clientX, clientY) {
+    const r=this.canvas.getBoundingClientRect(), x=clientX-r.left, y=clientY-r.top;
+    return (this.nodes||[]).filter(n=>Math.abs(n.x-x)<=10 && Math.abs(n.y-y)<=12).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null;
+  }
   draw({
     position = 0,
     marks = [],
@@ -79,6 +83,7 @@ export class Waveform {
     chordLabel = value => value,
     viewport = null,
   }) {
+    this.nodes = [];
     const canvas = this.canvas,
       r = canvas.getBoundingClientRect(),
       dpr = globalThis.devicePixelRatio || 1,
@@ -144,13 +149,18 @@ export class Waveform {
     const chordHeight = !this.overview && chords.length ? 28 : 0;
     if(chords.length){
       ctx.font="600 12px system-ui";
-      for(const chord of chords){
+      for(const [index,chord] of chords.entries()){
         if(chord.end<start||chord.start>start+span)continue;
         const left=Math.max(0,x(chord.start)),right=Math.min(w,x(chord.end)),width=Math.max(1,right-left-1),active=position>=chord.start&&position<chord.end;
         ctx.fillStyle=active?"#246d82":chord.edited?"#b9dbcd":"#d3e3e7";
         ctx.fillRect(left,0,width,this.overview?4:26);
         const label=chord.chord==="N"?"—":chordLabel(chord.chord);
         if(!this.overview && width>ctx.measureText(label).width+12){ctx.fillStyle=active?"#fff":"#202629";ctx.fillText(label,left+6,18);}
+        if(!this.overview && chord.start>=start && chord.start<=start+span){
+          const nodeX=Math.max(6,Math.min(w-6,x(chord.start)));
+          ctx.fillStyle="#fff";ctx.strokeStyle="#246d82";ctx.lineWidth=2;ctx.beginPath();ctx.arc(nodeX,7,4,0,Math.PI*2);ctx.fill();ctx.stroke();
+          this.nodes.push({kind:"chord",index,at:chord.start,x:nodeX,y:7});
+        }
       }
     }
     const compact = this.overview;
@@ -201,6 +211,11 @@ export class Waveform {
       ctx.fillRect(left, chordHeight + lane * 18, width, 17);
       ctx.fillStyle = "#e1edff";
       ctx.fillText(label, left + 6, chordHeight + lane * 18 + 12);
+      if(!this.overview){
+        const nx=Math.max(6,Math.min(w-6,x(m.at))),ny=chordHeight+lane*18+8;
+        ctx.fillStyle="#fff";ctx.strokeStyle="#607fa2";ctx.lineWidth=2;ctx.beginPath();ctx.arc(nx,ny,4,0,Math.PI*2);ctx.fill();ctx.stroke();
+        this.nodes.push({kind:"mark",id:m.id,at:m.at,x:nx,y:ny});
+      }
     }
     if (loop) {
       ctx.font = "bold 12px system-ui";

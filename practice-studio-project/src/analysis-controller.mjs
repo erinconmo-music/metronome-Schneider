@@ -62,7 +62,7 @@ export function setupSongAnalysis(ctx) {
     const id = serial,
       revision = ctx.tempoRevision;
     track.analysis = {
-      ...(track.analysis?.source === LV_SOURCE ? track.analysis : {}),
+      ...(track.analysis?.source === LV_SOURCE || track.analysis?.chords?.some(c=>c.manual||c.timingEdited) ? track.analysis : {}),
       status: "running",
       source: LV_SOURCE,
     };

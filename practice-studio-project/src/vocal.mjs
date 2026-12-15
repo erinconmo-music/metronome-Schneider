@@ -1,3 +1,4 @@
+import { PianoSampler } from './piano-sampler.mjs';
 import { vocalGuideState } from "./vocal-guide.mjs";
 import {
   detectPitch,
@@ -26,7 +27,7 @@ export function setupVocal() {
     <canvas id="vocal-trace" height="140" aria-label="Historial visual de las últimas notas detectadas" role="img"></canvas>
     <div class="vocal-range"><div><span>Tu grave</span><strong id="vocal-low">—</strong><button id="vocal-capture-low">Fijar grave actual</button></div><div><span>Extensión observada</span><strong id="vocal-span">—</strong><button id="vocal-save">Guardar resultado</button></div><div><span>Tu agudo</span><strong id="vocal-high">—</strong><button id="vocal-capture-high">Fijar agudo actual</button></div></div>
     <details class="vocal-measure-help"><summary>Cómo interpretar mi resultado</summary><p class="vocal-hint">Estas son tus notas observadas hoy, no una clasificación de voz. Repite con una sola voz, sin música de fondo y sin forzar los extremos. El ruido y otros instrumentos pueden alterar la medición.</p></details>
-    <details><summary>Escuchar una nota de referencia</summary><label>Octava <select id="vocal-octave"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></label><div id="vocal-keyboard" class="vocal-keyboard"></div><p id="vocal-target">Toca una nota para escucharla. La captura se pausa mientras suena.</p></details>
+    <section class="vocal-piano" aria-labelledby="vocal-piano-heading"><h3 id="vocal-piano-heading">Piano de referencia</h3><label>Octava <select id="vocal-octave"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></label><div id="vocal-keyboard" class="vocal-keyboard"></div><p id="vocal-target">Toca una nota para escucharla. La captura se pausa mientras suena.</p><small>Piano acústico · Alexander Holm · <a href="./licenses.html">Créditos</a></small></section>
     <details><summary>Adaptar una melodía a tu registro</summary><p>Introduce las notas extremas de la melodía que conoces. Esto compara intervalos; no analiza una canción ni determina tu comodidad vocal.</p><div class="vocal-controls"><label>Grave de melodía <select id="vocal-song-low"></select></label><label>Agudo de melodía <select id="vocal-song-high"></select></label><button id="vocal-fit">Calcular transporte</button></div><p id="vocal-fit-result" role="status"></p></details>
     <details><summary>Mis registros guardados</summary><div id="vocal-history"></div><div class="vocal-controls"><button id="vocal-export">Descargar registros</button><button id="vocal-clear-history">Borrar historial</button></div></details>`;
   document.body.append(dialog);
@@ -311,6 +312,7 @@ export function setupVocal() {
             now < muteUntil ? null : detectPitch(samples, ctx.sampleRate);
           const stable = tracker.update(current, now);
           $("vocal-note").textContent = current?.note || "—";
+          for(const key of $("vocal-keyboard").children)key.classList.toggle('detected',Number(key.dataset.midi)===Math.round(current?.midi??-1));
           $("vocal-hz").textContent = current
             ? `${current.hz.toFixed(1)} Hz`
             : "Sin nota clara";
@@ -447,6 +449,7 @@ export function setupVocal() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  const piano = new PianoSampler();
   let referenceContext = null,
     oscillator = null;
   function stopReference() {
@@ -467,11 +470,10 @@ export function setupVocal() {
     try {
       await ref.resume();
       if (referenceContext !== ref) return;
-      const osc = ref.createOscillator(),
+      const osc = await piano.createVoice(ref, midi),
         gain = ref.createGain();
+      if(referenceContext!==ref){osc.disconnect();return;}
       oscillator = osc;
-      osc.type = "sine";
-      osc.frequency.value = midiToHz(midi);
       gain.gain.setValueAtTime(0, ref.currentTime);
       gain.gain.linearRampToValueAtTime(0.12, ref.currentTime + 0.03);
       gain.gain.exponentialRampToValueAtTime(0.0001, ref.currentTime + 0.7);
@@ -486,21 +488,28 @@ export function setupVocal() {
       $("vocal-target").textContent =
         `Referencia ${midiLabel(midi)} · ${midiToHz(midi).toFixed(1)} Hz. Escucha y luego canta.`;
     } catch {
+      if(referenceContext!==ref)return;
       stopReference();
-      status("No se pudo reproducir la nota de referencia.");
+      status("No se pudo cargar el piano acústico. Comprueba la conexión y vuelve a intentarlo.");
     }
   }
   function keyboard() {
     const root = $("vocal-keyboard");
     root.replaceChildren();
     const octave = Number($("vocal-octave").value);
-    for (let i = 0; i < 12; i++) {
+    let whiteIndex=0;
+    for (let i = 0; i <= 12; i++) {
       const midi = (octave + 1) * 12 + i,
         button = document.createElement("button");
       button.textContent = midiLabel(midi);
       button.className = [1, 3, 6, 8, 10].includes(i)
         ? "black-key"
         : "white-key";
+      const black=[1,3,6,8,10].includes(i%12);
+      button.style.left=(black?(whiteIndex-0.32)*12.5:whiteIndex*12.5)+'%';
+      button.style.width=black?'8%':'12.5%';if(!black)whiteIndex++;
+      button.dataset.midi=String(midi);
+      button.setAttribute('aria-label',`Escuchar ${midiLabel(midi)} en piano acústico`);
       button.title = `Escuchar ${midiLabel(midi)}`;
       button.onclick = () => reference(midi);
       root.append(button);

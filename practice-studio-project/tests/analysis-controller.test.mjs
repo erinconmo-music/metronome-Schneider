@@ -178,3 +178,10 @@ test('completed reanalysis preserves edited LV chords and does not replace the m
  await h.controller.analyze(true);const w=h.workers[0];w.onmessage({data:{id:w.data.id,result:{...result(90),chords:[{start:0,end:1,chord:'C'}]}}});
  assert.equal(h.track().analysis.chords[0].chord,'C7(b9)');assert.equal(h.track().chart.text,'Mi chart');assert.equal(h.track().chart.key,'F');assert.equal(h.track().analysis.correctionsPreserved,true);
 }));
+
+test('manual chords created before a successful model analysis are preserved on the first inference',()=>harness(async h=>{
+ const chord={start:2,end:5,chord:'F9',manual:true,edited:true};
+ h.track().analysis={source:'imported',status:'pending',chords:[chord]};
+ await h.controller.analyze(true);const w=h.workers[0];w.onmessage({data:{id:w.data.id,result:{...result(90),chords:[{start:0,end:5,chord:'C'}]}}});
+ assert.equal(h.track().analysis.chords[0].chord,'F9');assert.equal(h.track().analysis.correctionsPreserved,true);
+}));

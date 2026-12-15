@@ -2,7 +2,7 @@
 export const LV_SOURCE = "lv-chordia-v1";
 export const LV_REVISION = "30ca3b290eeed981539a6c8a757da18613972b21";
 export const DISCLAIMER =
-  "Acordes estimados por IA. Puede confundir acordes, bajos y tiempos de cambio. Escucha y corrige antes de usar o compartir el chart.";
+  "Los acordes son aproximados y el análisis puede cometer errores. Escucha y corrige antes de usar o compartir el chart.";
 const ROOTS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const SHARPS = [
   "C",
@@ -170,7 +170,7 @@ export function activeChordIndex(chords, at) {
   return answer >= 0 && chords[answer].end > at ? answer : -1;
 }
 export function preserveCorrections(previous, result) {
-  return previous?.chords?.some((c) => c.edited)
+  return previous?.chords?.some((c) => c.edited || c.timingEdited || c.manual)
     ? { ...result, chords: previous.chords, correctionsPreserved: true }
     : result;
 }

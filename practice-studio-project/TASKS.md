@@ -1,6 +1,6 @@
 # Tareas y siguiente relevo
 
-Actualizado: 2026-12-14. Estados: Hecho, Parcial, Pendiente, Bloqueado por configuración. Ninguna tarea está asignada a un agente de manera exclusiva hasta que este lo declare al retomarla.
+Actualizado: 2026-12-15. Estados: Hecho, Parcial, Pendiente, Bloqueado por configuración. Ninguna tarea está asignada a un agente de manera exclusiva hasta que este lo declare al retomarla.
 
 ## Piloto WorshipStudioLab · orden de continuidad
 
@@ -8,13 +8,13 @@ Actualizado: 2026-12-14. Estados: Hecho, Parcial, Pendiente, Bloqueado por confi
 |---|---|---|---|
 | LV01 | Hecho | Desarrollo | Rama/worktree separados, reconocedor único LV, análisis local y disclaimer. |
 | LV02 | Hecho | Desarrollo | Navegar muchos cambios, paginación, zoom, seguimiento, edición y persistencia; chart manual conservado. |
-| LV03 | Hecho | Desarrollo | 75 tests/build/audit en copia combinada del remoto, instalación limpia; inferencia real, reanálisis con corrección y revisión responsive independiente. |
-| LV04 | Hecho | Desarrollo | Commit local 29d6892; rama GitHub codex/lv-chordia-pilot, funcional 6328bce5. 55/55 archivos verificados por lectura remota, árbol externo conservado. Cierre documental en la misma rama; sin merge/deploy. |
+| LV03 | Hecho | Desarrollo | 80 tests/build/audit0, inferencia real y revisión responsive independiente ship; micrófono físico/corpus anotado pendientes. |
+| LV04 | Hecho | Desarrollo | Piloto2 local6e28b2c / remoto fe55ad428b900f3aac91a889b781b00843e0b3b7, rama codex/lv-chordia-pilot. 75/75 entradas verificadas por lectura remota, 0 diferencias ni rutas externas; cierre de índices en commit posterior. Sin merge/deploy. |
 | LV05 | Hecho | Desarrollo | Sustituido binario histórico por rebuild desde fuente oficial verificada; receta reproducida dos veces, paridad 20/20 bit a bit, fuentes y licencias en build. Véase release-3.8-pilot2. |
 | LV06 | Pendiente | Edwin + desarrollo | Proporcionar 10 canciones/versiones y acordes revisados. Medir raíz, calidad, bajo y cambios; plantilla CSV preparada. |
 | LV07 | Pendiente | Desarrollo + dispositivos reales | Safari/iPad, Android, canciones largas y memoria limitada. No atribuir cobertura real a emulación de viewport. |
 | LV08 | Pendiente futuro | Desarrollo | Exportación de armonía detectada a MusicXML y asistencia para charts. No confundir con importación XML o exportación del documento manual, ya existentes. |
-| LV09 | Parcial | Desarrollo | codebase-memory nuevo indexado; Graphify histórico aún pendiente de actualización específica del piloto. |
+| LV09 | Parcial tras pilot.3 | Desarrollo | Graphify previo propio del piloto: AST+35 fuentes semánticas; cambios pilot.3 pendientes de refresco semántico por límite de créditos de agentes; ver graphify-out/reindex-3.8-pilot2-status.json. Vendor excluido y referencias de frontera/recursión/coalescencia documentadas. codebase-memory reindexado, 10 fuentes modificadas metadata_match. |
 
 Los pendientes C01–C12 de lanzamiento 3.7 continúan abiertos donde corresponde. El piloto local no configura proveedores ni derechos comerciales por sí solo.
 
@@ -40,7 +40,7 @@ Los pendientes C01–C12 de lanzamiento 3.7 continúan abiertos donde correspond
 | C06 | P0 | Pendiente | Agente autorizado | Probar contra Supabase real con administrador y miembro: altas/salida, denegaciones, permisos vencidos/desactivados, conflictos, publicar/retirar, originales privados y descargas. No cerrar con mocks. |
 | C07 | P0 | Pendiente | Propietario + agente autorizado | Configurar Google OAuth si se habilitará; callback exacto, secreto solo en Supabase y prueba de entrada/cancelación/error. |
 | C08 | P0 | Pendiente | Propietario | Definir privacidad/condiciones, soporte y primeros materiales autorizados. Validar titular, recepción, productos y entregas de Gumroad antes de cobrar. |
-| C09 | P1 | Pendiente | Agente autorizado | Actualizar Graphify para los nuevos documentos de continuidad; reparar/refrescar codebase-memory y comprobar cobertura. Conservar el índice anterior hasta reemplazo validado. |
+| C09 | P1 | Parcial tras pilot.3 | Desarrollo | Grafo piloto separado con manifiesto portable, cobertura y avisos; codebase-memory refrescado. Original3.7 histórico conservado. Reindexar tras próximos cambios. |
 | C10 | P1 | Pendiente | Propietario + agente autorizado | Diseñar migración/respaldo de datos personales al cambiar origen. No borrar datos del navegador ni prometer sincronización que no existe. |
 | C11 | P1 | Pendiente | Agente autorizado | Integrar verificación de compras/webhooks antes de automatizar Full; abrir checkout no otorga permisos. |
 | C12 | P1 | Pendiente | Agente autorizado | Ampliar paginación antes de superar 500 publicaciones o 1000 usuarios listados; prever limpieza supervisada de objetos privados huérfanos y backups. |
@@ -75,3 +75,10 @@ No se implementa reconocimiento nuevo hasta revisar esta evaluación con el usua
 - [ ] V03: configurar servicios y probar C01–C08 antes de activar cobros/publicar producción.
 
 El historial H01/H03 describe la evaluación previa: fue sustituido por autorización D10; el piloto ya integra el reconocedor. Los límites del vocabulario y MusicXML armónico siguen vigentes.
+
+## Extensión 3.8.0-pilot.3
+
+- [x] Nodos arrastrables de acordes/marcas, Ctrl fino, teclado y edición numérica.
+- [x] Insertar acorde en cursor, respetar orden y conservar edición manual/temporal.
+- [x] Contraste Nueva marca, aviso exacto y piano vocal acústico visible.
+- [ ] G03: actualizar semántica Graphify y comprobar manifiesto de todos los cambios pilot.3; mantener grafo histórico anterior y auditar desfases, sin sellar fuentes sin leer. Agente anterior detenido por créditos; no depende de configuración del producto.

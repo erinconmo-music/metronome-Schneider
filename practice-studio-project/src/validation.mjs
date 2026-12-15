@@ -28,6 +28,10 @@ export function analysisData(raw, duration) {
       confidence: c.confidence == null ? null : clamp(c.confidence, 0, 1),
       label: typeof c.label === "string" ? c.label.slice(0, 40) : undefined,
       edited: c.edited === true,
+      ...(c.timingEdited === true ? {timingEdited:true} : {}),
+      ...(c.manual === true ? {manual:true} : {}),
+      ...(Number.isFinite(c.originalStart) ? {originalStart:clamp(c.originalStart,0,duration)} : {}),
+      ...(Number.isFinite(c.originalEnd) ? {originalEnd:clamp(c.originalEnd,0,duration)} : {}),
       originalChord: /^(?:N|[A-G][#b]?[A-Za-z0-9#b+()°ø/−-]{0,24})$/.test(
         c.originalChord,
       )

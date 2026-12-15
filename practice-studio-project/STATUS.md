@@ -1,8 +1,18 @@
 # Estado del proyecto · WorshipStudioLab
 
-Actualizado: 2026-12-14. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
+Actualizado: 2026-12-15. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
 
-## Piloto 3.8.0-pilot.2 · WorshipStudioLab (vigente)
+## Piloto 3.8.0-pilot.3 · ajustes temporales (vigente)
+
+- Nodos en cada inicio de acorde y marca de la onda principal; arrastre normal y Ctrl/Meta+arrastre a 1/10 de desplazamiento. Campo en segundos, ±10ms y flechas (Ctrl: ±10ms, normal: ±100ms) como alternativa táctil/teclado.
+- Insertar acorde en el cursor divide el tramo sin solapar vecinos; mover un inicio ajusta el final contiguo anterior, con mínimo 20ms. Cancelar arrastre revierte; correcciones temporales/manuales sobreviven guardado, respaldo y reanálisis. No se modifica la inferencia original automáticamente.
+- Texto blanco y fondo oscuro en Nueva marca; excluido ese modal de reglas genéricas que forzaban fondo blanco. Aviso sustituido exactamente por el texto solicitado.
+- Piano vocal siempre visible, teclas blancas/negras y muestras acústicas compartidas con Herramientas. Se sigue pausando captura durante la nota de referencia; micrófono físico pendiente.
+- Pruebas y evidencia de esta extensión en tasks/release-3.8-pilot3.md. Se conserva el código funcional anterior ya sincronizado. Cierre de esta versión en rama piloto; sin merge ni despliegue.
+- Graphify: se conserva el grafo validado anterior. Los cambios de esta versión dejan sus hashes desactualizados; cierre semántico adicional pendiente porque el agente agotó créditos. No presentar el grafo anterior como reindexación de pilot.3. codebase-memory se refresca para las fuentes actuales antes del cierre.
+
+## Piloto 3.8.0-pilot.2 · histórico inmediato
+
 
 - Rama/worktree aislados `codex/lv-chordia-pilot`, puerto 4328; 3.7 y main conservados. Sin merge ni publicación pública.
 - Acordes integrados sobre la onda principal con zoom, cursor, actual/siguiente y corrección inline; lista detallada opcional con mini onda real. Aviso de errores conservado.
@@ -12,6 +22,9 @@ Actualizado: 2026-12-14. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
 - Registro vocal: corregida apertura en router; micrófono con medidor y alternativa de grabación local de voz sola. Prueba real de archivo sintético en navegador devuelve C3–G4; micrófono físico pendiente.
 - Control de estabilidad ajusta decoder (10–60, 30 upstream por defecto); conserva cambios rápidos o reduce fragmentación. No añade vocabulario ni garantiza jazz/funk. No se publican porcentajes de precisión sin corpus anotado.
 - Verificación técnica y tareas externas detalladas en `tasks/release-3.8-pilot2.md`. Índices actualizados se entregan con manifiesto/hash e informe en `graphify-out/`; el estado verificable de ese artefacto manda sobre los índices históricos descritos abajo.
+- Revisión visual independiente alternativa: ship sobre onda, revisor y editor en ventana normal/390/768; captura móvil suplementaria tras scroll interno. No certifica audio físico ni navegadores reales adicionales.
+- Graphify piloto reindexado: 130 fuentes con hashes/manifiesto; 35/35 archivos semánticos completos y SQL parser reparado. Ver graphify-out/reindex-3.8-pilot2-status.json para conteos finales y avisos: referencias hacia vendor excluido, recursión y relaciones combinadas en grafo no dirigido. No equivale a cobertura de dependencias. codebase-memory generación 2026-12-15T04:30:06Z, 10 fuentes consultadas metadata_match; tests/tools excluidos se verifican directamente.
+- Fuente funcional piloto2 sincronizado y leído de vuelta: local 6e28b2c / remoto fe55ad428b900f3aac91a889b781b00843e0b3b7, 75/75 entradas idénticas, 0 rutas externas; cierre documental/índices posterior en la misma rama.
 - Fuente se sincroniza exclusivamente bajo `practice-studio-project/`, comprobando cambios concurrentes, en la rama piloto. Git conserva los commits finales; sincronizar no equivale a desplegar.
 - Arranque: `npm run pilot` o `Iniciar WorshipStudioLab.command`; http://127.0.0.1:4328/#practice.
 

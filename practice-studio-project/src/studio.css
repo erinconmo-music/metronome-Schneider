@@ -944,7 +944,7 @@ body[data-workspace="voice"] main {
   box-sizing: border-box;
   z-index: 20;
 }
-dialog:not(#chart-dialog):not(#vocal-dialog):not(#lab-dialog):not(#resources-dialog) {
+dialog:not(#mark-dialog):not(#chart-dialog):not(#vocal-dialog):not(#lab-dialog):not(#resources-dialog) {
   background: var(--panel);
   border: 0;
   border-radius: 16px;

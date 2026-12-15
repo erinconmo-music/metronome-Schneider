@@ -364,3 +364,14 @@
 }
 
 .vocal-input-level{display:flex;align-items:center;gap:12px;font-size:12px;color:#49595f;margin:12px 0}.vocal-input-level meter{flex:1;max-width:260px;min-height:18px}.vocal-file-option{margin:16px 0}.vocal-file-option p{max-width:65ch}.vocal-file-option input{max-width:100%}
+
+#vocal-dialog .vocal-piano{margin:20px 0;padding:16px;border:1px solid #cbd8dc;border-radius:12px;background:#fff;color:#202629}
+#vocal-dialog .vocal-piano h3{margin:0 0 12px}#vocal-dialog .vocal-piano small{font-size:11px;color:#53626c}
+#vocal-dialog #vocal-keyboard{display:block;position:relative;height:142px;overflow:hidden;max-width:650px;grid-template-columns:none;gap:0;border:1px solid #6e7e87;border-radius:0 0 8px 8px}
+#vocal-dialog #vocal-keyboard button{position:absolute;top:0;display:flex;align-items:flex-end;justify-content:center;padding:0 0 10px;border-radius:0 0 5px 5px;font-size:11px;min-width:0;min-height:0;box-sizing:border-box}
+#vocal-dialog #vocal-keyboard .white-key{height:100%;background:#fff;color:#202629;border:1px solid #a4b3bc;z-index:1}
+#vocal-dialog #vocal-keyboard .black-key{height:64%;background:#202a31;color:#fff;border:1px solid #111b23;z-index:2}
+#vocal-dialog #vocal-keyboard button:active,#vocal-dialog #vocal-keyboard button.detected{background:#9fd8df;color:#152e3c}
+@media(max-width:520px){#vocal-dialog #vocal-keyboard{height:124px}#vocal-dialog .vocal-piano{padding:12px}}
+
+#vocal-dialog .vocal-piano #vocal-target{color:#445b64;font-size:13px;line-height:1.5;margin:12px 0}

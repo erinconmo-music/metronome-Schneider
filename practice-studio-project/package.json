@@ -1,6 +1,6 @@
 {
   "name": "schneider-practice-studio",
-  "version": "3.8.0-pilot.2",
+  "version": "3.8.0-pilot.3",
   "private": true,
   "type": "module",
   "scripts": {

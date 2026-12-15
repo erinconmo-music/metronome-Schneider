@@ -1258,7 +1258,7 @@ body[data-site="library"] {
   left: 0;
   background: var(--bg);
 }
-dialog:not(#chart-dialog):not(#vocal-dialog):not(#lab-dialog):not(
+dialog:not(#mark-dialog):not(#chart-dialog):not(#vocal-dialog):not(#lab-dialog):not(
     #resources-dialog
   ) {
   background: #fff;
@@ -1935,3 +1935,13 @@ dialog[id^="site-"] h2 {
 #chart-dialog .rich-tools input[type=color]{width:44px;height:44px;min-height:44px;padding:3px;cursor:pointer;}
 
 #chart-dialog .rich-tools :is(button,select){min-height:44px}
+
+/* Marker modal uses its dark surface, including all label/input text. */
+.site-shell #mark-dialog{background:#192a35;color:#fff;border:1px solid #6a8696}
+.site-shell #mark-dialog :is(h2,label,button){color:#fff}
+.site-shell #mark-dialog input{color:#fff;background:#273e4e;border:1px solid #91afbf;caret-color:#fff}
+.site-shell #mark-dialog input::placeholder{color:#d4e2e9}
+.timeline-adjust{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12px;color:#344e5b}
+.timeline-adjust label{display:flex;align-items:center;gap:6px}.timeline-adjust input{width:108px;min-height:44px}
+.timeline-adjust button{min-height:44px}.timeline-adjust output{font-variant-numeric:tabular-nums}
+.inline-harmony-reading{flex-wrap:wrap}
