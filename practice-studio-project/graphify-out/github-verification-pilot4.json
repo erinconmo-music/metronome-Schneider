@@ -1,0 +1,27 @@
+{
+  "version": "3.8.0-pilot.4",
+  "functional_local_commit": "c1f39f1be536e98653fa7a212751c140b7c262cd",
+  "functional_remote_commit": "58ae59f2a9232e158920ba4a0d67235137f5ba06",
+  "branch": "codex/lv-chordia-pilot",
+  "verified_entries": 42,
+  "read_remote_blobs": 40,
+  "verified_deleted_paths": [
+    "src/chord-decoder.mjs",
+    "tests/chord-decoder.test.mjs"
+  ],
+  "differences": [],
+  "changed_outside_source": [],
+  "tests_passed": 92,
+  "build": "passed",
+  "production_audit_vulnerabilities": 0,
+  "graphify": {
+    "source_hashes": 137,
+    "semantic_files_complete": 37,
+    "graph_nodes": 666,
+    "graph_edges": 1489,
+    "mismatches": 0,
+    "invalid_exported_endpoints": 0
+  },
+  "deployment": "not_performed",
+  "mobile_visual_review": "pending_valid_capture; currentbrowserviewportoverridedidnotapply"
+}
