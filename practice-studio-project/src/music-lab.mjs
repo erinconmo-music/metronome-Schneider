@@ -1,3 +1,4 @@
+import { PianoSampler } from "./piano-sampler.mjs";
 import { loadCommerce } from "./cloud.mjs";
 import { readCatalog, filterCatalog } from "./catalog.mjs";
 import {
@@ -49,6 +50,7 @@ export async function setupMusicLab(ctx) {
     bpm = 100,
     taps = [],
     raf = null;
+  const piano = new PianoSampler();
   const voices = new Map(),
     held = new Map(),
     requests = new Map();
@@ -93,10 +95,11 @@ export async function setupMusicLab(ctx) {
     requests.set(key, token);
     const a = await ready();
     if (requests.get(key) !== token || !lab.open || document.hidden) return;
-    const o = a.createOscillator(),
-      g = a.createGain();
-    o.type = $("lab-tone").value;
-    o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+    const g = a.createGain();
+    const o = $("lab-tone").value === "piano" ? await piano.createVoice(a,midi) : a.createOscillator();
+    if(requests.get(key)!==token || !lab.open || document.hidden){o.disconnect();return;}
+    if($("lab-tone").value!=="piano") {o.type=$("lab-tone").value;o.frequency.value=440*2**((midi-69)/12);}
+
     const volume = Number($("lab-volume").value) / 100;
     g.gain.setValueAtTime(0, a.currentTime);
     g.gain.linearRampToValueAtTime(volume * 0.15, a.currentTime + 0.012);
@@ -305,6 +308,7 @@ export async function setupMusicLab(ctx) {
       Number($("lab-root").value),
       $("lab-quality").value,
       Number($("lab-inversion").value) || 0,
+      Number($("lab-chord-octave").value) || 4,
     );
   }
   function renderChord(reset = false) {
@@ -336,6 +340,7 @@ export async function setupMusicLab(ctx) {
   };
   $("lab-quality").onchange = () => renderChord(true);
   $("lab-inversion").onchange = () => renderChord();
+  $("lab-chord-octave").onchange = () => {stopNotes(); renderChord();};
   let sequence = 0;
   async function playChord(arpeggio = false) {
     stopNotes();
@@ -601,7 +606,7 @@ export async function setupMusicLab(ctx) {
       }
     }
     $("service-summary").value =
-      `Solicitud de transcripción · worshipStudioLab\n${tier === "full" ? "Transcripción completa · USD 19,99" : "Letra con acordes / guía básica · USD 4,99"}\nCanción: ${$("service-song").value.trim()}\nArtista: ${$("service-artist").value.trim()}\nReferencia: ${ref || "Por facilitar"}\nDetalles: ${$("service-notes").value.trim() || "Por confirmar"}\n\nAlcance, entrega y contratación pendientes de confirmación. No se ha enviado ni cobrado esta solicitud.`;
+      `Solicitud de transcripción · WorshipStudioLab\n${tier === "full" ? "Transcripción completa · USD 19,99" : "Letra con acordes / guía básica · USD 4,99"}\nCanción: ${$("service-song").value.trim()}\nArtista: ${$("service-artist").value.trim()}\nReferencia: ${ref || "Por facilitar"}\nDetalles: ${$("service-notes").value.trim() || "Por confirmar"}\n\nAlcance, entrega y contratación pendientes de confirmación. No se ha enviado ni cobrado esta solicitud.`;
     $("service-result").hidden = false;
     $("service-summary").focus();
     $("service-status").textContent =
@@ -615,7 +620,7 @@ export async function setupMusicLab(ctx) {
       new Blob([$("service-summary").value], {
         type: "text/plain;charset=utf-8",
       }),
-      "worshipStudioLab-solicitud.txt",
+      "WorshipStudioLab-solicitud.txt",
     );
   let commerce = null;
   const checkout = make("section", undefined, "service-checkout");

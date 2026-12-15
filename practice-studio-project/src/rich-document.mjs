@@ -24,6 +24,10 @@ export function normalizeDocument(raw) {
               remaining -= text.length;
               return {
                 text,
+                ...(Number.isFinite(r?.size)&&r.size>=8&&r.size<=48?{size:r.size}:{}),
+                ...(/^#[0-9a-f]{6}$/i.test(r?.color)?{color:r.color.toLowerCase()}:{}),
+                ...(/^#[0-9a-f]{6}$/i.test(r?.highlight)?{highlight:r.highlight.toLowerCase()}:{}),
+                ...(r?.italic===true?{italic:true}:{}),
                 bold: r?.bold === true,
                 underline: r?.underline === true,
                 chord: validChord(r?.chord) ? r.chord : "",
@@ -110,7 +114,7 @@ const esc = (s) =>
   );
 export function documentXML(pages, settings = {}) {
   const run = (text, r = {}, chord = false) =>
-    `<w:r><w:rPr><w:rFonts w:ascii="Montserrat" w:hAnsi="Montserrat"/><w:sz w:val="${chord ? 20 : 28}"/>${r.bold ? "<w:b/>" : ""}${r.underline ? '<w:u w:val="single"/>' : ""}${chord ? '<w:vertAlign w:val="superscript"/>' : ""}</w:rPr><w:t xml:space="preserve">${esc(text)}</w:t></w:r>`;
+    `<w:r><w:rPr><w:rFonts w:ascii="Montserrat" w:hAnsi="Montserrat"/><w:sz w:val="${chord ? 20 : Math.round((r.size||14)*2)}"/>${r.bold ? "<w:b/>" : ""}${r.italic?"<w:i/>":""}${r.color?`<w:color w:val="${r.color.slice(1)}"/>`:""}${r.highlight?`<w:shd w:fill="${r.highlight.slice(1)}"/>`:""}${r.underline ? '<w:u w:val="single"/>' : ""}${chord ? '<w:vertAlign w:val="superscript"/>' : ""}</w:rPr><w:t xml:space="preserve">${esc(text)}</w:t></w:r>`;
   const body = (normalizeDocument(pages) || [])
     .map(
       (page, i) =>
@@ -118,7 +122,7 @@ export function documentXML(pages, settings = {}) {
         page
           .map(
             (p) =>
-              `<w:p><w:pPr><w:jc w:val="${p.align === "justify" ? "both" : p.align}"/><w:spacing w:after="100"/></w:pPr>${p.runs.map((r) => (r.chord ? run(chordLabel(r.chord, settings) + " ", {}, true) : "") + run(r.text, r)).join("")}</w:p>`,
+              `<w:p><w:pPr><w:jc w:val="${p.align === "justify" ? "both" : p.align}"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>${p.runs.map((r) => (r.chord ? run(chordLabel(r.chord, settings) + " ", {}, true) : "") + run(r.text, r)).join("")}</w:p>`,
           )
           .join(""),
     )

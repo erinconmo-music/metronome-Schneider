@@ -1,3 +1,4 @@
+import { WASM_BASE64, SHA256 } from "../src/vendor/wls-soxr/wasm-base64.mjs";
 import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fromHarte } from "../src/lv-chord-adapter.mjs";
@@ -23,7 +24,7 @@ async function asset(file, descriptor) {
 }
 export async function prepareLVAssets() {
   console.log(
-    "Preparing verified LV-Chordia assets (cached after first build)…",
+    "Preparing verified WorshipStudioLab assets (cached after first build)…",
   );
   await asset("lv_chordia.onnx", ARTIFACTS.model);
   const vocabulary = JSON.parse(await asset("chords.json", ARTIFACTS.chords));
@@ -57,25 +58,13 @@ export async function prepareLVAssets() {
   const output = new URL("../dist/vendor/lv-chordia/assets/", import.meta.url);
   await mkdir(output, { recursive: true });
   await cp(cache, output, { recursive: true });
-  const packageRoot = new URL(
-    "../node_modules/wasm-audio-resampler/",
-    import.meta.url,
-  );
-  const wasm = await readFile(new URL("app/soxr_wasm.wasm", packageRoot));
-  if (
-    digest(wasm) !==
-    "8ba2dbc5fcb132feb603ef0393b9bee4dba8bf7d5ce45ed6da21ec119586b207"
-  )
-    throw Error("Soxr WASM integrity mismatch");
-  await writeFile(new URL("soxr.wasm", output), wasm);
-  const factory = await readFile(
-    new URL("app/soxr_wasm.js", packageRoot),
-    "utf8",
-  );
-  await writeFile(
-    new URL("soxr-factory.mjs", output),
-    "const exports = {};\n" + factory + "\nexport default exports.default;\n",
-  );
+  const wasm = Buffer.from(WASM_BASE64,"base64");
+  if(digest(wasm)!==SHA256)throw Error("WorshipStudioLab resampler integrity mismatch");
+  await writeFile(new URL("soxr.wasm",output),wasm);
+  const source = JSON.parse(await readFile(new URL("../src/vendor/wls-soxr/source.json",import.meta.url),"utf8"));
+  const sourceBytes=await asset("soxr-source.tar.gz",source);
+  await writeFile(new URL("../dist/vendor/wls-soxr/soxr-source.tar.gz",import.meta.url),sourceBytes);
+  await cp(new URL("./rebuild-soxr.mjs",import.meta.url),new URL("../dist/vendor/wls-soxr/rebuild-soxr.mjs",import.meta.url));
   const ortRoot = new URL("../node_modules/onnxruntime-web/", import.meta.url);
   const ortOut = new URL("../dist/vendor/ort/", import.meta.url);
   await mkdir(ortOut, { recursive: true });
@@ -90,6 +79,6 @@ export async function prepareLVAssets() {
     new URL("LICENSE", ortOut),
   );
   console.log(
-    "LV-Chordia model, 100 DSP plans and single-thread WASM are self-hosted.",
+    "WorshipStudioLab: verified model, DSP tables and rebuilt resampler are ready.",
   );
 }

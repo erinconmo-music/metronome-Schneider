@@ -16,7 +16,7 @@ test("song explorer combines all filters, folds accents and leaves source order 
       key: "D",
       format: "lead-sheet",
       instrumentation: "Piano y voz",
-      artist: "worshipStudioLab",
+      artist: "WorshipStudioLab",
       genre: "Worship",
     })[0].id,
     "en-quietud",

@@ -1,3 +1,4 @@
+import {chordLabel} from "./chart-format.mjs";
 import { setupMusicLab } from "./music-lab.mjs";
 import { setupSite } from "./site.mjs";
 import { sampleChart, sampleAudio } from "./library-model.mjs";
@@ -226,9 +227,9 @@ async function importFiles(files) {
           blob: f,
           settings: settings({}, audio.duration),
         };
-        if (storageAvailable) await storage.put(track);
         tracks.push(track);
         await load(track, audio);
+        if (storageAvailable) await storage.put(track);
       } catch (e) {
         status(
           `No se pudo importar «${f.name}». ${e.name === "EncodingError" ? "Formato no compatible con este navegador o archivo dañado." : e.message}`,
@@ -259,6 +260,7 @@ function ui() {
     "target",
     "clickRate",
     "clickOffset",
+    "clickVolume",
   ])
     $(id).value = id === "clickOffset" ? Number(s[id]).toFixed(2) : s[id];
   $("a").max = dur;
@@ -266,6 +268,7 @@ function ui() {
   $("tempo-value").value = Math.round(s.tempo);
   $("pitch-value").value = s.pitch > 0 ? "+" + s.pitch : s.pitch;
   $("volume-value").value = s.volume + "%";
+  $("clickVolume-value").value = s.clickVolume + "%";
   $("pan-value").value =
     Math.abs(s.pan) < 0.01
       ? "Centro"
@@ -355,7 +358,7 @@ function draw() {
     $("wave-zoom").value = 1;
   }
   const position = engine.position(),
-    options = { position, marks: s.marks, loop: s.loop, a: s.a, b: s.b };
+    options = { position, marks: s.marks, loop: s.loop, a: s.a, b: s.b, chords:current?.analysis?.chords||[], chordLabel:c=>chordLabel(c,{shift:s.pitch}) };
   detailWave.draw(options);
   overviewWave.draw({ ...options, viewport: detailWave.range(position) });
   $("wave-zoom-value").textContent = `${detailWave.zoom}×`;
@@ -404,6 +407,7 @@ async function change(k, value) {
       "clickRate",
       "clickOffset",
       "clickUseMap",
+      "clickVolume",
     ].includes(k)
   )
     syncMetro();
@@ -479,7 +483,7 @@ for (const id of ["mode", "a", "b"])
       change(id, id === "mode" ? e.target.value : Number(e.target.value)),
     ),
   );
-for (const id of ["clickRate", "clickOffset"])
+for (const id of ["clickRate", "clickOffset", "clickVolume"])
   $(id).onchange = protect((e) => change(id, Number(e.target.value)));
 $("download-click").onclick = protect(async () => {
   if (!current || trial) return;
@@ -498,6 +502,7 @@ $("download-click").onclick = protect(async () => {
     s.clickRate,
     s.clickOffset,
     s.beats,
+    s.clickVolume,
   );
   const output = await renderAudio(
     buffer,

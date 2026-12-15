@@ -1,3 +1,5 @@
+> Documento histórico del piloto 3.8.0-pilot.1. Estado vigente: [3.8.0-pilot.2](release-3.8-pilot2.md). El bloqueo histórico de libsoxr descrito abajo fue resuelto por sustitución/rebuild, no por recuperación del gitlink.
+
 # Piloto LV-Chordia · WLS 3.8.0-pilot.1
 
 Fecha: 2026-12-14 (America/Bogota). Autorización: versión separada, reemplazar el identificador anterior, aviso de posibles errores y visualización de muchos cambios. No se publica ni fusiona producción.
@@ -6,7 +8,7 @@ Fecha: 2026-12-14 (America/Bogota). Autorización: versión separada, reemplazar
 
 Worktree: `/Volumes/Acordivo T7/Codex/Worktrees/lv-chordia-pilot/wls`, rama `codex/lv-chordia-pilot`, base local `484f7a5`.
 
-Abrir `Iniciar WLS LV-Chordia.command`, o `npm ci --ignore-scripts` y `npm run pilot`. Requiere Node 22+, Python 3, conexión en la primera compilación para descargar artefactos públicos verificados. Después se reutiliza `.data/lv-assets`. URL local: http://127.0.0.1:4328/#practice. El servidor solo escucha en loopback. No es una publicación en Internet. El original 3.7 permanece en su rama y ruta original.
+Abrir `Iniciar WorshipStudioLab.command`, o `npm ci --ignore-scripts` y `npm run pilot`. Requiere Node 22+, Python 3, conexión en la primera compilación para descargar artefactos públicos verificados. Después se reutiliza `.data/lv-assets`. URL local: http://127.0.0.1:4328/#practice. El servidor solo escucha en loopback. No es una publicación en Internet. El original 3.7 permanece en su rama y ruta original.
 
 Se usa otra base IndexedDB (`wls-lv-pilot-*`) y puerto; los audios del estudio anterior no se migran ni borran. La edición online sigue dependiendo de Supabase propio; este piloto se prueba en evaluación local.
 

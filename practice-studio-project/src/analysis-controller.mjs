@@ -96,7 +96,7 @@ export function setupSongAnalysis(ctx) {
           return;
         if (data.progress) {
           show(
-            `LV-Chordia · ${{ tempo: "tempo", model: "cargando modelo", tuning: "afinación", cqt: "preparando armonía", inference: "reconociendo acordes", decoding: "ordenando cambios", complete: "listo" }[data.progress.stage] || "analizando"}…`,
+            `WorshipStudioLab · ${{ tempo: "tempo", model: "cargando modelo", tuning: "afinación", cqt: "preparando armonía", inference: "reconociendo acordes", decoding: "ordenando cambios", complete: "listo" }[data.progress.stage] || "analizando"}…`,
             data.progress.percent,
           );
           return;
@@ -128,7 +128,7 @@ export function setupSongAnalysis(ctx) {
         cancel();
       };
       $("reanalyze-audio").disabled = true;
-      worker.postMessage({ id, samples, sampleRate: 22050 }, [samples.buffer]);
+      worker.postMessage({ id, samples, sampleRate: 22050, decodingPenalty:track.analysis.decodingPenalty || 30 }, [samples.buffer]);
     } catch (error) {
       track.analysis.status = "error";
       show("Análisis no disponible: " + error.message);
@@ -146,6 +146,9 @@ export function setupSongAnalysis(ctx) {
     ctx.save();
     ctx.refresh();
   };
+  const sensitivity=$("chord-sensitivity");
+  sensitivity.oninput=()=>{$("chord-sensitivity-value").value=Number(sensitivity.value)<25?"Más detalle":Number(sensitivity.value)>40?"Más estable":"Equilibrado";};
+  sensitivity.onchange=()=>{const track=ctx.current;if(!track)return;track.analysis={...(track.analysis||{}),decodingPenalty:Number(sensitivity.value)};ctx.save();analyze(true);};
   $("reanalyze-audio").onclick = () => analyze(true);
   window.addEventListener("pagehide", cancel);
   return { analyze, cancel };

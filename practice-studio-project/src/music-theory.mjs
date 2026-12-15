@@ -30,7 +30,7 @@ export const CHORD_TYPES = Object.freeze({
   sixth: { name: "Sexta mayor", suffix: "6", intervals: [0, 4, 7, 9] },
   min9: { name: "Novena menor", suffix: "m9", intervals: [0, 3, 7, 10, 14] },
 });
-export function chordNotes(root, type = "major", inversion = 0, octave = 3) {
+export function chordNotes(root, type = "major", inversion = 0, octave = 4) {
   if (
     !Number.isInteger(root) ||
     root < 0 ||

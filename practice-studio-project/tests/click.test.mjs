@@ -79,3 +79,7 @@ test("click seeks by song position while running and survives centre cancellatio
   assert.ok(l.some((v) => v !== 0));
   assert.ok(l.every((v, i) => v === -r[i]));
 });
+test('independent click level can mute the click without changing song volume',()=>{
+ const f=fixture();f.settings.volume=0;f.settings.clickVolume=100;const click=new AlignedClick();click.start(f.engine,f.settings);assert.ok(f.source.buffer.getChannelData(0).some(v=>v!==0));
+ f.settings.volume=100;f.settings.clickVolume=0;click.start(f.engine,f.settings);assert.ok(f.source.buffer.getChannelData(0).every(v=>v===0));
+});

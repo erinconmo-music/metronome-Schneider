@@ -1,18 +1,19 @@
-# Estado del proyecto · worshipStudioLab
+# Estado del proyecto · WorshipStudioLab
 
 Actualizado: 2026-12-14. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
 
-## Piloto 3.8 · LV-Chordia (vigente en esta rama)
+## Piloto 3.8.0-pilot.2 · WorshipStudioLab (vigente)
 
-- Worktree separado: `/Volumes/Acordivo T7/Codex/Worktrees/lv-chordia-pilot/wls`; rama `codex/lv-chordia-pilot`; versión `3.8.0-pilot.1`. Original 3.7 intacto; no merge ni despliegue público.
-- Reemplazado el reconocedor anterior por LV-Chordia JS/ONNX/WASM; sin fallback. Tempo independiente conservado. Audio procesado en navegador, artefactos propios verificados. Biblioteca personal aislada para el piloto.
-- Revisor: overview, zoom temporal, actual/siguiente, seguimiento, lista paginada/filtrable, corrección/deshacer/restaurar y aviso de errores. Disponible desde audio y Chart Studio. No sobrescribe chart manual.
-- 75/75 pruebas completas, 15/15 dirigidas tras ajuste de normalización; build y auditoría correctos. Inferencia real en IAB con WAV sintético original de 48 s: 90,01 BPM, C, 9 segmentos, inversión C/E; error observado F→Fmaj7. Reanálisis real conserva corrección F y reproducción avanza. No es benchmark profesional.
-- Revisión responsive 390/768/1280 sin desbordamiento del revisor; pendiente Safari/iPad y Android físicos, canciones largas y corpus anotado de 10 canciones.
-- **Antes de redistribuir públicamente binarios**: resolver fuente correspondiente/rebuild de libsoxr histórico; revisión exacta no recuperable de su remoto. Se conservan licencias y se documenta el bloqueo; no se afirma cumplimiento cerrado por añadir avisos. Ver `src/vendor/lv-chordia/source/README.md`.
-- Copia combinada del remoto validada: instalación limpia npm ci --ignore-scripts, 75/75 tests, build y audit de producción sin vulnerabilidades. Fuente sincronizado en `codex/lv-chordia-pilot`, commit funcional remoto `6328bce5b8e307070e8cbf82532052b68712e521`; local `29d6892`. 55/55 archivos leídos de vuelta e idénticos, sin rutas fuera de `practice-studio-project/`; iniciador ejecutable conservado. Cierre documental posterior en la misma rama. Base remota `fe179ac049ea708d64542f8a42c9da4cf73f8cc5`, comparación de tres versiones sin conflictos.
-- Revisión visual independiente por revisor general alternativo: ship al alcance de la extensión, sin correcciones materiales. Se usó ese revisor porque el rol específico no está disponible en el entorno. Capturas móviles/tablet repetidas para eliminar padding negro del navegador. codebase-memory reindexado: 797 nodos / 2301 relaciones, generación `2026-12-15T01:20:43Z`, cobertura metadata_match para las cinco fuentes principales modificadas; exclusiones de tools/tests/vendor se comprueban por lectura directa. Graphify de 3.7 permanece histórico; no se declara actualizado con estos cambios.
-- Arranque: `npm run pilot` o iniciador `.command`; http://127.0.0.1:4328/#practice. Evidencia y límites: `tasks/lv-chordia-pilot.md`.
+- Rama/worktree aislados `codex/lv-chordia-pilot`, puerto 4328; 3.7 y main conservados. Sin merge ni publicación pública.
+- Acordes integrados sobre la onda principal con zoom, cursor, actual/siguiente y corrección inline; lista detallada opcional con mini onda real. Aviso de errores conservado.
+- Fuente correspondiente de **libsoxr reconstruida**: revisión oficial 945b592b70470e29f917f4de89b4281fbbd540c0, SDK Emscripten 3.1.74, receta reproducida dos veces; 129511 bytes SHA256 6fb3db142de8212a86388508a44b7c2bf68a0df3bff4a37ddc1f5043881c8300. 20 comparaciones PCM bit a bit idénticas al runtime anterior. El binario histórico sin fuente recuperable se retiró; build incluye fuente íntegra, modificaciones y licencias. D12 queda sustituida por D14 para esta versión.
+- Chart manual con tamaños, negrita/cursiva/subrayado, alineación, color y resaltados cromáticos; interlineado simple. Quitados inserción +Acorde e importación de letras online. MusicXML y exportación PDF/TXT/DOCX conservados.
+- Piano acústico muestreado con atribución Alexander Holm CC BY 3.0; acordes con octava elegible, C4 por defecto. Volumen del click independiente; autoanálisis tras decodificar la importación.
+- Registro vocal: corregida apertura en router; micrófono con medidor y alternativa de grabación local de voz sola. Prueba real de archivo sintético en navegador devuelve C3–G4; micrófono físico pendiente.
+- Control de estabilidad ajusta decoder (10–60, 30 upstream por defecto); conserva cambios rápidos o reduce fragmentación. No añade vocabulario ni garantiza jazz/funk. No se publican porcentajes de precisión sin corpus anotado.
+- Verificación técnica y tareas externas detalladas en `tasks/release-3.8-pilot2.md`. Índices actualizados se entregan con manifiesto/hash e informe en `graphify-out/`; el estado verificable de ese artefacto manda sobre los índices históricos descritos abajo.
+- Fuente se sincroniza exclusivamente bajo `practice-studio-project/`, comprobando cambios concurrentes, en la rama piloto. Git conserva los commits finales; sincronizar no equivale a desplegar.
+- Arranque: `npm run pilot` o `Iniciar WorshipStudioLab.command`; http://127.0.0.1:4328/#practice.
 
 ## Base 3.7 preservada (histórico)
 

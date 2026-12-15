@@ -21,7 +21,7 @@ test("chord voicings preserve pitch classes, ascending notes and inversion bass 
           ),
         );
       }
-  assert.deepEqual(chordNotes(0, "maj7", 1), [52, 55, 59, 60]);
+  assert.deepEqual(chordNotes(0, "maj7", 1), [64, 67, 71, 72]);
   assert.equal(chordName(0, "maj7", 1), "Cmaj7/E");
   assert.equal(noteName(60), "C4");
   assert.throws(() => chordNotes(12));

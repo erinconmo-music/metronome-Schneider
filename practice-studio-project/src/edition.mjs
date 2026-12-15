@@ -32,7 +32,7 @@ export function updateEdition() {
     ? "PRUEBA · 1 canción"
     : onlineEdition
       ? "FULL · tu cuenta"
-      : "PILOTO · LV-Chordia";
+      : "WorshipStudioLab · Piloto";
   if (onlineEdition) {
     badge.href = "./account.html";
     const a = document.querySelector("#trial-notice a");

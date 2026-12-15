@@ -362,3 +362,5 @@
 #vocal-dialog:not([data-guide="0"]) #vocal-start {
   display: none;
 }
+
+.vocal-input-level{display:flex;align-items:center;gap:12px;font-size:12px;color:#49595f;margin:12px 0}.vocal-input-level meter{flex:1;max-width:260px;min-height:18px}.vocal-file-option{margin:16px 0}.vocal-file-option p{max-width:65ch}.vocal-file-option input{max-width:100%}

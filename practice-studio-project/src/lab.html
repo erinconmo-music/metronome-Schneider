@@ -80,6 +80,7 @@
         </select></label
       ><label
         >Sonido<select id="lab-tone">
+          <option value="piano" selected>Piano acústico</option>
           <option value="triangle">Suave</option>
           <option value="sine">Puro</option>
         </select></label
@@ -97,7 +98,7 @@
       class="lab-keyboard"
       aria-label="Piano virtual"
     ></div>
-    <p id="lab-piano-status" role="status">Toca una nota para escucharla.</p>
+    <p id="lab-piano-status" role="status">Toca una nota para escucharla.</p><p class="piano-credit">Piano acústico de Alexander Holm · <a href="./licenses.html" target="_blank" rel="noopener noreferrer">Créditos y licencias</a></p>
   </section>
   <section id="lab-chords" hidden aria-labelledby="lab-chord-heading">
     <h3 id="lab-chord-heading">Constructor de acordes</h3>
@@ -105,6 +106,7 @@
       <label>Fundamental<select id="lab-root"></select></label
       ><label>Tipo<select id="lab-quality"></select></label
       ><label>Inversión<select id="lab-inversion"></select></label>
+      <label>Octava<select id="lab-chord-octave"><option value="2">C2</option><option value="3">C3</option><option value="4" selected>C4</option><option value="5">C5</option></select></label>
     </div>
     <div class="chord-answer">
       <output id="lab-chord-name">C</output>
@@ -172,7 +174,7 @@
   <section id="resource-editions" hidden>
     <div class="collection-heading" id="catalog-format-controls">
       <div>
-        <h3>La biblioteca de worshipStudioLab</h3>
+        <h3>La biblioteca de WorshipStudioLab</h3>
         <p>
           Letras con acordes, charts completos y lead sheets. Cada publicación
           reúne el material por canción y artista.
@@ -205,7 +207,7 @@
       <div class="score-sample">
         <p class="sample-label">Muestra de formato · ejercicio original</p>
         <h4>Una nueva canción</h4>
-        <p>worshipStudioLab · C mayor · 4/4 · 72 BPM</p>
+        <p>WorshipStudioLab · C mayor · 4/4 · 72 BPM</p>
         <div class="sample-bars">
           <span>C<br /><small>Intro · 4 compases</small></span
           ><span>Am<br /><small>Verso</small></span

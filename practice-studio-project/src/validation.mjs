@@ -57,6 +57,7 @@ export function analysisData(raw, duration) {
     chords,
     keyConfidence: clamp(raw.keyConfidence, 0, 1),
     duration,
+    decodingPenalty: clamp(raw.decodingPenalty ?? 30,10,60,30),
   };
 }
 export function chartData(raw) {

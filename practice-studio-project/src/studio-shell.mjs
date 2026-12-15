@@ -72,9 +72,9 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
   logo.width = 34;
   logo.height = 34;
   brand.querySelector(".logo")?.replaceChildren(logo);
-  brand.setAttribute("aria-label", "worshipStudioLab inicio");
+  brand.setAttribute("aria-label", "WorshipStudioLab inicio");
   const word = brand.lastElementChild;
-  word.replaceChildren(document.createTextNode("worshipStudioLab"));
+  word.replaceChildren(document.createTextNode("WorshipStudioLab"));
   const libraryButton = el("button", undefined, "library-toggle");
   libraryButton.type = "button";
   libraryButton.id = "library-toggle";
@@ -193,6 +193,7 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
     $("harmony-open"),
     el("span", "Acordes estimados por IA · escucha y revisa."),
   );
+  harmonyAccess.append($("chord-sensitivity").closest("label"));
   $("dropzone").after(harmonyAccess);
   const analysis = el("details", undefined, "analysis-tools"),
     analysisSummary = el("summary", "Análisis");

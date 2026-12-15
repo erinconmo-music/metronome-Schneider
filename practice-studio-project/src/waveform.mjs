@@ -76,6 +76,7 @@ export class Waveform {
     b = 0,
     beats = [],
     chords = [],
+    chordLabel = value => value,
     viewport = null,
   }) {
     const canvas = this.canvas,
@@ -140,10 +141,22 @@ export class Waveform {
       ctx.fillStyle = "#ffae7614";
       ctx.fillRect(x(a), 0, x(b) - x(a), h);
     }
+    const chordHeight = !this.overview && chords.length ? 28 : 0;
+    if(chords.length){
+      ctx.font="600 12px system-ui";
+      for(const chord of chords){
+        if(chord.end<start||chord.start>start+span)continue;
+        const left=Math.max(0,x(chord.start)),right=Math.min(w,x(chord.end)),width=Math.max(1,right-left-1),active=position>=chord.start&&position<chord.end;
+        ctx.fillStyle=active?"#246d82":chord.edited?"#b9dbcd":"#d3e3e7";
+        ctx.fillRect(left,0,width,this.overview?4:26);
+        const label=chord.chord==="N"?"—":chordLabel(chord.chord);
+        if(!this.overview && width>ctx.measureText(label).width+12){ctx.fillStyle=active?"#fff":"#202629";ctx.fillText(label,left+6,18);}
+      }
+    }
     const compact = this.overview;
-    const band = (h - (compact ? 20 : 64)) / this.channels.length;
+    const band = (h - (compact ? 20 : 64) - chordHeight) / this.channels.length;
     this.channels.forEach((peaks, c) => {
-      const middle = (compact ? 4 : 40) + band * (c + 0.5),
+      const middle = (compact ? 4 : 40 + chordHeight) + band * (c + 0.5),
         count = Math.floor(w / 2);
       for (let i = 0; i < count; i++) {
         const t = start + (i / count) * span,
@@ -183,11 +196,11 @@ export class Waveform {
       if (lane < 0) lane = 2;
       occupied[lane] = left + width;
       ctx.fillStyle = "#b2ceff";
-      ctx.fillRect(x(m.at), 18 + lane * 18, 1, h - 35 - lane * 18);
+      ctx.fillRect(x(m.at), 18 + chordHeight + lane * 18, 1, h - 35 - chordHeight - lane * 18);
       ctx.fillStyle = "#253e62";
-      ctx.fillRect(left, lane * 18, width, 17);
+      ctx.fillRect(left, chordHeight + lane * 18, width, 17);
       ctx.fillStyle = "#e1edff";
-      ctx.fillText(label, left + 6, lane * 18 + 12);
+      ctx.fillText(label, left + 6, chordHeight + lane * 18 + 12);
     }
     if (loop) {
       ctx.font = "bold 12px system-ui";

@@ -1,3 +1,4 @@
+import { waveformPeaks } from "./inline-harmony.mjs";
 import { activeChordIndex, DISCLAIMER } from "./lv-chord-adapter.mjs";
 const time = (n) =>
   `${Math.floor(Math.max(0, n) / 60)}:${String(Math.floor(Math.max(0, n) % 60)).padStart(2, "0")}`;
@@ -126,7 +127,7 @@ export function setupHarmonyReview(ctx) {
     summary,
     node(
       "p",
-      "LV-Chordia analiza el audio en tu navegador. Reconoce 301 estados, incluidas inversiones y algunas extensiones. No identifica explícitamente todas las dominantes alteradas. La tonalidad y el tempo también son estimaciones. No sustituye una revisión musical.",
+      "WorshipStudioLab analiza el audio en tu navegador. Reconoce 301 estados, incluidas inversiones y algunas extensiones. No identifica explícitamente todas las dominantes alteradas. La tonalidad y el tempo también son estimaciones. No sustituye una revisión musical.",
     ),
   );
   dialog.append(
@@ -143,6 +144,7 @@ export function setupHarmonyReview(ctx) {
     info,
   );
   document.body.append(dialog);
+  let peaks=[],peakBuffer=null;
   let trackId = null,
     chords = [],
     selected = -1,
@@ -248,6 +250,12 @@ export function setupHarmonyReview(ctx) {
         c.fillStyle = i === active ? "#ffffff" : "#202629";
         c.fillText(display(chord.chord), x + 7, 60);
       }
+    }
+    if(overviewMode){
+      const buffer=ctx.buffer?.();if(buffer!==peakBuffer){peakBuffer=buffer;peaks=waveformPeaks(buffer);}
+      c.fillStyle="#4c8191";c.globalAlpha=.78;
+      for(let i=0;i<Math.floor(width);i++){const peak=peaks[Math.min(peaks.length-1,Math.floor(i/width*peaks.length))]||0;const height=Math.max(1,peak*54);c.fillRect(i,32-height/2,1,height);}
+      c.globalAlpha=1;
     }
     if (overviewMode) {
       c.strokeStyle = "#246d82";

@@ -1,4 +1,4 @@
-> **Versión piloto 3.8 · LV-Chordia**: este checkout pertenece a `codex/lv-chordia-pilot`. Abrir `Iniciar WLS LV-Chordia.command` o ejecutar `npm run pilot` para probar en http://127.0.0.1:4328/#practice. El reconocimiento anterior fue retirado en este piloto. Leer [alcance, pruebas y pendientes](tasks/lv-chordia-pilot.md), especialmente antes de redistribuir binarios públicamente. La versión 3.7 original no se fusionó ni publicó.
+> **WorshipStudioLab 3.8.0-pilot.2**: este checkout pertenece a `codex/lv-chordia-pilot`. Abrir `Iniciar WorshipStudioLab.command` o ejecutar `npm run pilot` para probar en http://127.0.0.1:4328/#practice. El reconocimiento anterior fue retirado en este piloto. Leer [estado actual, rebuild y publicación](tasks/release-3.8-pilot2.md); el documento piloto anterior conserva evidencia histórica. La versión 3.7 original no se fusionó ni publicó.
 
 ## Administración online · 3.7
 
@@ -8,7 +8,7 @@ Preparada para alojamiento estático HTTPS con Supabase. [Configuración en orde
 
 Administración editorial local: abre «Iniciar administración WLS.command» o ejecuta `npm run admin`, y entra en http://127.0.0.1:4313/admin/. Permite crear canciones, subir archivos y publicar en la biblioteca del proyecto. Los originales de pago quedan fuera de la web y Gumroad se prepara con enlaces de producto reales, sin activar cobros. [Guía de uso](tasks/admin-local.md) y [estado verificado/límites](tasks/release-3.6.md). El administrador remoto con cuentas y la publicación comercial siguen pendientes.
 
-Estudio de práctica musical y charts que funciona en el navegador. Audio, biblioteca, letras, partituras y resultados vocales permanecen en el dispositivo. No requiere companion, Python de audio, modelos ni servicio IA. Sin afiliación con Anytune, SingRange, Vocal Range Finder o Moises; no distribuye sus recursos ni algoritmos propietarios.
+Estudio de práctica musical y charts que funciona en el navegador. Audio, biblioteca, letras, partituras y resultados vocales permanecen en el dispositivo. El piloto actual ejecuta modelos ONNX/WASM en el navegador; no requiere servidor de audio ni envío del PCM. Los apartados 3.6/3.7 posteriores son históricos. Sin afiliación con Anytune, SingRange, Vocal Range Finder o Moises; no distribuye sus recursos ni algoritmos propietarios.
 
 ## Ediciones
 

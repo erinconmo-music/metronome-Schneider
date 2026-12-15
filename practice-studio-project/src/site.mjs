@@ -604,9 +604,7 @@ export async function setupSite(ctx) {
   rail.append(details);
   const editing = make("details", undefined, "chart-import-tools");
   editing.append(
-    make("summary", "Letra y acordes detectados"),
-    $("lyrics-panel"),
-    dialog.querySelector(".lacuerda-panel"),
+    make("summary", "Acordes detectados"),
     dialog.querySelector(".detected-harmony"),
   );
   rail.append(editing);
@@ -735,7 +733,7 @@ export async function setupSite(ctx) {
     );
     const url = new URL(location.href);
     url.hash = song ? `song/${song.id}` : "library";
-    share.href = `https://wa.me/?${new URLSearchParams({ text: `${track.name} · ${[...facts.children].map((n) => n.textContent).join(" · ")}\n${song ? url.href : "worshipStudioLab"}` })}`;
+    share.href = `https://wa.me/?${new URLSearchParams({ text: `${track.name} · ${[...facts.children].map((n) => n.textContent).join(" · ")}\n${song ? url.href : "WorshipStudioLab"}` })}`;
     if (track.id !== metaTrackId) {
       metaTrackId = track.id;
       referenceInput.value = metadata.youtube || "";

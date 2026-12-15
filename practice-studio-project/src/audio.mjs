@@ -131,7 +131,9 @@ export class Engine {
     if (this.offset >= this.buffer.duration - 0.01) this.offset = 0;
     if (s.loop && (this.offset < s.a || this.offset >= s.b)) this.offset = s.a;
     this.st = new SoundTouchNode({ context: this.ctx });
-    this.route = graph(this.ctx, s);
+    this.route = graph(this.ctx, { ...s, volume:100 });
+    this.songGain = this.ctx.createGain();
+    this.songGain.gain.value = s.volume / 100;
     this.st.connect(this.route.input);
     this.route.output.connect(this.ctx.destination);
     const source = this.ctx.createBufferSource();
@@ -143,7 +145,8 @@ export class Engine {
     this.st.playbackRate.value = this.rate;
     this.st.pitchSemitones.value = s.pitch;
     this.st.pitch.value = 2 ** (s.cents / 1200);
-    source.connect(this.st);
+    source.connect(this.songGain);
+    this.songGain.connect(this.st);
     this.source = source;
     this.anchor = this.ctx.currentTime + 0.025;
     this.wraps = 0;
@@ -171,6 +174,8 @@ export class Engine {
       } catch {}
       source.disconnect();
     }
+    this.songGain?.disconnect();
+    this.songGain = null;
     this.st?.disconnect();
     this.st?.port.close();
     this.st = null;
@@ -201,7 +206,7 @@ export class Engine {
       this.st.playbackRate.value = this.rate;
       this.st.pitchSemitones.value = s.pitch;
       this.st.pitch.value = 2 ** (s.cents / 1200);
-      this.route.gain.gain.setTargetAtTime(
+      this.songGain.gain.setTargetAtTime(
         s.volume / 100,
         this.ctx.currentTime,
         0.02,

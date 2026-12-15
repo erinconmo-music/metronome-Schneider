@@ -34,7 +34,7 @@ export const SAMPLE_SONGS = [
   format,
   instrumentation,
   cover,
-  artist: "worshipStudioLab",
+  artist: "WorshipStudioLab",
   genre: "Worship",
   meter: '4/4',
   sample: true,

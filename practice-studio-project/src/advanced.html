@@ -8,6 +8,7 @@
     <span>Tempo <strong id="detected-bpm">—</strong></span
     ><span>Tonalidad <strong id="detected-key">—</strong></span>
   </div>
+  <label class="harmony-sensitivity" title="Menor estabilidad conserva cambios rápidos; mayor estabilidad exige más evidencia antes de cambiar. No amplía el vocabulario y puede ocultar acordes de paso.">Estabilidad de cambios <input id="chord-sensitivity" type="range" min="10" max="60" step="5" value="30" aria-label="Estabilidad de cambios de acorde" /><output id="chord-sensitivity-value">Equilibrado</output></label>
   <div class="analysis-row">
     <button id="reanalyze-audio" data-loaded disabled>Analizar audio</button
     ><button id="cancel-audio-analysis" hidden>Detener análisis</button
@@ -19,7 +20,7 @@
       aria-label="Progreso del análisis"
     ></progress
     ><span id="audio-analysis-status" role="status"
-      >LV-Chordia analiza el audio aquí. Los acordes pueden contener
+      >WorshipStudioLab analiza el audio aquí. Los acordes pueden contener
       errores.</span
     >
   </div>
@@ -67,66 +68,8 @@
     ><button id="chart-view" aria-pressed="false">Solo lectura</button>
   </div>
   <p id="chart-progress" role="status">
-    Selecciona una sílaba para añadirle un acorde.
+    Escribe tu canción, selecciona texto y dale formato.
   </p>
-  <details id="lyrics-panel" class="lyrics-search">
-    <summary>Buscar / importar letra online</summary>
-    <label
-      >Nombre de canción y artista<input
-        id="lyrics-query"
-        type="search"
-        maxlength="180"
-        placeholder="Canción — artista" /></label
-    ><button id="lyrics-search">Buscar e importar letra</button>
-    <p id="lyrics-search-status" role="status">
-      Se consulta LRCLIB por nombre; el audio no se envía. La disponibilidad
-      depende del catálogo.
-    </p>
-    <div id="lyrics-results"></div>
-    <a id="lyrics-source" hidden target="_blank" rel="noopener noreferrer"
-      >Fuente de la letra</a
-    >
-  </details>
-  <details class="lacuerda-panel">
-    <summary>Biblioteca LaCuerda.net</summary>
-    <p>
-      Busca letras y acordes en el catálogo de LaCuerda. Los resultados se abren
-      en su sitio; para editar aquí, importa un TXT que puedas utilizar.
-    </p>
-    <div class="lacuerda-search">
-      <label
-        >Canción o artista<input
-          id="lacuerda-query"
-          type="search"
-          maxlength="180"
-          placeholder="Canción — artista" /></label
-      ><a
-        id="lacuerda-search"
-        href="https://lacuerda.net/"
-        target="_blank"
-        rel="noopener noreferrer"
-        >Abrir LaCuerda</a
-      >
-    </div>
-    <div class="lacuerda-links">
-      <a
-        href="https://acordes.lacuerda.net/marcos_witt/"
-        target="_blank"
-        rel="noopener noreferrer"
-        >Marcos Witt</a
-      ><a
-        href="https://acordes.lacuerda.net/miel_san_marcos/"
-        target="_blank"
-        rel="noopener noreferrer"
-        >Miel San Marcos</a
-      ><a
-        href="https://acordes.lacuerda.net/marco_barrientos/"
-        target="_blank"
-        rel="noopener noreferrer"
-        >Marco Barrientos</a
-      >
-    </div>
-  </details>
   <div class="chart-workspace">
     <section
       class="chart-paper"

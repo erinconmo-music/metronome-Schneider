@@ -95,11 +95,11 @@ test("Chart Studio initializes, migrates legacy charts, opens paginated chord re
     dom.window.close();
   }
 });
-test("rich editor preserves selection, inserts and transposes manual chords, keeps formatting and exports a valid ZIP DOCX", async () => {
+test("text editor preserves legacy charts, formatting and exports a valid ZIP DOCX", async () => {
   const dom = environment('<section id="editor"></section>');
   let saves = 0;
   const chart = {
-    text: "Hola mundo",
+    text: "[C]Hola mundo",
     key: "C",
     shift: 0,
     notation: "american",
@@ -112,18 +112,9 @@ test("rich editor preserves selection, inserts and transposes manual chords, kee
     (m) => messages.push(m),
   );
   editor.load("own");
-  const page = document.querySelector(".rich-page"),
-    text = page.querySelector("p").firstChild.firstChild;
-  const range = document.createRange();
-  range.setStart(text, 0);
-  range.setEnd(text, 2);
-  getSelection().addRange(range);
-  editor.remember();
-  document.querySelector(".rich-tools input").value = "C";
-  [...document.querySelectorAll("button")]
-    .find((b) => b.textContent === "+ Acorde")
-    .click();
-  assert.equal(chart.document[0][0].runs[0].chord, "C");
+  assert.equal(document.querySelector('button[aria-label="Colocar acorde sobre la selección"]'),null);
+  assert.equal(document.querySelector('[aria-label="Tamaño de letra"]').value,"14");
+  assert.equal(document.querySelector('[data-chord]').dataset.chord,"C");
   assert.match(editor.text(), /Hola mundo/);
   chart.shift = 1;
   editor.load("own");

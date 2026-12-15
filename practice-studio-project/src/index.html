@@ -15,7 +15,7 @@
     <link rel="icon" href="brand.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <title>worshipStudioLab · Practica, crea y toca</title>
+    <title>WorshipStudioLab · Practica, crea y toca</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="studio.css" />
     <link rel="stylesheet" href="chart.css" />
@@ -35,12 +35,12 @@
   </head>
   <body>
     <header>
-      <a class="brand" href="./" aria-label="worshipStudioLab inicio"
+      <a class="brand" href="./" aria-label="WorshipStudioLab inicio"
         ><span class="logo">S<span>≋</span></span
-        ><span>worshipStudioLab</span></a
+        ><span>WorshipStudioLab</span></a
       >
       <nav>
-        <a href="../">Metrónomo worshipStudioLab</a
+        <a href="../">Metrónomo WorshipStudioLab</a
         ><button id="openVocal">Registro vocal</button
         ><button id="help">Guía</button>
       </nav>
@@ -408,7 +408,8 @@
               max="5"
               step="0.01"
               value="0" /></label
-          ><button id="download-click" data-loaded disabled>
+          ><label>Volumen del click <output id="clickVolume-value">70%</output><input id="clickVolume" type="range" min="0" max="100" value="70" aria-label="Volumen del click" /></label>
+<button id="download-click" data-loaded disabled>
             Descargar click WAV</button
           ><small
             >Ajusta BPM y desfase manualmente para alinear el pulso.</small

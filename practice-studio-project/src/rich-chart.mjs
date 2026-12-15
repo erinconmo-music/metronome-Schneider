@@ -54,6 +54,7 @@ export class RichChart {
       ["↷", "redo", "Rehacer"],
       ["B", "bold", "Negrita"],
       ["U", "underline", "Subrayado"],
+      ["I", "italic", "Cursiva"],
       ["⇤", "justifyLeft", "Alinear a la izquierda"],
       ["↔", "justifyCenter", "Centrar"],
       ["⇥", "justifyRight", "Alinear a la derecha"],
@@ -72,60 +73,24 @@ export class RichChart {
         );
       }
     });
-    const chord = node("input");
-    chord.placeholder = "C, F#m, G/B";
-    chord.maxLength = 24;
-    chord.setAttribute("aria-label", "Acorde americano para la selección");
-    this.toolbar.append(chord);
-    button("+ Acorde", "Colocar acorde sobre la selección", () => {
-      if (!validChord(chord.value.trim())) {
-        this.status("Escribe un acorde americano, por ejemplo C, F#m o G/B.");
-        return;
-      }
-      this.restore();
-      const selection = getSelection();
-      if (!this.validRange() || selection.isCollapsed) {
-        this.status(
-          "Selecciona primero una sílaba o palabra dentro de una página.",
-        );
-        return;
-      }
-      const r = selection.getRangeAt(0);
-      if (r.toString().includes("\n") || !r.toString().trim()) {
-        this.status("Selecciona texto de una sola línea.");
-        return;
-      }
-      // Plain selected text prevents nested editable chord wrappers.
-      const span = node("span", r.toString());
-      span.dataset.chord = chord.value.trim();
-      span.dataset.label = chordLabel(span.dataset.chord, this.chart());
-      span.className = "manual-chord";
-      for (const old of this.pages.querySelectorAll("[data-chord]")) {
-        if (r.intersectsNode(old)) {
-          delete old.dataset.chord;
-          delete old.dataset.label;
-          old.classList.remove("manual-chord");
-        }
-      }
-      r.deleteContents();
-      r.insertNode(span);
-      r.selectNodeContents(span);
-      selection.removeAllRanges();
-      selection.addRange(r);
-      this.remember();
-      this.commit();
-    });
-    button("− Acorde", "Quitar acorde de la selección", () => {
-      this.restore();
-      const sel = getSelection();
-      if (!this.validRange()) return;
-      const r = sel.getRangeAt(0);
-      for (const s of this.pages.querySelectorAll("[data-chord]"))
-        if (r.intersectsNode(s)) {
-          s.replaceWith(...s.childNodes);
-        }
-      this.commit();
-    });
+    const sizeLabel = node("label", "Tamaño"), size = node("select");
+    size.setAttribute("aria-label", "Tamaño de letra");
+    for (const value of [8,10,11,12,14,16,18,20,24,28,32,36,48]) {
+      const option = node("option", `${value} pt`); option.value=value;size.append(option);
+    }
+    size.value="14";
+    size.onchange=()=>{this.requestedFontSize=Number(size.value);this.command("fontSize","7");};
+    sizeLabel.append(size);this.toolbar.append(sizeLabel);
+    for (const [label,command,value] of [["Color de texto","foreColor","#202629"],["Resaltado","hiliteColor","#fff2a8"]]) {
+      const wrapper=node("label",label),color=node("input");color.type="color";color.value=value;color.setAttribute("aria-label",label);
+      color.oninput=()=>this.command(command,color.value);wrapper.append(color);this.toolbar.append(wrapper);
+    }
+    const chromatic=node("select"),chromaticLabel=node("label","Paleta cromática");
+    chromatic.setAttribute("aria-label","Resaltado cromático");
+    for (const [label,color] of [["Sin resaltado","transparent"],["C · coral","#ffd0c8"],["C♯ · naranja","#ffdab3"],["D · ámbar","#ffe8a3"],["D♯ · amarillo","#fff5a6"],["E · lima","#e4f5b3"],["F · verde","#c2ebcd"],["F♯ · menta","#b8eddf"],["G · cian","#bdebf1"],["G♯ · azul","#c8ddff"],["A · violeta","#dfd1ff"],["A♯ · lavanda","#edd1f4"],["B · rosa","#f7cfe2"]]) {
+      const option=node("option",label);option.value=color;chromatic.append(option);
+    }
+    chromatic.onchange=()=>this.command("hiliteColor",chromatic.value);chromaticLabel.append(chromatic);this.toolbar.append(chromaticLabel);
     button("+ Página", "Añadir página al final", () => {
       if (this.pages.children.length >= 100) return;
       const p = this.makePage([]);
@@ -193,7 +158,7 @@ export class RichChart {
       s.addRange(this.range);
     }
   }
-  command(cmd) {
+  command(cmd, value = null) {
     if (cmd === "undo" || cmd === "redo") {
       this.travel(cmd === "undo" ? -1 : 1);
       return;
@@ -203,10 +168,11 @@ export class RichChart {
       this.status("Toca primero el documento o selecciona el texto.");
       return;
     }
-    if (!document.execCommand(cmd, false, null))
+    if (!document.execCommand(cmd, false, value))
       this.status(
         "Usa el menú de edición o el atajo del dispositivo para esta acción.",
       );
+    this.applyFontSize();
     this.commit();
     this.remember();
   }
@@ -236,6 +202,12 @@ export class RichChart {
     document.execCommand("insertText", false, n);
     this.commit();
     this.remember();
+  }
+  applyFontSize() {
+    if(!this.requestedFontSize)return;
+    for(const font of this.pages.querySelectorAll('font[size="7"]')) {
+      font.style.fontSize=this.requestedFontSize+"pt";font.removeAttribute("size");
+    }
   }
   readPage(page) {
     const blocks = [];
@@ -277,8 +249,18 @@ export class RichChart {
         )
           ? n.style.textAlign
           : "left";
+      const cssColor = value => {
+        if(/^#[0-9a-f]{6}$/i.test(value))return value.toLowerCase();
+        const rgb=/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(value||"");
+        return rgb?"#"+rgb.slice(1).map(n=>Math.max(0,Math.min(255,Number(n))).toString(16).padStart(2,"0")).join(""):undefined;
+      };
+      const rawSize=parseFloat(n.style.fontSize), size=Number.isFinite(rawSize)?rawSize*(n.style.fontSize.endsWith("px")?.75:1):style.size;
       const next = {
         ...style,
+        ...(size?{size}:{}),
+        ...(cssColor(n.style.color||n.getAttribute("color"))?{color:cssColor(n.style.color||n.getAttribute("color"))}:{}),
+        ...(n.style.backgroundColor?{highlight:cssColor(n.style.backgroundColor)}:{}),
+        ...(style.italic||["I","EM"].includes(n.tagName)||n.style.fontStyle==="italic"?{italic:true}:{}),
         bold:
           style.bold ||
           ["B", "STRONG", "H1", "H2", "H3", "H4"].includes(n.tagName) ||
@@ -359,6 +341,10 @@ export class RichChart {
       p.style.textAlign = data.align;
       for (const r of data.runs) {
         let part = node(r.bold ? "strong" : "span", r.text);
+        if(r.size)part.style.fontSize=r.size+"pt";
+        if(r.color)part.style.color=r.color;
+        if(r.highlight)part.style.backgroundColor=r.highlight;
+        if(r.italic)part.style.fontStyle="italic";
         if (r.underline) {
           const u = node("u");
           u.append(part);
@@ -394,6 +380,7 @@ export class RichChart {
       }
     };
     page.oninput = () => {
+      this.applyFontSize();
       this.commit();
     };
     page.onpaste = (e) => {

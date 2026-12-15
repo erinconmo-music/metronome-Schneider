@@ -6,6 +6,7 @@ export function clickBuffer(
   multiplier = 1,
   offset = 0,
   measure = 4,
+  volume = 100,
 ) {
   const buffer = ctx.createBuffer(
       1,
@@ -20,7 +21,7 @@ export function clickBuffer(
       freq = i % measure === 0 ? 1500 : 1000;
     for (let j = 0; j < count && start + j < data.length; j++)
       data[start + j] +=
-        0.24 *
+        0.24 * Math.max(0,Math.min(100,Number(volume)||0))/100 *
         Math.exp(-j / (ctx.sampleRate * 0.007)) *
         Math.sin((2 * Math.PI * freq * j) / ctx.sampleRate);
   }
@@ -60,6 +61,7 @@ export class AlignedClick {
       duration,
       settings.bpm,
       settings.mode,
+      settings.clickVolume ?? 70,
     ];
     if (
       !this.cache ||
@@ -74,6 +76,7 @@ export class AlignedClick {
           settings.clickRate,
           settings.clickOffset,
           settings.beats,
+          settings.clickVolume ?? 70,
         ),
       };
     const source = engine.ctx.createBufferSource();

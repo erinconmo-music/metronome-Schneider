@@ -43,7 +43,10 @@ test("music tools mount independently of a song and produce voiced chords and a 
     $("lab-inversion").value = "1";
     $("lab-inversion").dispatchEvent(new dom.window.Event("change"));
     assert.equal($("lab-chord-name").value, "Cmaj7/E");
-    assert.equal($("lab-chord-notes").textContent, "E3 · G3 · B3 · C4");
+    assert.equal($("lab-chord-notes").textContent, "E4 · G4 · B4 · C5");
+    $("lab-chord-octave").value="3";
+    $("lab-chord-octave").dispatchEvent(new dom.window.Event("change"));
+    assert.equal($("lab-chord-notes").textContent,"E3 · G3 · B3 · C4");
     document.querySelector('[data-lab="chords"]').click();
     assert.equal($("lab-piano").hidden, true);
     assert.equal($("lab-chords").hidden, false);

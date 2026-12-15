@@ -1,0 +1,165 @@
+{
+  "newSHA": "6fb3db142de8212a86388508a44b7c2bf68a0df3bff4a37ddc1f5043881c8300",
+  "results": [
+    {
+      "length": 31,
+      "type": "impulse",
+      "output": 16,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "4fc80b93993b8951cde851c6079ea2699892f1b30ecc8633152be2741be1f66f"
+    },
+    {
+      "length": 31,
+      "type": "sine",
+      "output": 16,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "cd6214736a2070381b987aa058beb10442d196d54e1953a8123fe684bd7e41be"
+    },
+    {
+      "length": 31,
+      "type": "chirp",
+      "output": 16,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "4670badebbd2ce0c9933655ba74bf857f86c094313c02c498d16b8c0ac6ba283"
+    },
+    {
+      "length": 31,
+      "type": "noise",
+      "output": 16,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "efd4221e3c72798fa0d14bf013f0efd53162107f9638f9cbdb3d8dd62b87aa05"
+    },
+    {
+      "length": 512,
+      "type": "impulse",
+      "output": 256,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "ae42c6754a7a0c10ddb6bba16247acc999604128c0c202bc8f582b768d11355d"
+    },
+    {
+      "length": 512,
+      "type": "sine",
+      "output": 256,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "64adc528b7ce64ac922cfe6238d7ed7dfc8e55734c50f8f33207999f75bab7cd"
+    },
+    {
+      "length": 512,
+      "type": "chirp",
+      "output": 256,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "6c1dfdcd113210282299fa2becd511aa2406b02b3c837512b5235f952408e7f4"
+    },
+    {
+      "length": 512,
+      "type": "noise",
+      "output": 256,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "7da9515376ad9a096460b2599fa62ffc8b92a9c5fcbf964e1284dc2bf6860036"
+    },
+    {
+      "length": 8193,
+      "type": "impulse",
+      "output": 4097,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "2374e89d7c93782b8968e6b9ac3955e452fd0027adece8f4ceb65929159e2bad"
+    },
+    {
+      "length": 8193,
+      "type": "sine",
+      "output": 4097,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "797487b0d4505a0e3271735dcdafd4764a0a00cb10cca811721fc86f7818a539"
+    },
+    {
+      "length": 8193,
+      "type": "chirp",
+      "output": 4097,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "86f167e9cb08e3903d101dda645ccec8fa64de9812db7c5da73dcc880eace91e"
+    },
+    {
+      "length": 8193,
+      "type": "noise",
+      "output": 4097,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "f0bee5e4f73fe69667b98b274fb73d2488607ced7dce4e2a25b899096b224338"
+    },
+    {
+      "length": 44100,
+      "type": "impulse",
+      "output": 22050,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "b62c8183d48818f80365ee8aa3b44a86b6650a6cefc4de8fedd9ece50213a58f"
+    },
+    {
+      "length": 44100,
+      "type": "sine",
+      "output": 22050,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "92fdc8d3f4a415200070ee074bad0eeade8f09d7f2f6a354ab3fde621ca46c70"
+    },
+    {
+      "length": 44100,
+      "type": "chirp",
+      "output": 22050,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "3aa9dbd64d8937ec6fbb62f6b576d68a58b417a5968e2c4ed8d72b98162d5009"
+    },
+    {
+      "length": 44100,
+      "type": "noise",
+      "output": 22050,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "446bfcb6ef19056371ed9e96b3cd71f4118c40053fd512a69e6e9e934af4e2b2"
+    },
+    {
+      "length": 220500,
+      "type": "impulse",
+      "output": 110250,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "2e0160bd88bacd3a9dcfabd1af8eb5a158bc4025587af6f2cac14f6e3beb1f1e"
+    },
+    {
+      "length": 220500,
+      "type": "sine",
+      "output": 110250,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "13f6e2088f09c87983012eac924d337df890a298eed7ff402c438276eadd6b3b"
+    },
+    {
+      "length": 220500,
+      "type": "chirp",
+      "output": 110250,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "f7affb6d1fe8fd5e4bd03ee42f402f72d4fda64a0d0a43c69eb82a2edf0fad9c"
+    },
+    {
+      "length": 220500,
+      "type": "noise",
+      "output": 110250,
+      "maxError": 0,
+      "rmse": 0,
+      "sha256": "80cc8bb8adc38e2551769d5bae4c87bfeb810ba8f5e66ca6e46920c52cb875d9"
+    }
+  ]
+}

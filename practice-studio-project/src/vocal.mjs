@@ -21,6 +21,8 @@ export function setupVocal() {
     <div class="vocal-controls"><button id="vocal-start" class="primary">Activar micrófono</button><button id="vocal-stop" disabled>Detener</button><button id="vocal-reset">Nuevo registro</button><details class="vocal-device-options"><summary>Elegir micrófono</summary><label>Micrófono <select id="vocal-device"><option value="">Predeterminado</option></select></label></details></div>
     <p id="vocal-status" role="status" aria-live="polite">El micrófono está apagado. Tu voz no se graba ni se envía a la nube.</p>
     <div class="vocal-meter"><div><span>Nota que estás cantando</span><strong id="vocal-note">—</strong><output id="vocal-hz">Sin señal</output></div><div><span>Afinación</span><strong id="vocal-cents">—</strong><meter id="vocal-tuning" min="-50" max="50" value="0" aria-label="Desviación en cents"></meter><output id="vocal-stability">Sostén una nota</output></div></div>
+    <label class="vocal-input-level">Nivel de entrada<meter id="vocal-input-level" min="0" max="1" value="0" aria-label="Nivel del micrófono"></meter></label>
+    <details class="vocal-file-option"><summary>Usar una grabación de voz</summary><p>Voz sola, sin música. Sube hasta 60 segundos cantando desde tu grave cómodo hasta tu agudo. El archivo se analiza aquí y no se sube a la nube.</p><input id="vocal-file" type="file" accept="audio/*" aria-label="Grabación de voz" /></details>
     <canvas id="vocal-trace" height="140" aria-label="Historial visual de las últimas notas detectadas" role="img"></canvas>
     <div class="vocal-range"><div><span>Tu grave</span><strong id="vocal-low">—</strong><button id="vocal-capture-low">Fijar grave actual</button></div><div><span>Extensión observada</span><strong id="vocal-span">—</strong><button id="vocal-save">Guardar resultado</button></div><div><span>Tu agudo</span><strong id="vocal-high">—</strong><button id="vocal-capture-high">Fijar agudo actual</button></div></div>
     <details class="vocal-measure-help"><summary>Cómo interpretar mi resultado</summary><p class="vocal-hint">Estas son tus notas observadas hoy, no una clasificación de voz. Repite con una sola voz, sin música de fondo y sin forzar los extremos. El ruido y otros instrumentos pueden alterar la medición.</p></details>
@@ -33,6 +35,7 @@ export function setupVocal() {
   let ctx = null,
     source = null,
     analyser = null,
+    monitor = null,
     stream = null,
     frame = 0,
     sequence = 0,
@@ -217,10 +220,11 @@ export function setupVocal() {
     try {
       source?.disconnect();
       analyser?.disconnect();
+      monitor?.disconnect();
     } catch {
       /* Already detached. */
     }
-    source = analyser = null;
+    source = analyser = monitor = null;
     const previous = ctx;
     ctx = null;
     if (previous && previous.state !== "closed")
@@ -231,6 +235,7 @@ export function setupVocal() {
     $("vocal-stop").disabled = true;
     $("vocal-device").disabled = false;
     $("vocal-stability").textContent = "Micrófono apagado";
+    $("vocal-input-level").value=0;
     if (message) status(message);
   }
   async function start() {
@@ -274,6 +279,8 @@ export function setupVocal() {
       analyser = ctx.createAnalyser();
       analyser.fftSize = 4096;
       source.connect(analyser);
+      // A silent destination branch keeps the analysis graph pulled without mic feedback.
+      monitor=ctx.createGain();monitor.gain.value=0;analyser.connect(monitor);monitor.connect(ctx.destination);
       stream
         .getAudioTracks()
         .forEach((track) =>
@@ -298,6 +305,8 @@ export function setupVocal() {
         if (now - lastSample >= 60) {
           lastSample = now;
           analyser.getFloatTimeDomainData(samples);
+          const rms=Math.sqrt(samples.reduce((sum,value)=>sum+value*value,0)/samples.length);
+          $("vocal-input-level").value=Math.min(1,rms*5);
           current =
             now < muteUntil ? null : detectPitch(samples, ctx.sampleRate);
           const stable = tracker.update(current, now);
@@ -344,6 +353,41 @@ export function setupVocal() {
       );
     }
   }
+  async function analyzeFile(file) {
+    if(!file)return;
+    stop();
+    if(!file.size || file.size>20*1024*1024){status("Usa una grabación de voz de hasta 20 MB y 60 segundos.");return;}
+    const Context=window.AudioContext||window.webkitAudioContext;
+    if(!Context){status("Este navegador no permite decodificar el audio.");return;}
+    const token=++sequence,decoder=new Context();
+    pending=true;$("vocal-start").disabled=true;$("vocal-stop").disabled=false;
+    try{
+      status("Preparando la grabación de voz…");
+      const buffer=await decoder.decodeAudioData(await file.arrayBuffer());
+      if(token!==sequence)return;
+      if(buffer.duration>60 || buffer.duration<1)throw Error("La grabación debe durar entre 1 y 60 segundos.");
+      tracker.reset();lowOverride=highOverride=null;guideStep=0;trace.length=0;
+      const windowSize=4096,hop=Math.round(buffer.sampleRate*.08),channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
+      const samples=new Float32Array(windowSize);
+      for(let at=0,frameIndex=0;at+windowSize<=buffer.length;at+=hop,frameIndex++){
+        if(token!==sequence)return;
+        for(let i=0;i<windowSize;i++){let value=0;for(const channel of channels)value+=channel[at+i];samples[i]=value/channels.length;}
+        const pitch=detectPitch(samples,buffer.sampleRate);
+        tracker.update(pitch,at/buffer.sampleRate*1000);
+        trace.push(pitch?pitch.midi:null);if(trace.length>120)trace.shift();
+        if(frameIndex%20===0){status(`Analizando tu voz… ${Math.round(at/buffer.length*100)}%`);await new Promise(resolve=>setTimeout(resolve,0));}
+      }
+      if(tracker.low===null||tracker.high===null){status("No se encontraron notas sostenidas. Graba una sola voz, sin acompañamiento, y sostén cada nota al menos un segundo.");return;}
+      guideStep=tracker.high>tracker.low?2:0;showRange();drawTrace();
+      status(guideStep===2?"Grabación analizada. Este es tu rango observado; puedes guardarlo o repetir la prueba.":"Solo se encontró una nota estable. Repite cantando notas graves y agudas cómodas.");
+      return {low:tracker.low,high:tracker.high};
+    }catch(error){if(token===sequence)status(error.message||"No se pudo leer la grabación.");}
+    finally{
+      if(decoder.state!=="closed")await decoder.close().catch(()=>{});
+      if(token===sequence){pending=false;$("vocal-start").disabled=false;$("vocal-stop").disabled=true;}
+    }
+  }
+  $("vocal-file").onchange=e=>{const file=e.target.files[0];e.target.value="";analyzeFile(file);};
   $("vocal-start").onclick = start;
   $("vocal-stop").onclick = () =>
     stop("Micrófono detenido. Tu registro sigue disponible.");
@@ -399,7 +443,7 @@ export function setupVocal() {
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = "worshipStudioLab-registro-vocal.json";
+    a.download = "WorshipStudioLab-registro-vocal.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -504,11 +548,12 @@ export function setupVocal() {
     if (dialog.open) requestAnimationFrame(drawTrace);
   });
   navigator.mediaDevices?.addEventListener?.("devicechange", refreshDevices);
-  document.querySelector("#openVocal")?.addEventListener("click", () => {
+  const openButton = document.querySelector("#openVocal");
+  if (openButton) openButton.onclick = () => {
     dialog.show();
     refreshDevices();
     drawTrace();
-  });
+  };
   showRange();
   showHistory();
   return {
@@ -518,5 +563,6 @@ export function setupVocal() {
       drawTrace();
     },
     stop: clean,
+    analyzeFile,
   };
 }

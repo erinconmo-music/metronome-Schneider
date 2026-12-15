@@ -1924,3 +1924,14 @@ dialog[id^="site-"] h2 {
     padding: 0;
   }
 }
+
+/* A plain document: uniform type and single spacing, including the first lines. */
+.site-shell #chart-dialog .rich-page {font-size:var(--document-size,14pt);line-height:1;}
+.site-shell #chart-dialog .rich-page p,
+.site-shell #chart-dialog .rich-page p:first-child,
+.site-shell #chart-dialog .rich-page p:nth-child(2),
+.site-shell #chart-dialog .rich-page p:nth-child(3){font-size:inherit;line-height:1;margin:0;color:inherit;font-weight:inherit;letter-spacing:normal;}
+#chart-dialog .rich-tools label{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;}
+#chart-dialog .rich-tools input[type=color]{width:44px;height:44px;min-height:44px;padding:3px;cursor:pointer;}
+
+#chart-dialog .rich-tools :is(button,select){min-height:44px}

@@ -208,7 +208,7 @@
 }
 #chart-dialog .rich-page {
   font:
-    600 var(--document-size)/1.65 Montserrat,
+    500 var(--document-size)/1 Montserrat,
     system-ui,
     sans-serif;
   letter-spacing: normal;
@@ -230,7 +230,7 @@
   caret-color: #225d99;
 }
 .rich-page p {
-  margin: 0 0 0.7em;
+  margin: 0;
   color: inherit;
   font: inherit;
 }

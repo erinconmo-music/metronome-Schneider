@@ -1,3 +1,8 @@
+import {decodeAdaptive} from "./chord-decoder.mjs";
+import {verifiedBytes,parseJson} from "./vendor/lv-chordia/assets.js";
+import {HEADS} from "./vendor/lv-chordia/artifacts.js";
+import soxrFactory from "./vendor/wls-soxr/soxr-factory.mjs";
+import { SOXR_SHA256 } from "./vendor/wls-soxr/identity.mjs";
 import * as ort from "./vendor/ort/ort.wasm.min.mjs";
 import { createLVChordia, ARTIFACTS } from "./vendor/lv-chordia/index.js";
 import { estimateTempo } from "./song-analysis.mjs";
@@ -28,7 +33,7 @@ const artifacts = Object.fromEntries(
   ]),
 );
 let engine;
-self.onmessage = async ({ data: { id, samples, sampleRate } }) => {
+self.onmessage = async ({ data: { id, samples, sampleRate, decodingPenalty = 30 } }) => {
   const progress = (stage, percent) =>
     self.postMessage({ id, progress: { stage, percent } });
   try {
@@ -69,6 +74,8 @@ self.onmessage = async ({ data: { id, samples, sampleRate } }) => {
       ort,
       artifacts,
       executionProviders: ["wasm"],
+      soxrWasmSha256: SOXR_SHA256,
+      soxrFactory: async options => { const m=await soxrFactory(options);m.AsciiToString=m.UTF8ToString;return m; },
     });
     const milestones = {
       model: 8,
@@ -82,15 +89,16 @@ self.onmessage = async ({ data: { id, samples, sampleRate } }) => {
     const output = await engine.analyze(samples, {
       onProgress: (p) => progress(p.stage, milestones[p.stage] || 5),
     });
-    const chords = normalizeLVChords(
-      output.rawChords,
-      samples.length / sampleRate,
-    );
+    const rawChords=decodingPenalty===30?output.rawChords:decodeAdaptive(
+      HEADS.map(([name])=>output.probabilities[name]),HEADS.map(([,width])=>[output.frames,width]),
+      parseJson(await verifiedBytes(artifacts.chords,fetch)),decodingPenalty);
+    const chords = normalizeLVChords(rawChords,samples.length/sampleRate);
     self.postMessage({
       id,
       result: {
         ...tempo,
         ...estimateKeyFromChords(chords),
+        decodingPenalty,
         chords,
         duration: samples.length / sampleRate,
         estimated: true,
@@ -105,7 +113,7 @@ self.onmessage = async ({ data: { id, samples, sampleRate } }) => {
     self.postMessage({
       id,
       error:
-        "No se pudo completar LV-Chordia. Reintenta con esta pestaña abierta. " +
+        "No se pudo completar el análisis de WorshipStudioLab. Reintenta con esta pestaña abierta. " +
         (error.message || "Error de análisis."),
     });
   }

@@ -58,3 +58,15 @@ Se fija revisión de fuente, modelo, 301 estados, 100 tablas DSP, ORT y Soxr. Bu
 ## D13 · Rama de piloto y fuentes vendorizadas (2026-12-14)
 
 Se sincroniza únicamente `practice-studio-project/` en `codex/lv-chordia-pilot`, con base remota fe179ac y sin modificar main ni la revisión 3.7. Comparación de tres versiones: 55 archivos funcionales/documentales, 0 conflictos; lectura de vuelta 55/55 idénticos. Artefactos, audio y secretos permanecen excluidos. `.gitattributes` desactiva chequeos de whitespace solo en el directorio vendorizado: conserva exactamente el parche y el script upstream, que contienen dos líneas vacías al final. No se cambia su contenido para hacer pasar el checker del código propio.
+
+## D14 · Reemplazo verificable de libsoxr (2026-12-14)
+
+Sustituye el bloqueo D12: no se recupera el gitlink histórico, se retira el runtime de registro y se recompila la fuente oficial 945b592b70470e29f917f4de89b4281fbbd540c0 con Emscripten 3.1.74. Archivo fuente verificado por SHA256, parche y glue MIT preservados, dependencias de compilación fijadas. Dos ejecuciones frescas de tools/rebuild-soxr.mjs producen el mismo SHA256; 20 casos PCM coinciden bit a bit con el runtime anterior. La aplicación distribuye fuente íntegra y modificaciones junto al WASM sustituible y sus licencias, sin atribuir la autoría de terceros a WLS. No constituye certificación legal general del producto.
+
+## D15 · Armonía sobre la onda y sensibilidad (2026-12-14)
+
+La onda principal es la superficie primaria de acordes: canvas usa tiempos reales y comparte zoom/cursor; lectura actual/siguiente y formulario inline evitan una ventana obligatoria. Se conserva lista completa para detalle, navegación accesible y correcciones avanzadas. No se crea un nodo DOM por acorde. La estabilidad modifica la penalización del decoder con default 30 idéntico upstream; cambiarla reanaliza. Las correcciones manuales conservan toda la línea temporal (D11), por lo que pueden prevalecer al reanalizar. No se amplía el diccionario de 301 estados ni se promete precisión en alteraciones jazz/funk.
+
+## D16 · Documento manual y audio de herramientas (2026-12-14)
+
+Chart Studio usa runs de texto con tamaños 8–48pt y colores hex normalizados; editor y Word conservan estilos, con interlineado simple. Se eliminan anclajes nuevos +Acorde y letras online; anclajes históricos se leen sin pérdida. El piano usa muestras acústicas CC BY 3.0 verificadas por hash, servidas del mismo origen y con atribución, sin sintetizador disfrazado como piano. Click tiene nivel PCM propio y la canción gain propio antes de la cadena temporal compartida, conservando sincronía sin atenuar click al bajar canción. Registro vocal deja un único propietario de apertura (router) para evitar la carrera que devolvía a Practicar.

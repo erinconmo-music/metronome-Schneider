@@ -116,6 +116,10 @@ test("site preserves editor controls, filters songs, persists lists and closes w
       openTrack: async () => {},
       download() {},
     });
+    const vocalDialog = document.createElement("dialog");
+    vocalDialog.id = "vocal-dialog";
+    document.body.append(vocalDialog);
+    document.getElementById("openVocal").onclick = () => vocalDialog.show();
     setupStudioShell();
     const originalIds = [...document.querySelectorAll("[id]")].map((n) => n.id);
     site = await setupSite({
@@ -189,6 +193,11 @@ test("site preserves editor controls, filters songs, persists lists and closes w
       "#tools",
       "closing chart must not navigate back to library",
     );
+    document.getElementById("openVocal").click();
+    await tick();
+    assert.equal(location.hash, "#voice");
+    assert.equal(vocalDialog.open, true);
+    assert.equal(document.getElementById("lab-dialog").open, false);
     location.hash = "home";
     await tick();
     assert.equal(location.hash, "#home");

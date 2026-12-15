@@ -1,5 +1,15 @@
 # 3.8.0-pilot.1 · 2026-12-14 · piloto local, sin publicar
 
+## 3.8.0-pilot.2 · 2026-12-14 · rama de revisión
+
+- Acordes en la onda, corrección inline y mini onda en revisión; estabilidad configurable.
+- Rebuild libsoxr verificado y reproducible con fuente correspondiente distribuida; retiro de dependencia binaria histórica.
+- Chart manual con tamaños, formatos, alineación y colores; sin +Acorde ni letras online.
+- Piano acústico y selector de octava; volumen del click independiente y análisis al importar.
+- Registro vocal abre correctamente y acepta prueba local de voz; marca visible WorshipStudioLab y créditos de terceros conservados.
+- Ver pruebas, índices y pendientes de publicación en tasks/release-3.8-pilot2.md. No es despliegue de producción.
+
+
 - LV-Chordia sustituye el reconocedor armónico previo en una versión separada. Análisis íntegro en navegador con Worker, ORT y artefactos verificados; tempo independiente conservado.
 - Revisión de acordes con mapa, zoom, actual/siguiente, seguimiento, filtro/paginación y corrección reversible conservada al reanalizar. Aviso explícito de posibles errores; integración con Chart Studio.
 - Reparado el acceso a las acciones del estado vacío de audio y el contraste heredado de diálogos oscuros.
