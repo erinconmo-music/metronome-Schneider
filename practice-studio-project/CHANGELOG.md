@@ -2,6 +2,7 @@
 
 ## Análisis previo · 2026-12-14 · candidatos de acordes
 
+- Informe y registros sincronizados y verificados en la rama GitHub `codex/chord-evaluation-2026-12-14`; sin modificar main ni PR #1.
 - Añadida evaluación técnica LV-Chordia JS/ONNX/WASM y Chordotomy: vocabulario real, licencias, dispositivos, integración y prueba musical propuesta.
 - Contrastados los 301 estados del diccionario publicado y su hash; no incluye alteraciones b9/#9/#11/b13 como etiquetas explícitas.
 - Actualizados continuidad y pendientes; codebase-memory app se refrescó. Sin cambios del motor, interfaz o dependencias y sin inferencias de candidatos. Regresión WLS: 69/69 aprobadas.
