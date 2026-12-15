@@ -9,7 +9,7 @@ Actualizado: 2026-12-14. Estados: Hecho, Parcial, Pendiente, Bloqueado por confi
 | LV01 | Hecho | Desarrollo | Rama/worktree separados, reconocedor único LV, análisis local y disclaimer. |
 | LV02 | Hecho | Desarrollo | Navegar muchos cambios, paginación, zoom, seguimiento, edición y persistencia; chart manual conservado. |
 | LV03 | Hecho | Desarrollo | 75 tests/build/audit en copia combinada del remoto, instalación limpia; inferencia real, reanálisis con corrección y revisión responsive independiente. |
-| LV04 | Pendiente de cierre | Desarrollo | Commit y nueva rama GitHub conservando el árbol remoto; verificar todos los archivos leídos de vuelta. No merge/deploy. |
+| LV04 | Hecho | Desarrollo | Commit local 29d6892; rama GitHub codex/lv-chordia-pilot, funcional 6328bce5. 55/55 archivos verificados por lectura remota, árbol externo conservado. Cierre documental en la misma rama; sin merge/deploy. |
 | LV05 | Bloquea redistribución pública de binarios | Desarrollo / proveedor | Obtener fuente histórica exacta de libsoxr o reconstruir con fuente verificable y comprobar paridad. Véase aviso de fuente. |
 | LV06 | Pendiente | Edwin + desarrollo | Proporcionar 10 canciones/versiones y acordes revisados. Medir raíz, calidad, bajo y cambios; plantilla CSV preparada. |
 | LV07 | Pendiente | Desarrollo + dispositivos reales | Safari/iPad, Android, canciones largas y memoria limitada. No atribuir cobertura real a emulación de viewport. |

@@ -54,3 +54,7 @@ Se conservan tiempos subpulso del decoder y etiquetas N, sin cuantizarlos al BPM
 ## D12 · Artefactos verificados y límite de redistribución (2026-12-14)
 
 Se fija revisión de fuente, modelo, 301 estados, 100 tablas DSP, ORT y Soxr. Build descarga/cachea y verifica hashes; sirve modelo y WASM desde el mismo origen, sin enviar PCM a APIs. Los binarios quedan fuera de Git. La fuente histórica de libsoxr que identifica el wrapper no está disponible en los remotos probados; por tanto no se declara verificada su fuente correspondiente/rebuild ni despejada la redistribución pública. La entrega es un piloto local; ese punto es un bloqueo de publicación de binarios, además de los pendientes comerciales existentes.
+
+## D13 · Rama de piloto y fuentes vendorizadas (2026-12-14)
+
+Se sincroniza únicamente `practice-studio-project/` en `codex/lv-chordia-pilot`, con base remota fe179ac y sin modificar main ni la revisión 3.7. Comparación de tres versiones: 55 archivos funcionales/documentales, 0 conflictos; lectura de vuelta 55/55 idénticos. Artefactos, audio y secretos permanecen excluidos. `.gitattributes` desactiva chequeos de whitespace solo en el directorio vendorizado: conserva exactamente el parche y el script upstream, que contienen dos líneas vacías al final. No se cambia su contenido para hacer pasar el checker del código propio.

@@ -1,0 +1,2 @@
+# Preserve vendored upstream source bytes, including historical trailing blanks.
+src/vendor/lv-chordia/** -whitespace

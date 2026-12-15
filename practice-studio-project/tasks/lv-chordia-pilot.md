@@ -53,3 +53,11 @@ La exportación de armonía detectada a MusicXML, la transcripción de letra y u
 ## Cierre de diseño
 
 Revisión independiente de la extensión con contexto nuevo: disposición **ship**, sin correcciones materiales pendientes. Se usó un revisor general alternativo porque este entorno no ofrece el rol específico de la skill. Alcance: identidad heredada, brief funcional, fuentes y capturas; no aprobación de toda la app ni de publicación comercial. Se corrigieron primero las capturas móviles/tablet con padding negro del navegador y se repitió la revisión completa. No se generó ni se inventó un comp o tarjeta de referencia para esta extensión del sistema existente.
+
+## GitHub e índice de cierre
+
+Commit funcional local `29d6892b3c8f32f22ee0d29858455912172e44b6`, remoto `6328bce5b8e307070e8cbf82532052b68712e521`, rama `codex/lv-chordia-pilot`. Se conserva toda la raíz remota sobre fe179ac; solo cambia `practice-studio-project/`. Comparación base/local/remoto sin conflictos; 55/55 archivos leídos del commit remoto e idénticos, modo 100755 del iniciador conservado. Main comprobado intacto en 026e1ccf. Cierre documental posterior por fast-forward con SHA esperada, sin forzar referencias.
+
+codebase-memory: reindexación real del nuevo worktree, 797 nodos / 2301 relaciones, generación 2026-12-15T01:20:43Z (UTC; fecha de trabajo local 2026-12-14). Cobertura actual de harmony-review, analysis-controller, song-analysis-worker, validation y lv-chord-adapter: metadata_match. Los archivos excluidos se leen directamente; un índice no sustituye pruebas. Graphify se mantiene como pendiente específico de esta rama (LV09), no se afirma reindexado.
+
+`git diff --check`: limpio para código propio; fuentes vendorizadas se preservan byte a byte con excepción de whitespace acotada en .gitattributes. Dos líneas vacías upstream se conservan intencionalmente.
