@@ -44,3 +44,9 @@ Se construyó una copia aislada del árbol remoto y se aplicaron únicamente los
 ## Próximo paso
 
 Activar proyecto Supabase y alojamiento HTTPS siguiendo `tasks/admin-online.md`; registrar cada configuración y resultado en estos documentos. No solicitar contraseñas, service_role u OAuth secret por chat ni guardarlos en el repositorio.
+
+## Evaluación previa de reconocimiento armónico · 2026-12-14
+
+Revisión terminada: `tasks/research/chord-recognition-evaluation-2026-12-14.md`. Se recomienda una prueba aislada LV-Chordia JS y aprovechar ideas de Chordotomy; no se han implementado, instalado ni ejecutado inferencias. Se comprobó el diccionario web (301 estados, sin alteraciones b9/#9/#11/b13 explícitas), licencias y límites desktop/móvil. WLS conserva runtime/dependencias y 69/69 pruebas pasan. Pendientes: aprobación de la prueba, diez grabaciones con referencia independiente y verificación de navegador/licencias finales.
+
+codebase-memory del proyecto app se refrescó con éxito en esta evaluación y las fuentes consultadas muestran frescura coincidente. El índice separado de tools no se refrescó. Graphify se consultó como mapa y no se reindexó para estos nuevos documentos; C09 sigue parcial.

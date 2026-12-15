@@ -36,3 +36,13 @@ Completado: 69/69 pruebas, build correcto, revisión del diff, commit local desc
 ## Cierre de la sincronización funcional
 
 C05 completo en rama de revisión, sin merge ni despliegue. PR: https://github.com/erinconmo-music/metronome-Schneider/pull/1. Próximo paso: C01–C04 y prueba real C06; C07 si se habilita Google. Los pendientes de índices C09 se mantienen abiertos: esta tarea de sincronización no reindexa los nuevos documentos.
+
+## Evaluación de acordes · 2026-12-14
+
+- [x] Evaluar LV-Chordia/Chordotomy, el motor WLS actual y sus límites/licencias. Informe en tasks/research/chord-recognition-evaluation-2026-12-14.md.
+- [ ] H01: tras aprobación, prueba aislada LV-Chordia JS en navegadores/dispositivos, sin sustituir el motor actual.
+- [ ] H02: diez grabaciones de referencia anotadas por Edwin; comparar raíz, calidad completa, bajo, tiempos y corrección humana.
+- [ ] H03: decidir integración según resultado y obligaciones de redistribución; no prometer alteraciones que el diccionario no emite.
+- [ ] H04: diseñar exportador MusicXML armónico independiente y verificar Sibelius/MuseScore.
+
+No se implementa reconocimiento nuevo hasta revisar esta evaluación con el usuario. C09: índice app codebase-memory actualizado; tools y Graphify/documentos quedan pendientes.

@@ -38,3 +38,7 @@ Se usa la rama de continuidad como base del fuente 3.7 y se publica en una rama 
 La escritura crea un árbol sobre el árbol remoto existente, un commit y una rama nueva mediante el conector GitHub; conserva rutas externas al fuente y el modo ejecutable del iniciador. Se verifica cada archivo descargando el commit remoto. No se fuerza ninguna referencia ni se cambia main. Motivo: las raíces local/remota tienen estructuras distintas y un push directo del repositorio local sería incorrecto.
 
 La copia combinada del remoto más los cambios aprobados es la que se prueba: 69 tests, build y auditoría de producción correctos. Se abre PR #1 como borrador porque Supabase/SMTP/Google y las pruebas contra servicios reales permanecen pendientes. Sincronización, merge y despliegue son estados separados.
+
+## D09 · Evaluar antes de integrar LV-Chordia (2026-12-14)
+
+Se propone LV-Chordia JS como candidato de análisis avanzado opcional, y Chordotomy como referencia de edición/armonía y comparador con posprocesamiento. Su motor neuronal usa LV-Chordia; no son dos modelos independientes. El diccionario JS tiene 301 estados (25 por raíz más N), sin alteraciones b9/#9/#11/b13 explícitas. La precisión en góspel/jazz y soporte móvil no están acreditados por nuestra evaluación. Se conservan motor ligero, datos manuales y click separados; aprobación y prueba musical preceden a cualquier integración. MusicXML será un exportador adicional, no una capacidad automática del modelo. Ver informe técnico para versiones, licencias y prueba propuesta.
