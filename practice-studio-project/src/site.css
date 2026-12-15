@@ -1945,3 +1945,5 @@ dialog[id^="site-"] h2 {
 .timeline-adjust label{display:flex;align-items:center;gap:6px}.timeline-adjust input{width:108px;min-height:44px}
 .timeline-adjust button{min-height:44px}.timeline-adjust output{font-variant-numeric:tabular-nums}
 .inline-harmony-reading{flex-wrap:wrap}
+
+.chord-alignment{margin-top:12px;padding-top:12px;border-top:1px solid #cad9dd;font-size:12px;color:#344e5b}.chord-alignment[open]{display:block}.chord-alignment p{max-width:85ch;line-height:1.6}.chord-alignment label{display:inline-flex;align-items:center;gap:8px;margin:8px 12px 8px 0}.chord-alignment label[hidden]{display:none}.chord-alignment input{width:100px}.chord-alignment :is(button,select,input){min-height:44px}.chord-alignment button{margin:4px}

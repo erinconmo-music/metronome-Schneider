@@ -1,0 +1,42 @@
+{
+  "version": "3.8.0-pilot.4",
+  "tests": {
+    "passed": 92,
+    "failed": 0,
+    "command": "npm test"
+  },
+  "build": {
+    "status": "passed",
+    "verified_copy": "APFS combined source verification copy; worktree build repeated"
+  },
+  "npm_audit_production_vulnerabilities": 0,
+  "browser_checks": [
+    "250ms preview/apply/undo",
+    "forward attack preview",
+    "delete/undo with gap",
+    "Greek and jazz modes",
+    "piano panel credit removed; licenses in Help",
+    "local admin project connected and link in library"
+  ],
+  "visual_review": {
+    "disposition": "recapture",
+    "reason": "Current browser ignored390viewportoverride and retained1280; no valid mobilecapture. Desktop functionalchecks passed; independent fullvisualship not claimed."
+  },
+  "graph": {
+    "nodes": 666,
+    "edges": 1489,
+    "source_paths": 137,
+    "complete_semantic_files": 37,
+    "source_hash_mismatch": 0,
+    "invalid_exported_endpoints": 0,
+    "scope": "first-party only; vendor/fonts/assets/private audio excluded",
+    "raw_health": {
+      "dangling_endpoint_edges": 29,
+      "external_reference_edges": 102,
+      "self_loop_edges": 4,
+      "undirected_same_endpoint_collapsed_edges": 110
+    }
+  },
+  "publishing": "Not deployed; hostingHTTPS/Supabase/SMTP/adminassignment/providerchecks remain pending",
+  "github": "Functional synchronization verified separately by commit/readback; see Git history"
+}

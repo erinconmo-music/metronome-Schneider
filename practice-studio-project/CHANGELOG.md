@@ -1,5 +1,14 @@
 # 3.8.0-pilot.1 · 2026-12-14 · piloto local, sin publicar
 
+## 3.8.0-pilot.4 · 2026-12-15 · rama de revisión
+
+- 21 modos, tríadas/séptimas jazz, 26 tipos con extensiones/alteraciones y nombres modales.
+- Eliminar/deshacer acorde; sincronía global+250ms o ataques posteriores con vista previa y deshacer seguro.
+- Marcadores; control de estabilidad retirado; créditos de piano trasladados a Ayuda/licencias.
+- Adminlocal visible desde Biblioteca, catálogo compartido con piloto y ruta de activación online documentada.
+- Reindexación Graphify y sincronización verificadas mediante sus artefactos/commits finales; producción sigue sin activar.
+
+
 ## 3.8.0-pilot.3 · 2026-12-15 · rama de revisión
 
 - Nodos de inicio para acordes/marcas: arrastre, Ctrl fino, ±10ms y tiempo editable.

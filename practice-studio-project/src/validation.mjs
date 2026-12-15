@@ -59,6 +59,7 @@ export function analysisData(raw, duration) {
     beats,
     key,
     chords,
+    ...(raw.manualTimeline===true?{manualTimeline:true}:{}),
     keyConfidence: clamp(raw.keyConfidence, 0, 1),
     duration,
     decodingPenalty: clamp(raw.decodingPenalty ?? 30,10,60,30),

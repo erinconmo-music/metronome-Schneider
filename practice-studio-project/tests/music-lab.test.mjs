@@ -37,7 +37,13 @@ test("music tools mount independently of a song and produce voiced chords and a 
     });
     const $ = (id) => document.getElementById(id);
     assert.equal($("lab-keyboard").children.length, 25);
-    assert.equal($("lab-chord-library").children.length, 12);
+    assert.equal($("lab-chord-library").children.length, 26);
+    assert.equal($("lab-quality").value,"major");
+    assert.equal($("lab-scale-mode").options.length,21);
+    $("lab-scale-mode").value="dorian";$("lab-scale-harmony").value="sevenths";
+    $("lab-scale-mode").dispatchEvent(new dom.window.Event("change"));
+    assert.match($("lab-scale").textContent,/Cm7/);assert.match($("lab-scale").textContent,/F7/);
+    assert.equal(document.querySelector('.piano-credit'),null);
     $("lab-quality").value = "maj7";
     $("lab-quality").dispatchEvent(new dom.window.Event("change"));
     $("lab-inversion").value = "1";

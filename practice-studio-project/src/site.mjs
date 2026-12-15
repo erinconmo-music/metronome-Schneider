@@ -102,13 +102,13 @@ export async function setupSite(ctx) {
   const signin = make("button", "Iniciar sesión", "site-signin");
   signin.onclick = entry.onclick;
   header.append(signin, entry);
-  if (location.hostname === "127.0.0.1" && location.port === "4313") {
+  if (["127.0.0.1","localhost"].includes(location.hostname)) {
     const admin = make(
       "a",
       "Administrar biblioteca",
       "site-button local-admin-link",
     );
-    admin.href = "/admin/";
+    admin.href = "http://127.0.0.1:4313/admin/";
     $("site-library").prepend(admin);
   }
   for (const [hash, id] of Object.entries(paths))

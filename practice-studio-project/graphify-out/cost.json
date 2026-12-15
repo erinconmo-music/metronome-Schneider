@@ -1,14 +1,13 @@
 {
   "runs": [
     {
-      "date": "2026-12-15T04:37:36.576848+00:00",
+      "date": "2026-12-15T17:33:57.135906+00:00",
       "input_tokens": null,
       "output_tokens": null,
-      "files": 130,
-      "usage_status": "not_exposed_by_host"
+      "files": 137
     }
   ],
   "total_input_tokens": null,
   "total_output_tokens": null,
-  "note": "unavailable: host collaboration tool exposes no metered usage; numeric zeros in Graphify schema are placeholders, not zero cost"
+  "note": "Host exposes no metered agent tokens; null means unknown, not free."
 }

@@ -170,7 +170,7 @@ export function activeChordIndex(chords, at) {
   return answer >= 0 && chords[answer].end > at ? answer : -1;
 }
 export function preserveCorrections(previous, result) {
-  return previous?.chords?.some((c) => c.edited || c.timingEdited || c.manual)
-    ? { ...result, chords: previous.chords, correctionsPreserved: true }
+  return previous?.manualTimeline || previous?.chords?.some((c) => c.edited || c.timingEdited || c.manual)
+    ? { ...result, chords: previous.chords || [], manualTimeline:previous.manualTimeline===true, correctionsPreserved: true }
     : result;
 }

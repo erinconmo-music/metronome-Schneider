@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f7f7f2" />
     <meta
       name="description"
-      content="Estudio de práctica musical: tempo y tono independientes, bucles, marcas y ecualización. Tu audio permanece en tu dispositivo."
+      content="Estudio de práctica musical: tempo y tono independientes, bucles, marcadores y ecualización. Tu audio permanece en tu dispositivo."
     />
     <meta
       http-equiv="Content-Security-Policy"
@@ -303,8 +303,8 @@
         </section>
         <section class="panel marks-panel">
           <div class="panel-heading">
-            <h2>Marcas de práctica</h2>
-            <button id="add-mark" data-loaded disabled>＋ Añadir marca</button>
+            <h2>Marcadores de práctica</h2>
+            <button id="add-mark" data-loaded disabled>＋ Añadir marcador</button>
           </div>
           <div id="marks">
             <p class="muted">
@@ -418,7 +418,7 @@
         <section class="session-tools">
           <h2>Respaldo de práctica</h2>
           <button id="save-session" data-loaded disabled>
-            Descargar ajustes y marcas</button
+            Descargar ajustes y marcadores</button
           ><label class="file-button"
             >Restaurar ajustes<input
               id="load-session"
@@ -439,12 +439,12 @@
       <h2>Menos fricción. Más música.</h2>
       <p>
         Importa audio sin DRM. Ajusta tempo y afinación por separado, selecciona
-        un bucle A–B y guarda marcas para volver a tus pasajes.
+        un bucle A–B y guarda marcadores para volver a tus pasajes.
       </p>
       <p>
         <kbd>Espacio</kbd> reproducir o pausar · <kbd>←</kbd> /
         <kbd>→</kbd> saltar 5 s · <kbd>A</kbd> inicio · <kbd>B</kbd> final ·
-        <kbd>L</kbd> bucle · <kbd>M</kbd> marca
+        <kbd>L</kbd> bucle · <kbd>M</kbd> marcador
       </p>
       <p>
         Haz clic sobre la onda para desplazarte. El entrenador incrementa el
@@ -498,15 +498,15 @@
     </dialog>
     <dialog id="mark-dialog">
       <button class="close" data-close aria-label="Cerrar">×</button>
-      <h2>Nueva marca</h2>
+      <h2>Nuevo marcador</h2>
       <form id="mark-form">
         <label
-          >Nombre de la marca<input
+          >Nombre del marcador<input
             id="mark-name"
             maxlength="100"
             required
             autocomplete="off" /></label
-        ><button class="primary">Guardar marca</button>
+        ><button class="primary">Guardar marcador</button>
       </form>
     </dialog>
   </body>

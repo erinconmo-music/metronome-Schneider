@@ -1,26 +1,26 @@
 {
-  "node_count": 583,
+  "node_count": 637,
   "unverified_node_count": 0,
-  "raw_edge_count": 1491,
+  "raw_edge_count": 1608,
   "non_object_edges": 0,
   "missing_endpoint_edges": 0,
-  "dangling_endpoint_edges": 27,
-  "external_reference_edges": 96,
+  "dangling_endpoint_edges": 29,
+  "external_reference_edges": 102,
   "self_loop_edges": 4,
-  "valid_candidate_edges": 1368,
+  "valid_candidate_edges": 1477,
   "exact_duplicate_edges": 0,
-  "directed_unique_endpoint_pairs": 1274,
-  "directed_same_endpoint_collapsed_edges": 94,
-  "undirected_unique_endpoint_pairs": 1272,
-  "undirected_same_endpoint_collapsed_edges": 96,
-  "same_endpoint_group_count": 89,
-  "relation_variant_groups": 88,
+  "directed_unique_endpoint_pairs": 1369,
+  "directed_same_endpoint_collapsed_edges": 108,
+  "undirected_unique_endpoint_pairs": 1367,
+  "undirected_same_endpoint_collapsed_edges": 110,
+  "same_endpoint_group_count": 103,
+  "relation_variant_groups": 100,
   "source_file_variant_groups": 0,
-  "source_location_variant_groups": 3,
+  "source_location_variant_groups": 5,
   "context_variant_groups": 0,
   "post_build_graph_type": "Graph",
-  "post_build_node_count": 618,
-  "post_build_edge_count": 1395,
+  "post_build_node_count": 666,
+  "post_build_edge_count": 1489,
   "post_build_error": "",
   "producer_suppression": {
     "path": "/Users/edwinysandy/.local/share/uv/tools/graphifyy/lib/python3.14/site-packages/graphify/extract.py",
@@ -115,9 +115,9 @@
         "src/advanced.mjs"
       ],
       "source_locations": [
-        "L106",
+        "L107",
         "L364",
-        "L97"
+        "L98"
       ],
       "contexts": [
         "",
@@ -137,9 +137,9 @@
         "src/app.mjs"
       ],
       "source_locations": [
-        "L30",
-        "L848",
-        "L859"
+        "L32",
+        "L853",
+        "L864"
       ],
       "contexts": [
         "",
@@ -158,9 +158,9 @@
         "src/app.mjs"
       ],
       "source_locations": [
-        "L849",
-        "L856",
-        "L879"
+        "L854",
+        "L861",
+        "L884"
       ],
       "contexts": [
         "",
@@ -203,9 +203,9 @@
         "src/vocal.mjs"
       ],
       "source_locations": [
-        "L194",
-        "L550",
-        "L554"
+        "L195",
+        "L559",
+        "L563"
       ],
       "contexts": [
         "",

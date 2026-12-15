@@ -29,6 +29,20 @@ export const CHORD_TYPES = Object.freeze({
   aug: { name: "Aumentado", suffix: "aug", intervals: [0, 4, 8] },
   sixth: { name: "Sexta mayor", suffix: "6", intervals: [0, 4, 7, 9] },
   min9: { name: "Novena menor", suffix: "m9", intervals: [0, 3, 7, 10, 14] },
+  halfDim7:{name:"Semidisminuido · m7♭5",suffix:"m7b5",intervals:[0,3,6,10]},
+  dim7:{name:"Séptima disminuida",suffix:"dim7",intervals:[0,3,6,9]},
+  minMaj7:{name:"Menor con séptima mayor",suffix:"m(maj7)",intervals:[0,3,7,11]},
+  augMaj7:{name:"Aumentado con séptima mayor",suffix:"maj7#5",intervals:[0,4,8,11]},
+  aug7:{name:"Dominante aumentado",suffix:"7#5",intervals:[0,4,8,10]},
+  maj9:{name:"Novena mayor",suffix:"maj9",intervals:[0,4,7,11,14]},
+  dominant9:{name:"Novena dominante",suffix:"9",intervals:[0,4,7,10,14]},
+  min11:{name:"Oncena menor",suffix:"m11",intervals:[0,3,7,10,14,17]},
+  dominant13:{name:"Trecena dominante · sin oncena",suffix:"13",intervals:[0,4,7,10,14,21]},
+  dominant7flat9:{name:"Dominante con novena bemol",suffix:"7(b9)",intervals:[0,4,7,10,13]},
+  dominant7sharp9:{name:"Dominante con novena sostenida",suffix:"7(#9)",intervals:[0,4,7,10,15]},
+  maj7sharp11:{name:"Lidio · maj7(#11)",suffix:"maj7(#11)",intervals:[0,4,7,11,18]},
+  dominant7sharp11:{name:"Lidio dominante · 7(#11)",suffix:"7(#11)",intervals:[0,4,7,10,18]},
+  altered:{name:"Dominante alterado · ejemplo ♭9/♯9",suffix:"7alt",intervals:[0,4,10,13,15]},
 });
 export function chordNotes(root, type = "major", inversion = 0, octave = 4) {
   if (
@@ -67,18 +81,32 @@ export function chordName(root, type, inversion = 0) {
     (inversion ? "/" + NOTES[notes[0] % 12] : "")
   );
 }
-export function scaleChords(root, minor = false) {
-  if (!Number.isInteger(root) || root < 0 || root > 11)
-    throw Error("Tonalidad inválida");
-  return (minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]).map(
-    (offset, i) => ({
-      root: (root + offset) % 12,
-      type: (minor
-        ? ["minor", "dim", "major", "minor", "minor", "major", "major"]
-        : ["major", "minor", "minor", "major", "major", "minor", "dim"])[i],
-      degree: (minor
-        ? ["i", "ii°", "III", "iv", "v", "VI", "VII"]
-        : ["I", "ii", "iii", "IV", "V", "vi", "vii°"])[i],
-    }),
-  );
+
+const rotate = (base,index) => Array.from({length:7},(_,i)=>(base[(index+i)%7]-base[index]+12)%12);
+const major=[0,2,4,5,7,9,11],melodic=[0,2,3,5,7,9,11],harmonic=[0,2,3,5,7,8,11];
+const groups=[
+ [major,[['major','Jónico · mayor'],['dorian','Dórico'],['phrygian','Frigio'],['lydian','Lidio'],['mixolydian','Mixolidio'],['minor','Eólico · menor natural'],['locrian','Locrio']]],
+ [melodic,[['melodicMinor','Menor melódica · jazz ascendente'],['dorianFlat2','Dórico ♭2'],['lydianAugmented','Lidio aumentado'],['lydianDominant','Lidio dominante'],['mixolydianFlat6','Mixolidio ♭6'],['locrianNatural2','Locrio ♮2'],['altered','Alterada · superlocria']]],
+ [harmonic,[['harmonicMinor','Menor armónica'],['locrianNatural6','Locrio ♮6'],['ionianSharp5','Jónico ♯5'],['dorianSharp4','Dórico ♯4'],['phrygianDominant','Frigio dominante'],['lydianSharp2','Lidio ♯2'],['ultralocrian','Ultralocrio · superlocrio ♭♭7']]],
+];
+export const SCALE_MODES=Object.freeze(Object.fromEntries(groups.flatMap(([base,rows])=>rows.map(([id,name],index)=>[id,{name,intervals:rotate(base,index)}]))));
+export function scaleNames(root,mode='major'){
+ const def=SCALE_MODES[mode];if(!def||!Number.isInteger(root)||root<0||root>11)throw Error('Modo inválido');
+ const letters=['C','D','E','F','G','A','B'],pcs=[0,2,4,5,7,9,11],first=letters.indexOf(NOTES[root][0]);
+ return def.intervals.map((v,i)=>{const li=(first+(mode==='altered'&&i===3?2:i))%7,pc=(root+v)%12;let d=(pc-pcs[li]+12)%12;if(d>6)d-=12;return letters[li]+(d>0?'#'.repeat(d):'b'.repeat(-d));});
+}
+export function scaleChords(root, mode = false, harmony='triads') {
+ mode=typeof mode==='boolean'?(mode?'minor':'major'):mode;
+ const def=SCALE_MODES[mode];if(!def||!Number.isInteger(root)||root<0||root>11)throw Error('Tonalidad inválida');
+ if(!['triads','sevenths'].includes(harmony))throw Error('Armonización inválida');
+ const names=scaleNames(root,mode), size=harmony==='sevenths'?4:3;
+ return def.intervals.map((offset,i)=>{
+   const intervals=Array.from({length:size},(_,j)=>{const degree=i+j*2;return def.intervals[degree%7]+12*Math.floor(degree/7)-offset;});
+   let type=Object.keys(CHORD_TYPES).find(k=>CHORD_TYPES[k].intervals.join(',')===intervals.join(','));
+   if(mode==='altered'&&i===0&&harmony==='sevenths')type='altered';
+   if(!type)throw Error('Armonización no disponible');
+   const di=(mode==='altered'&&i===3?2:i),roman=['I','II','III','IV','V','VI','VII'][di],delta=offset-major[di],acc=delta>0?'#'.repeat(delta):'b'.repeat(-delta);
+   const minor=intervals[1]===3;
+   return {root:(root+offset)%12,type,degree:mode==='altered'&&i===0&&harmony==='sevenths'?'I7alt':acc+(minor?roman.toLowerCase():roman)+(intervals[2]===6?'°':intervals[2]===8?'+':''),name:names[i]+CHORD_TYPES[type].suffix};
+ });
 }

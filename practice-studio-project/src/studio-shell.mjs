@@ -99,6 +99,7 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
   summary.title = "Guía y herramientas";
   const menu = el("div", undefined, "app-menu-body");
   menu.append(help);
+  const credits=el("a","Créditos y licencias");credits.href="./licenses.html";menu.append(credits);
   if (external) menu.append(external);
   menu.append($("edition-badge"));
   more.append(summary, menu);
@@ -193,7 +194,7 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
     $("harmony-open"),
     el("span", "Los acordes son aproximados · escucha y revisa."),
   );
-  harmonyAccess.append($("chord-sensitivity").closest("label"));
+
   $("dropzone").after(harmonyAccess);
   const analysis = el("details", undefined, "analysis-tools"),
     analysisSummary = el("summary", "Análisis");
@@ -356,7 +357,7 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
   $("stop").title = "Detener y volver al inicio";
   $("export-open").textContent = "Descargar";
   $("export-open").prepend(icon("download"));
-  $("add-mark").textContent = "Añadir marca";
+  $("add-mark").textContent = "Añadir marcador";
   $("add-mark").prepend(icon("plus"));
   for (const [id, label] of [
     ["title", "Importa una canción"],
@@ -393,13 +394,13 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
   for (const [i, b] of [
     ...document.querySelectorAll(".marker-navigation button"),
   ].entries()) {
-    b.setAttribute("aria-label", i ? "Marca siguiente" : "Marca anterior");
+    b.setAttribute("aria-label", i ? "Marcador siguiente" : "Marcador anterior");
     b.replaceChildren(
       icon(i ? "right" : "left"),
       el("span", i ? "Siguiente" : "Anterior"),
     );
   }
-  $("add-mark").title = "Añadir marca en esta posición";
+  $("add-mark").title = "Añadir marcador en esta posición";
   const originalRefresh = refresh;
   refresh = function () {
     originalRefresh();

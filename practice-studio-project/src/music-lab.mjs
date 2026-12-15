@@ -8,6 +8,8 @@ import {
   chordName,
   noteName,
   scaleChords,
+  SCALE_MODES,
+  scaleNames,
 } from "./music-theory.mjs";
 import { Metronome } from "./metronome.mjs";
 import { icon } from "./studio-shell.mjs";
@@ -303,6 +305,7 @@ export async function setupMusicLab(ctx) {
     o.value = id;
     $("lab-quality").append(o);
   }
+  $("lab-quality").value="major";
   function selectedNotes() {
     return chordNotes(
       Number($("lab-root").value),
@@ -378,16 +381,19 @@ export async function setupMusicLab(ctx) {
       $("lab-chord-library").append(b);
     }
   }
+  $("lab-scale-mode").replaceChildren(...Object.entries(SCALE_MODES).map(([id,mode])=>{const o=make("option",mode.name);o.value=id;return o;}));
   function renderScale() {
+    $("lab-scale-notes").textContent=scaleNames(Number($("lab-scale-root").value),$("lab-scale-mode").value).join(" · ");
     $("lab-scale").replaceChildren();
     for (const item of scaleChords(
       Number($("lab-scale-root").value),
-      $("lab-scale-mode").value === "minor",
+      $("lab-scale-mode").value,
+      $("lab-scale-harmony").value,
     )) {
       const b = make("button");
       b.append(
         make("small", item.degree),
-        make("strong", chordName(item.root, item.type)),
+        make("strong", item.name),
       );
       b.onclick = () => {
         $("lab-root").value = item.root;
@@ -398,7 +404,7 @@ export async function setupMusicLab(ctx) {
       $("lab-scale").append(b);
     }
   }
-  for (const id of ["lab-scale-root", "lab-scale-mode"])
+  for (const id of ["lab-scale-root", "lab-scale-mode", "lab-scale-harmony"])
     $(id).onchange = renderScale;
   for (const b of lab.querySelectorAll("[data-lab]"))
     b.onclick = () => {

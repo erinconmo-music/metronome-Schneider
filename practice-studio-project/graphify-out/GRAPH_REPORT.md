@@ -1,59 +1,59 @@
-> Historical pilot.2 graph. New pilot.3 changes are NOT reindexed here; see reindex-3.8-pilot3-status.json and TASKS G03.
-
-# Graph Report - wls  (2026-12-14)
+# Graph Report - wls  (2026-12-15)
 
 ## Corpus Check
-- 130 files · ~84,737 words
+- 137 files · ~87,946 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 4, .command 2, .example 1)
 
 ## Summary
-- 618 nodes · 1395 edges · 36 communities (23 shown, 13 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 63 edges (avg confidence: 0.87)
+- 666 nodes · 1489 edges · 40 communities (22 shown, 18 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 58 edges (avg confidence: 0.87)
 - Token cost: unavailable. Host collaboration tools expose no metered usage; schema zeros are placeholders, not a claim of free extraction.
 
 ## Community Hubs (Navigation)
-- Sesión y reproducción
-- Registro vocal y pruebas
-- Revisión armónica y partituras
-- Servidor editorial y compilación
-- Herramientas musicales y catálogo
-- Navegación y biblioteca personal
-- Producto continuidad y lanzamiento
-- Edición y documentos musicales
-- Identidad y permisos remotos
-- Dependencias y ejecución
-- Políticas y datos SQL
+- Sesión y onda principal
+- Inferencia y artefactos verificados
+- Editor y biblioteca personal
+- Corrección temporal de acordes
+- Catálogo y servidor editorial
+- Registro vocal y detección
+- Herramientas modales y jazz
+- Cuentas y navegación online
+- Chart Studio y partituras
+- Dependencias de ejecución
+- Permisos y datos SQL
+- Producto y decisiones vigentes
 - Motor de audio sincronizado
-- Administración editorial local
-- Cifrado y tonalidad estimada
-- Publicación y acceso editorial
+- Administrador editorial local
+- Entrega y publicación actuales
+- Publicación editorial y acceso
 - Verificación del audio real
-- Inferencia armónica en navegador
-- Evolución del piloto armónico
-- Orquestación del análisis
-- Compilación de artefactos verificados
-- Utilidades históricas de letras
-- Metrónomo independiente integrado
-- Estimación del tempo
-- Estabilidad de cambios armónicos
-- Simulación de audio offline
-- Preservación del trabajo manual
-- Pruebas de interfaz adaptativa
-- Evaluación armónica independiente
-- Continuidad de bibliotecas personales
+- Histórico del piloto armónico
+- Metrónomo integrado independiente
+- Ediciones y evidencia histórica
+- Plan y pruebas adaptativas
+- Evaluación musical independiente
+- Atribución y fuentes verificables
+- Compatibilidad de bibliotecas locales
+- Cambios del piloto actual
+- Identidad visual aprobada
+- Análisis y documento manual
 - Comprobación del layout
-- Referencias y enlaces externos
-- Identidad visual WLS
-- Histórico de versión 3.2
-- Histórico de versión 3.3
-- Portada y Chart Profesional
+- Preparación comercial Gumroad
+- Interfaz del metrónomo
+- Flujo de práctica musical
+- Acceso de cuentas
+- Importación por URL
+- Identidad de marca WLS
+- Histórico de versión3.2
+- Histórico de versión3.3
+- Portada biblioteca y charts
 
 ## God Nodes (most connected - your core abstractions)
-1. `setupMusicLab()` - 35 edges
-2. `setupAdvanced()` - 29 edges
+1. `setupMusicLab()` - 36 edges
+2. `setupAdvanced()` - 30 edges
 3. `setupSite()` - 26 edges
-4. `setupVocal()` - 22 edges
+4. `setupVocal()` - 23 edges
 5. `RichChart` - 21 edges
 6. `setupHarmonyReview()` - 16 edges
 7. `normalizeDocument()` - 16 edges
@@ -62,160 +62,144 @@
 10. `activeChordIndex()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Metronome, piano and chord tools` --semantically_similar_to--> `Standalone metronome interface`  [INFERRED] [semantically similar]
-  src/lab.html → integration/index.html
-- `Home, library, publication and access surfaces` --implements--> `Import, practice and prepare a chart`  [INFERRED]
-  src/site.html → PRODUCT.md
+- `Unconfigured account and demo messaging` --semantically_similar_to--> `Supabase authorization and private storage`  [INFERRED] [semantically similar]
+  src/site.html → DECISIONS.md
+- `Named practice markers and session backups` --semantically_similar_to--> `Preserve manually corrected harmonic timeline`  [INFERRED] [semantically similar]
+  src/index.html → DECISIONS.md
 - `harness()` --calls--> `setupSongAnalysis()`  [EXTRACTED]
   tests/analysis-controller.test.mjs → src/analysis-controller.mjs
 - `persist()` --indirect_call--> `publicPublication()`  [INFERRED]
   tools/editorial-server.mjs → src/editorial.mjs
-- `3.8.0-pilot.2 release changes` --semantically_similar_to--> `Current 3.8.0-pilot.2 status`  [INFERRED] [semantically similar]
-  CHANGELOG.md → STATUS.md
+- `Third-party credits and licenses` --conceptually_related_to--> `Verified corresponding libsoxr source rebuild`  [INFERRED]
+  src/licenses.html → DECISIONS.md
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **Persistent project continuity** — agents_continuity_protocol, status_current_pilot, tasks_release_gates, changelog_pilot2 [EXTRACTED 1.00]
-- **Preserve manual musical work during analysis** — product_manual_work_protection, decisions_timeline_preservation, decisions_manual_document_audio [INFERRED 0.95]
-- **Prepared commerce requires external activation and verification** — tools_editorial_admin_gumroad_preparation, tasks_release_gates, verification_local_not_provider, readme_trial_full [INFERRED 0.85]
+- **Persistent project continuity** — agents_continuity_protocol [EXTRACTED 1.00]
 - **Editorial publication evolution** — tasks_admin_local_local_editorial_admin, tasks_release_3_6_public_projection, tasks_admin_online_private_storage, tasks_publishing_collections_catalog [INFERRED 0.95]
 - **Human verification of harmonic suggestions** — tasks_lv_chordia_pilot_preserve_corrections, tasks_research_chord_recognition_evaluation_2026_12_14_independent_benchmark, tasks_release_3_8_pilot2_decoder_stability [INFERRED 0.85]
 
-## Communities (36 total, 13 thin omitted)
+## Communities (40 total, 18 thin omitted)
 
-### Community 0 - "Sesión y reproducción"
+### Community 0 - "Sesión y onda principal"
 Cohesion: 0.07
 Nodes (49): alignedClick, applyTempo(), badge, change(), current(), detailWave, draw(), engine (+41 more)
 
-### Community 1 - "Registro vocal y pruebas"
-Cohesion: 0.09
-Nodes (23): jsdom, detectPitch(), fittingTranspositions(), midiLabel(), midiToHz(), pitchInfo(), VocalRangeTracker, vocalGuideState() (+15 more)
+### Community 1 - "Inferencia y artefactos verificados"
+Cohesion: 0.05
+Nodes (30): { version }, setupSongAnalysis(), analyze(), cancel(), renderChoices(), prepareAnalysisPCM(), DEGREES, DISCLAIMER (+22 more)
 
-### Community 2 - "Revisión armónica y partituras"
-Cohesion: 0.10
-Nodes (39): el(), setupAdvanced(), chart(), draw(), refresh(), renderChart(), renderHarmony(), renderPreview() (+31 more)
-
-### Community 3 - "Servidor editorial y compilación"
+### Community 2 - "Editor y biblioteca personal"
 Cohesion: 0.08
-Nodes (30): { version }, validateCloudConfig(), asset(), commerceSettings(), FORMATS, gumroadLink(), normalizePublication(), publicPublication() (+22 more)
+Nodes (30): editText(), putChord(), readChart(), SECTIONS, validChord(), writeChart(), exploreSongs(), fold() (+22 more)
 
-### Community 4 - "Herramientas musicales y catálogo"
+### Community 3 - "Corrección temporal de acordes"
+Cohesion: 0.08
+Nodes (34): jsdom, alignChordsForward(), audioAttacks(), setupChordAlignment(), deleteChord(), dragTime(), insertChord(), MIN_CHORD_SPAN (+26 more)
+
+### Community 4 - "Catálogo y servidor editorial"
+Cohesion: 0.09
+Nodes (31): lacuerdaSearchURL(), publicationExtras(), readCatalog(), youtubeLink(), asset(), commerceSettings(), FORMATS, gumroadLink() (+23 more)
+
+### Community 5 - "Registro vocal y detección"
 Cohesion: 0.10
-Nodes (35): filterCatalog(), lacuerdaSearchURL(), publicationExtras(), readCatalog(), youtubeLink(), Metronome, make(), setupMusicLab() (+27 more)
+Nodes (26): lyricsChart(), normalizeName(), rankLyrics(), songQuery(), timedLines(), detectPitch(), fittingTranspositions(), midiLabel() (+18 more)
 
-### Community 5 - "Navegación y biblioteca personal"
+### Community 6 - "Herramientas modales y jazz"
 Cohesion: 0.11
-Nodes (31): exploreSongs(), fold(), FORMAT_NAMES, readSetlists(), SAMPLE_SONGS, sampleChart(), sampleScore(), youtubeReference() (+23 more)
+Nodes (36): filterCatalog(), make(), setupMusicLab(), beat(), drawPiano(), keyboard(), loadCatalog(), playChord() (+28 more)
 
-### Community 6 - "Producto continuidad y lanzamiento"
-Cohesion: 0.06
-Nodes (27): 3.8.0-pilot.2 release changes, Approved light visual system 3.5, Standalone metronome interface, Import, practice and prepare a chart, Browser practice studio and local data, Public Trial and Full evaluation editions, Passwordless account interface, Manual Chart Studio interface (+19 more)
+### Community 7 - "Cuentas y navegación online"
+Cohesion: 0.11
+Nodes (35): message(), render(), run(), accountAccess(), getCloud(), loadCommerce(), remoteCatalog(), requireAdmin() (+27 more)
 
-### Community 7 - "Edición y documentos musicales"
-Cohesion: 0.17
-Nodes (13): editText(), putChord(), readChart(), SECTIONS, validChord(), writeChart(), node(), RichChart (+5 more)
+### Community 8 - "Chart Studio y partituras"
+Cohesion: 0.10
+Nodes (23): el(), setupAdvanced(), chart(), draw(), refresh(), renderChart(), renderHarmony(), renderPreview() (+15 more)
 
-### Community 8 - "Identidad y permisos remotos"
-Cohesion: 0.17
-Nodes (19): message(), render(), run(), accountAccess(), getCloud(), loadCommerce(), remoteCatalog(), requireAdmin() (+11 more)
-
-### Community 9 - "Dependencias y ejecución"
+### Community 9 - "Dependencias de ejecución"
 Cohesion: 0.10
 Nodes (22): dependencies, onnxruntime-web@1.23.2, @soundtouchjs/audio-worklet@2.1.1, @supabase/supabase-js@2.120.0, devDependencies, @electric-sql/pglite@0.6.3, jsdom@31.0.1, name (+14 more)
 
-### Community 10 - "Políticas y datos SQL"
+### Community 10 - "Permisos y datos SQL"
 Cohesion: 0.20
 Nodes (14): public.wls_access_audit, public.wls_asset_path(), public.wls_catalog, public.wls_commerce, public.wls_editorial, public.wls_has_access(), public.wls_is_admin(), public.wls_list_members() (+6 more)
 
-### Community 11 - "Motor de audio sincronizado"
-Cohesion: 0.20
-Nodes (4): Engine, graph(), processorUrl, renderAudio()
+### Community 11 - "Producto y decisiones vigentes"
+Cohesion: 0.10
+Nodes (15): Independent synchronized click level, Connected detailed and full-song waveforms, Named practice markers and session backups, Audio practice studio shell, Chord construction and tertian jazz harmony, Metronome, acoustic piano and chord tools, Local transcription service request preparation, Home, library and public product pages (+7 more)
 
-### Community 12 - "Administración editorial local"
+### Community 12 - "Motor de audio sincronizado"
+Cohesion: 0.15
+Nodes (5): Engine, graph(), processorUrl, renderAudio(), Metronome
+
+### Community 13 - "Administrador editorial local"
 Cohesion: 0.22
 Nodes (13): ../online-editorial.mjs, download(), el(), fileValue(), form, items, labels, message() (+5 more)
 
-### Community 13 - "Cifrado y tonalidad estimada"
+### Community 14 - "Entrega y publicación actuales"
 Cohesion: 0.20
-Nodes (11): prepareAnalysisPCM(), DEGREES, estimateKeyFromChords(), FLATS, LV_REVISION, LV_SOURCE, normalizeLVChords(), pitchClass() (+3 more)
+Nodes (6): WorshipStudioLab pilot.3 release, Visible acoustic vocal piano, Local and online editorial administration, Current Graphify reindex and evidence, Modal and jazz harmony tools, WorshipStudioLab pilot.4 release
 
-### Community 14 - "Publicación y acceso editorial"
+### Community 15 - "Publicación editorial y acceso"
 Cohesion: 0.18
 Nodes (9): Gumroad product preparation, Local editorial administration, Online editorial administration 3.7, Private document storage, Public catalog JSON, Monthly editorial collection publishing, WLS 3.6 local editorial administration, Real online activation requirements (+1 more)
 
-### Community 18 - "Evolución del piloto armónico"
+### Community 17 - "Histórico del piloto armónico"
 Cohesion: 0.22
 Nodes (6): LV-Chordia harmonic recognizer, LV-Chordia pilot 3.8.0-pilot.1, Pilot-specific Graphify index, WorshipStudioLab 3.8.0-pilot.2, Reproducible libsoxr replacement, Mixed-license runtime inventory
 
-### Community 19 - "Orquestación del análisis"
-Cohesion: 0.39
-Nodes (6): setupSongAnalysis(), analyze(), cancel(), renderChoices(), preserveCorrections(), harness()
-
-### Community 20 - "Compilación de artefactos verificados"
-Cohesion: 0.39
-Nodes (5): fromHarte(), asset(), cache, digest(), prepareLVAssets()
-
-### Community 21 - "Utilidades históricas de letras"
-Cohesion: 0.46
-Nodes (5): lyricsChart(), normalizeName(), rankLyrics(), songQuery(), timedLines()
-
-### Community 22 - "Metrónomo independiente integrado"
+### Community 18 - "Metrónomo integrado independiente"
 Cohesion: 0.33
 Nodes (4): metro, render(), restart(), taps
 
-### Community 23 - "Estimación del tempo"
-Cohesion: 0.43
-Nodes (3): clamp(), estimateTempo(), median()
+### Community 19 - "Ediciones y evidencia histórica"
+Cohesion: 0.50
+Nodes (3): Browser practice studio and local data, Public Trial and Full evaluation editions, Historical verification evidence and limits
 
-### Community 27 - "Pruebas de interfaz adaptativa"
+### Community 20 - "Plan y pruebas adaptativas"
 Cohesion: 0.50
 Nodes (4): Browser-only practice studio plan, Browser studio and 3.1 completed checklist, Tablet and phone layout check page, Real audio verification page
 
-### Community 28 - "Evaluación armónica independiente"
+### Community 21 - "Evaluación musical independiente"
 Cohesion: 0.50
 Nodes (3): Chordotomy analysis and editing reference, LV-Chordia and Chordotomy technical evaluation, LV-Chordia JS candidate
 
-## Ambiguous Edges - Review These
-- `Passwordless account interface` → `Home, library, publication and access surfaces`  [AMBIGUOUS]
-  src/site.html · relation: conceptually_related_to
+### Community 22 - "Atribución y fuentes verificables"
+Cohesion: 0.67
+Nodes (3): Verified corresponding libsoxr source rebuild, Salamander Grand Piano by Alexander Holm, Third-party credits and licenses
 
 ## Knowledge Gaps
-- **25 isolated node(s):** `../online-editorial.mjs`, `Public Trial and Full evaluation editions`, `Standalone metronome interface`, `Local harmony analysis and stability controls`, `Manual Chart Studio interface` (+20 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 167 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **37 isolated node(s):** `../online-editorial.mjs`, `Approved light visual system 3.5`, `Import, practice and prepare a chart`, `Public Trial and Full evaluation editions`, `Standalone metronome interface` (+32 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 196 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `setupMusicLab()` connect `Herramientas musicales y catálogo` to `Sesión y reproducción`, `Registro vocal y pruebas`, `Servidor editorial y compilación`, `Navegación y biblioteca personal`, `Identidad y permisos remotos`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
-- **Are the 7 inferred relationships involving `setupAdvanced()` (e.g. with `draw()` and `refresh()`) actually correct?**
-  _`setupAdvanced()` has 7 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `../online-editorial.mjs`, `Public Trial and Full evaluation editions`, `Standalone metronome interface` to the rest of the system?**
-  _25 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Sesión y reproducción` be split into smaller, more focused modules?**
-  _Cohesion score 0.07067307692307692 - nodes in this community are weakly interconnected._
-- **Why does `setupAdvanced()` connect `Revisión armónica y partituras` to `Sesión y reproducción`, `Registro vocal y pruebas`, `Navegación y biblioteca personal`, `Edición y documentos musicales`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **Should `Registro vocal y pruebas` be split into smaller, more focused modules?**
-  _Cohesion score 0.08549019607843138 - nodes in this community are weakly interconnected._
+- **Why does `setupMusicLab()` connect `Herramientas modales y jazz` to `Sesión y onda principal`, `Editor y biblioteca personal`, `Catálogo y servidor editorial`, `Cuentas y navegación online`, `Motor de audio sincronizado`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Are the 6 inferred relationships involving `setupAdvanced()` (e.g. with `refresh()` and `setStatus()`) actually correct?**
+  _`setupAdvanced()` has 6 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `../online-editorial.mjs`, `Approved light visual system 3.5`, `Import, practice and prepare a chart` to the rest of the system?**
+  _37 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Sesión y onda principal` be split into smaller, more focused modules?**
+  _Cohesion score 0.068997668997669 - nodes in this community are weakly interconnected._
+- **Why does `setupAdvanced()` connect `Chart Studio y partituras` to `Sesión y onda principal`, `Editor y biblioteca personal`, `Corrección temporal de acordes`?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+- **Should `Inferencia y artefactos verificados` be split into smaller, more focused modules?**
+  _Cohesion score 0.05144230769230769 - nodes in this community are weakly interconnected._
+- **Why does `jsdom` connect `Corrección temporal de acordes` to `Editor y biblioteca personal`, `Registro vocal y detección`, `Herramientas modales y jazz`, `Chart Studio y partituras`, `Dependencias de ejecución`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 
-### Low-confidence Hints
-_AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
+## Verification and scope · pilot.4
 
-- **What is the exact relationship between `Passwordless account interface` and `Home, library, publication and access surfaces`?**
-  _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
+137 first-party sources have portable SHA256 hashes and a matching manifest; all37semanticfiles were read completely (10new/27cache). Third-party vendor/fonts/assets, private audio, dependency/build/cache files are intentionally excluded. SQL parser: tree-sitter-sql0.3.13. Data/CSS and anonymous test functions may yield no graph symbols; this is not proof of whole-runtime coverage.
 
-## Verification and scope · 3.8.0-pilot.2
+Raw graph-health.json preserves external vendor boundary references, recursive self-loop calls, and same-endpoint relation coalescence in this undirected graph. Exported endpoints all resolve (0invalid). Complete changed-doc re-extraction replaced semantic IDs; force export was intentional, with no partial extraction.
 
-This graph indexes first-party application code, tests, tools and project documents. Third-party vendor source, fonts, assets, private audio, build outputs, caches and codebase-memory binaries are intentionally excluded. It is independent of the historical 3.7 graph; node counts between scopes/parser versions are not coverage scores.
+Token usage is not exposed by this host; cost.json uses null and intermediate zeros are schema placeholders, not free extraction.
 
-All 35 semantic files were read completely, including a visual inspection of the W monogram. All 130 detected source files have portable SHA256 entries and matching Graphify manifest hashes. SQL is structurally parsed using tree-sitter-sql 0.3.13. No parser failures or partial semantic sources remain. CSS/JSON are tracked for freshness but do not contribute graph symbols; test modules can contribute imports without named functions. Unsupported shell/example/config files listed in Corpus Check are outside the supported corpus.
-
-Raw extraction warnings are retained in graph-health.json: 27 dangling vendor endpoint references point into the intentionally excluded vendor directory; the exported graph represents these boundaries as proxy nodes. There are also 96 external reference edges, 4 self-loop calls, and 96 relations sharing endpoint pairs that coalesce in the default undirected graph. This graph is useful for navigation, but it is not a lossless call multigraph. Final exported links all resolve to exported nodes (0 invalid endpoints).
-
-Metered LLM token usage is unavailable from this host. cost.json uses null; numeric zeros required in intermediate Graphify schemas are placeholders. AST extraction uses no LLM. No provider API key was requested.
-
-`graphify-out/` was written into the working tree. Commit only shared exports/audits/manifest/scope, while caches and temporary extraction sidecars remain ignored. See https://docs.graphify.com/guides/team-workflows.
+graphify-out/ is in the Git working tree: commit shared exports/audits/manifest/scope only; cache and temporarysidecars remain ignored. https://docs.graphify.com/guides/team-workflows

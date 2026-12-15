@@ -21,7 +21,7 @@ export function setupWaveTimeline(ctx) {
     if(document.activeElement!==input)input.value=at==null?'':at.toFixed(3);
     if(!selected&&out.textContent!=='Selecciona un nodo')out.textContent='Selecciona un nodo';
   }
-  function select(node){selected={...node,trackId:current()?.id};out.textContent=node.kind==='mark'?'Marca seleccionada':'Inicio de acorde seleccionado';refresh();}
+  function select(node){selected={...node,trackId:current()?.id};out.textContent=node.kind==='mark'?'Marcador seleccionado':'Inicio de acorde seleccionado';refresh();}
   function change(value,original=null){
     if(!editable()||!selected||!Number.isFinite(value)||selected.trackId!==current()?.id)return;
     if(selected.kind==='chord'){
@@ -32,7 +32,7 @@ export function setupWaveTimeline(ctx) {
     }
     observedChords=chords();refresh();ctx.draw();
   }
-  function commit(){if(!selected||selected.trackId!==current()?.id)return;ctx.save();ctx.marksChanged();const at=active();if(at!=null){out.textContent=`${selected.kind==='mark'?'Marca':'Acorde'}: ${at.toFixed(3)} s`;input.value=at.toFixed(3);}}
+  function commit(){if(!selected||selected.trackId!==current()?.id)return;ctx.save();ctx.marksChanged();const at=active();if(at!=null){out.textContent=`${selected.kind==='mark'?'Marcador':'Acorde'}: ${at.toFixed(3)} s`;input.value=at.toFixed(3);}}
   function finish(cancel=false){
     if(!drag)return;
     const old=drag;drag=null;

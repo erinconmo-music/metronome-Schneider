@@ -2,7 +2,20 @@
 
 Actualizado: 2026-12-15. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
 
-## Piloto 3.8.0-pilot.3 · ajustes temporales (vigente)
+## Piloto 3.8.0-pilot.4 · modos y sincronía (vigente)
+
+- 21 modos de mayor, menor melódica y menor armónica, armonización por tríadas/séptimas y 26 tipos de acordes; extensiones/alteraciones, ortografía modal con bemoles. Alterada usa I7alt y voicing de ejemplo sin quinta. Estas herramientas no amplían el vocabulario del detector.
+- Eliminar acorde retira el intervalo sin prolongar una armonía vecina; deshacer inmediato disponible. manualTimeline conserva incluso un timeline completamente vacío en respaldo/reanálisis.
+- Sincronizar acordes: vista previa no destructiva; retraso250ms configurable, o siguiente ataque de energía dentro de ventana500ms configurable. Nunca retrocede ni cruza vecinos. Aplicar/deshacer conservan otras correcciones; no es cuantización ni identificación automática de cambios armónicos por picos.
+- Retirado control y decoder alternativo de estabilidad; inferencia usa decoder upstream original. Terminología de interfaz: marcadores. Créditos del piano se conservan en Ayuda/licencias, fuera de su panel.
+- Biblioteca local enlaza Administrar biblioteca: http://127.0.0.1:4313/admin/. En producción /admin/ depende de Supabase y rol autorizado desde cuenta. Admin local escribe catálogo/ficheros del proyecto; servidor del piloto debe servir dist de este worktree, no copia temporal, para reflejar publicaciones.
+- Verificación: 92 tests, build y revisión real de vista previa/aplicar/deshacer, eliminación/deshacer y modos. Ver tasks/release-3.8-pilot4.md. Graphify se reconstruye y audita para esta versión; su informe/estado final en graphify-out es la evidencia, no el histórico inferior.
+- Graphify: reconstrucción verificada con AST actual y37/37 fuentes semánticas completas,137 rutas/hashes/manifiesto; caché preservada, SQL sin fallos, dependencias/vendor excluidos y fronteras documentadas. Conteos finales/avisos en graphify-out/reindex-3.8-pilot4-status.json. G03 de pilot.3 queda sustituida por este cierre.
+- La prueba de viewport390 no se aplicó en este navegador (retuvo1280); no se presenta como prueba móvil actual. Dispositivos físicos y micrófono continúan pendientes.
+- Pendientes de publicación: Supabase+SQL/RLS/Storage, HTTPS y URLfinal, SMTP, primeradmin, Google opcional, Gumroad/cuenta receptora/productos, pruebas con usuarios reales y derechos/condiciones. No se realizó merge ni despliegue.
+
+## Piloto 3.8.0-pilot.3 · histórico inmediato
+
 
 - Nodos en cada inicio de acorde y marca de la onda principal; arrastre normal y Ctrl/Meta+arrastre a 1/10 de desplazamiento. Campo en segundos, ±10ms y flechas (Ctrl: ±10ms, normal: ±100ms) como alternativa táctil/teclado.
 - Insertar acorde en el cursor divide el tramo sin solapar vecinos; mover un inicio ajusta el final contiguo anterior, con mínimo 20ms. Cancelar arrastre revierte; correcciones temporales/manuales sobreviven guardado, respaldo y reanálisis. No se modifica la inferencia original automáticamente.

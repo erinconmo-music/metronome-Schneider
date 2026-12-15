@@ -14,7 +14,7 @@ Actualizado: 2026-12-15. Estados: Hecho, Parcial, Pendiente, Bloqueado por confi
 | LV06 | Pendiente | Edwin + desarrollo | Proporcionar 10 canciones/versiones y acordes revisados. Medir raíz, calidad, bajo y cambios; plantilla CSV preparada. |
 | LV07 | Pendiente | Desarrollo + dispositivos reales | Safari/iPad, Android, canciones largas y memoria limitada. No atribuir cobertura real a emulación de viewport. |
 | LV08 | Pendiente futuro | Desarrollo | Exportación de armonía detectada a MusicXML y asistencia para charts. No confundir con importación XML o exportación del documento manual, ya existentes. |
-| LV09 | Parcial tras pilot.3 | Desarrollo | Graphify previo propio del piloto: AST+35 fuentes semánticas; cambios pilot.3 pendientes de refresco semántico por límite de créditos de agentes; ver graphify-out/reindex-3.8-pilot2-status.json. Vendor excluido y referencias de frontera/recursión/coalescencia documentadas. codebase-memory reindexado, 10 fuentes modificadas metadata_match. |
+| LV09 | Hecho pilot.4 | Desarrollo | Graphify actual: AST+37 fuentes semánticas completas,137 hashes y manifiesto verificados. Véase graphify-out/reindex-3.8-pilot4-status.json; vendor excluido y fronteras/recursión/coalescencia documentadas. codebase-memory refrescado por separado. |
 
 Los pendientes C01–C12 de lanzamiento 3.7 continúan abiertos donde corresponde. El piloto local no configura proveedores ni derechos comerciales por sí solo.
 
@@ -40,7 +40,7 @@ Los pendientes C01–C12 de lanzamiento 3.7 continúan abiertos donde correspond
 | C06 | P0 | Pendiente | Agente autorizado | Probar contra Supabase real con administrador y miembro: altas/salida, denegaciones, permisos vencidos/desactivados, conflictos, publicar/retirar, originales privados y descargas. No cerrar con mocks. |
 | C07 | P0 | Pendiente | Propietario + agente autorizado | Configurar Google OAuth si se habilitará; callback exacto, secreto solo en Supabase y prueba de entrada/cancelación/error. |
 | C08 | P0 | Pendiente | Propietario | Definir privacidad/condiciones, soporte y primeros materiales autorizados. Validar titular, recepción, productos y entregas de Gumroad antes de cobrar. |
-| C09 | P1 | Parcial tras pilot.3 | Desarrollo | Grafo piloto separado con manifiesto portable, cobertura y avisos; codebase-memory refrescado. Original3.7 histórico conservado. Reindexar tras próximos cambios. |
+| C09 | P1 | Hecho pilot.4 | Desarrollo | Grafo piloto con manifiesto portable/hash/avisos y semántica completa tras cambios. Original3.7 conservado. Reindexar en próximos cambios. |
 | C10 | P1 | Pendiente | Propietario + agente autorizado | Diseñar migración/respaldo de datos personales al cambiar origen. No borrar datos del navegador ni prometer sincronización que no existe. |
 | C11 | P1 | Pendiente | Agente autorizado | Integrar verificación de compras/webhooks antes de automatizar Full; abrir checkout no otorga permisos. |
 | C12 | P1 | Pendiente | Agente autorizado | Ampliar paginación antes de superar 500 publicaciones o 1000 usuarios listados; prever limpieza supervisada de objetos privados huérfanos y backups. |
@@ -81,4 +81,15 @@ El historial H01/H03 describe la evaluación previa: fue sustituido por autoriza
 - [x] Nodos arrastrables de acordes/marcas, Ctrl fino, teclado y edición numérica.
 - [x] Insertar acorde en cursor, respetar orden y conservar edición manual/temporal.
 - [x] Contraste Nueva marca, aviso exacto y piano vocal acústico visible.
-- [ ] G03: actualizar semántica Graphify y comprobar manifiesto de todos los cambios pilot.3; mantener grafo histórico anterior y auditar desfases, sin sellar fuentes sin leer. Agente anterior detenido por créditos; no depende de configuración del producto.
+- [x] G03 (resuelta por G04 pilot.4): actualizar semántica Graphify y comprobar manifiesto de todos los cambios pilot.3; mantener grafo histórico anterior y auditar desfases, sin sellar fuentes sin leer. Agente anterior detenido por créditos; no depende de configuración del producto.
+
+## Extensión 3.8.0-pilot.4
+
+- [x] 21 modos +armonización jazz; 26 tipos e inversiones/octavas.
+- [x] Eliminación real de acorde/deshacer y manualTimeline persistente.
+- [x] +250ms y ataques posteriores con vista previa, límites y deshacer conservador.
+- [x] Marcadores en interfaz; retirar estabilidad y crédito de panel Piano, conservar licencias accesibles.
+- [x] Hacer visible admin local y documentar /admin/ remoto; servidor de biblioteca comparte dist real con admin.
+- [x] G04: reindexación Graphify AST+semántica y hashes/manifiesto verificados; cierre/sync mediante commits en rama piloto, sin merge/deploy. Conteos/avisos exactos en su auditoría.
+
+Publicar online sigue condicionado a C01–C04 y C06; Google C07 opcional, cobros C08/C11. El admin local no es el admin online ni concede roles de usuarios.

@@ -78,3 +78,15 @@ Los nodos se pintan en canvas y usan hit-test, sin generar un DOM por acorde. Ar
 ## D18 · Piano de referencia y contraste (2026-12-15)
 
 Registro vocal reutiliza PianoSampler y fuentes acústicas verificadas/atribuidas de D16; no usa seno. Piano siempre visible con geometría blanca/negra, octava seleccionable y pausa temporal de captura al escucharlo. Nueva marca conserva fondo oscuro con texto blanco; se excluye de selectores genéricos :not(#dialog) cuyo peso de especificidad anulaba colores locales.
+
+## D19 · Modos y herramientas jazz separadas de inferencia (2026-12-15)
+
+Se generan21modos desde tres escalas madres; armonización por terceras con tríadas/séptimas y tipos reproducibles del constructor. Se conservan booleanos major/minor para compatibilidad. En alterada la tónica se trata como dominante I7alt (voicing ilustrativo sinquinta), no como tríada disminuida en la opción séptimas. La ortografía de sus notas evita Fb para la tercera mayor E en C. Herramientas manuales no atribuyen extensiones nuevas al modelo ONNX de301estados.
+
+## D20 · Ajuste global hacia adelante y eliminación real (2026-12-15)
+
+El ajuste250ms es explícito sobre la canción seleccionada, no automático sobre librerías ni sobre correcciones futuras. Vista previa muestra tiempos sin modificar datos; aplicar cambia inicios/finales contiguos; deshacer requiere identidad exacta del timeline aplicado para no borrar ediciones posteriores. Ataques se estiman en envolvente RMS de10ms y crecimiento de energía; se busca solo después del inicio y dentro de ventana, sin prometer que un transitorio sea acorde. No se retrocede ni cruzan vecinos. Eliminación deja hueco temporal en lugar de extender una etiqueta vecina; manualTimeline protege el caso vacío tras reanálisis. Se retira estabilidad porque el usuario no la considera útil, fijando decoder original sin backend alternativo.
+
+## D21 · Admin visible y catálogo local coherente (2026-12-15)
+
+Desde loopback Biblioteca enlaza adminlocal4313. Este servidor utiliza fuente y dist del worktree real. El preview4328 debe servir el mismo dist para que una publicación local aparezca inmediatamente, conservando API y protección CSRF en4313. En producción el acceso sigue /account.html → /admin/, condicionado a rol/RLS y configuración. No se muestra autenticación como activa ni se publica material sin acción editorial del propietario.

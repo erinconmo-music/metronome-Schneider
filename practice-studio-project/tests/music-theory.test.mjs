@@ -38,3 +38,14 @@ test("diatonic libraries match C major and A natural minor", () => {
     ["Am", "Bdim", "C", "Dm", "Em", "F", "G"],
   );
 });
+
+test('Greek and jazz modes harmonize all keys, retain modal sevenths and spell C minor with flats', async()=>{
+ const {SCALE_MODES,scaleNames}=await import('../src/music-theory.mjs');assert.equal(Object.keys(SCALE_MODES).length,21);
+ for(let root=0;root<12;root++)for(const mode of Object.keys(SCALE_MODES))for(const harmony of ['triads','sevenths']){
+  const chords=scaleChords(root,mode,harmony);assert.equal(chords.length,7);for(const c of chords){assert.ok(CHORD_TYPES[c.type]);assert.ok(chordNotes(c.root,c.type).length>=3);}
+ }
+ assert.deepEqual(scaleNames(0,'minor'),['C','D','Eb','F','G','Ab','Bb']);
+ assert.equal(scaleChords(0,'dorian','sevenths')[0].name,'Cm7');assert.equal(scaleChords(0,'dorian','sevenths')[3].name,'F7');
+ assert.deepEqual(scaleNames(0,'altered'),['C','Db','Eb','E','Gb','Ab','Bb']);assert.equal(scaleChords(0,'altered','sevenths')[0].degree,'I7alt');
+ assert.equal(scaleChords(0,'lydianDominant','sevenths')[0].name,'C7');assert.equal(scaleChords(0,'altered','sevenths')[0].name,'C7alt');
+});

@@ -1,0 +1,12 @@
+
+graphify token reduction benchmark
+──────────────────────────────────────────────────
+  Corpus:          33,300 words → ~44,400 tokens (naive)
+  Graph:           666 nodes, 1,489 edges
+  Avg query cost:  ~1,593 tokens
+  Reduction:       27.9x fewer tokens per query
+
+  Per question:
+    [27.9x] what is the main entry point
+    [27.8x] what connects the data layer to the api
+    [28.0x] what are the core abstractions

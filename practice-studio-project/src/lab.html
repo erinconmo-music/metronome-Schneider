@@ -98,7 +98,7 @@
       class="lab-keyboard"
       aria-label="Piano virtual"
     ></div>
-    <p id="lab-piano-status" role="status">Toca una nota para escucharla.</p><p class="piano-credit">Piano acústico de Alexander Holm · <a href="./licenses.html" target="_blank" rel="noopener noreferrer">Créditos y licencias</a></p>
+    <p id="lab-piano-status" role="status">Toca una nota para escucharla.</p>
   </section>
   <section id="lab-chords" hidden aria-labelledby="lab-chord-heading">
     <h3 id="lab-chord-heading">Constructor de acordes</h3>
@@ -125,9 +125,9 @@
     <p id="lab-chord-status" role="status">
       Las notas resaltadas forman el acorde seleccionado.
     </p>
-    <h3>Biblioteca de acordes</h3>
+    <details class="lab-chord-library"><summary>Biblioteca de acordes · 26 tipos</summary>
     <p>Elige cualquier acorde para ver sus notas y escucharlo.</p>
-    <div id="lab-chord-library" class="chord-library"></div>
+    <div id="lab-chord-library" class="chord-library"></div></details>
     <h3>Acordes de una tonalidad</h3>
     <div class="lab-fields">
       <label>Tónica<select id="lab-scale-root"></select></label
@@ -138,7 +138,10 @@
         </select></label
       >
     </div>
+    <label>Armonía<select id="lab-scale-harmony"><option value="triads">Tríadas</option><option value="sevenths">Séptimas · jazz</option></select></label>
+    <p id="lab-scale-notes" aria-live="polite"></p>
     <div id="lab-scale" class="scale-chords"></div>
+    <p class="lab-hint">Armonización por terceras. En alterada, la tónica usa 7alt como dominante; el sonido es un ejemplo con ♭9 y ♯9, sin quinta.</p>
   </section>
   <p id="lab-error" role="alert"></p>
 </dialog>

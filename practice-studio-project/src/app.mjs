@@ -110,7 +110,7 @@ function list() {
     del.onclick = protect(async () => {
       if (
         !confirm(
-          `¿Eliminar «${t.name}» de esta biblioteca? Conserva el original y respalda tus marcas antes de eliminar.`,
+          `¿Eliminar «${t.name}» de esta biblioteca? Conserva el original y respalda tus marcadores antes de eliminar.`,
         )
       )
         return;
@@ -342,7 +342,7 @@ function renderMarks() {
     );
     const remove = document.createElement("button");
     remove.append(icon("close"));
-    remove.setAttribute("aria-label", `Eliminar marca ${m.name}`);
+    remove.setAttribute("aria-label", `Eliminar marcador ${m.name}`);
     remove.onclick = () => {
       s.marks = s.marks.filter((x) => x.id !== m.id);
       queueSave();
@@ -431,7 +431,7 @@ async function togglePlay() {
 function openMark() {
   if (!current) return;
   if (s.marks.length >= 200) {
-    status("Máximo 200 marcas por pista.", true);
+    status("Máximo 200 marcadores por pista.", true);
     return;
   }
   $("mark-name").value = `Pasaje ${s.marks.length + 1}`;
@@ -760,7 +760,7 @@ $("load-session").onchange = protect(async (e) => {
   syncMetro();
   queueSave();
   ui();
-  status("Ajustes y marcas restaurados.");
+  status("Ajustes y marcadores restaurados.");
 });
 for (const event of ["dragenter", "dragover"])
   $("dropzone").addEventListener(event, (e) => {

@@ -1,6 +1,3 @@
-import {decodeAdaptive} from "./chord-decoder.mjs";
-import {verifiedBytes,parseJson} from "./vendor/lv-chordia/assets.js";
-import {HEADS} from "./vendor/lv-chordia/artifacts.js";
 import soxrFactory from "./vendor/wls-soxr/soxr-factory.mjs";
 import { SOXR_SHA256 } from "./vendor/wls-soxr/identity.mjs";
 import * as ort from "./vendor/ort/ort.wasm.min.mjs";
@@ -33,7 +30,7 @@ const artifacts = Object.fromEntries(
   ]),
 );
 let engine;
-self.onmessage = async ({ data: { id, samples, sampleRate, decodingPenalty = 30 } }) => {
+self.onmessage = async ({ data: { id, samples, sampleRate } }) => {
   const progress = (stage, percent) =>
     self.postMessage({ id, progress: { stage, percent } });
   try {
@@ -89,16 +86,14 @@ self.onmessage = async ({ data: { id, samples, sampleRate, decodingPenalty = 30 
     const output = await engine.analyze(samples, {
       onProgress: (p) => progress(p.stage, milestones[p.stage] || 5),
     });
-    const rawChords=decodingPenalty===30?output.rawChords:decodeAdaptive(
-      HEADS.map(([name])=>output.probabilities[name]),HEADS.map(([,width])=>[output.frames,width]),
-      parseJson(await verifiedBytes(artifacts.chords,fetch)),decodingPenalty);
+    const rawChords=output.rawChords;
     const chords = normalizeLVChords(rawChords,samples.length/sampleRate);
     self.postMessage({
       id,
       result: {
         ...tempo,
         ...estimateKeyFromChords(chords),
-        decodingPenalty,
+        decodingPenalty:30,
         chords,
         duration: samples.length / sampleRate,
         estimated: true,

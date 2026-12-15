@@ -35,3 +35,9 @@ export function insertChord(chords, value, chord, duration) {
 export function dragTime(original, deltaPixels, span, width, fine = false) {
   return original + deltaPixels / Math.max(1,width) * span * (fine ? 0.1 : 1);
 }
+
+export function deleteChord(chords,index){
+ if(!chords[index])return chords;
+ // Leave an explicit time gap, never invent a neighbour's chord over the removed interval.
+ return chords.filter((_,i)=>i!==index);
+}

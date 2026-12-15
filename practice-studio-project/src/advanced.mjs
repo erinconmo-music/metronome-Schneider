@@ -1,3 +1,4 @@
+import {setupChordAlignment} from './chord-alignment.mjs';
 import { setupInlineHarmony } from "./inline-harmony.mjs";
 import { setupHarmonyReview } from "./harmony-review.mjs";
 import { DISCLAIMER, activeChordIndex } from "./lv-chord-adapter.mjs";
@@ -210,6 +211,7 @@ export async function setupAdvanced(ctx) {
       : "—";
   }
   const inlineHarmony=setupInlineHarmony({current,trial:ctx.trial, position:()=>ctx.engine.position(),duration:()=>ctx.engine.buffer?.duration||current()?.duration||0,label:c=>chordLabel(c,{shift:s().pitch}),save,changed:updateCurrentChord});
+  const chordAlignment=setupChordAlignment({current,buffer:()=>ctx.engine.buffer,duration:()=>ctx.engine.buffer?.duration||0,trial:ctx.trial,save,changed:updateCurrentChord},document.querySelector("#dropzone"));
   const harmonyReview = setupHarmonyReview({
     current,
     duration: () => ctx.engine.buffer?.duration,
@@ -262,9 +264,7 @@ export async function setupAdvanced(ctx) {
           : a?.status === "ready"
             ? "No concluyente"
             : "Sin medir";
-    $("chord-sensitivity").disabled=!current();
-    $("chord-sensitivity").value=String(a?.decodingPenalty||30);
-    $("chord-sensitivity-value").value=(a?.decodingPenalty||30)<25?"Más detalle":(a?.decodingPenalty||30)>40?"Más estable":"Equilibrado";
+
     $("chart-open").disabled = !current();
     if ($("chart-dialog").open) renderChart();
     updateCurrentChord();
@@ -277,8 +277,8 @@ export async function setupAdvanced(ctx) {
   $("files").closest("label").after(libraryImport);
   const markerNav = el("div", undefined, "marker-navigation");
   for (const [label, direction] of [
-    ["Marca anterior", -1],
-    ["Marca siguiente", 1],
+    ["Marcador anterior", -1],
+    ["Marcador siguiente", 1],
   ]) {
     const b = el("button", label);
     b.dataset.loaded = "";
@@ -287,8 +287,8 @@ export async function setupAdvanced(ctx) {
       const mark = navigateMarker(s().marks, ctx.engine.position(), direction);
       if (mark) {
         await seek(mark.at);
-        ctx.status(`Marca: ${mark.name}`);
-      } else ctx.status("Añade marcas para navegar entre pasajes.");
+        ctx.status(`Marcador: ${mark.name}`);
+      } else ctx.status("Añade marcadores para navegar entre pasajes.");
     });
     markerNav.append(b);
   }
@@ -437,7 +437,7 @@ export async function setupAdvanced(ctx) {
   });
   return {
     refresh,
-    draw,
+    draw:()=>{draw();chordAlignment.update();},
     analysisReady() {
       renderHarmony();
     },
