@@ -1,6 +1,6 @@
 # Tareas y siguiente relevo
 
-Actualizado: 2026-12-15. Estados: Hecho, Parcial, Pendiente, Bloqueado por configuración. Ninguna tarea está asignada a un agente de manera exclusiva hasta que este lo declare al retomarla.
+Actualizado: 2026-12-16. Estados: Hecho, Parcial, Pendiente, Bloqueado por configuración. Ninguna tarea está asignada a un agente de manera exclusiva hasta que este lo declare al retomarla.
 
 ## Piloto WorshipStudioLab · orden de continuidad
 
@@ -93,3 +93,16 @@ El historial H01/H03 describe la evaluación previa: fue sustituido por autoriza
 - [x] G04: reindexación Graphify AST+semántica y hashes/manifiesto verificados; cierre/sync mediante commits en rama piloto, sin merge/deploy. Conteos/avisos exactos en su auditoría.
 
 Publicar online sigue condicionado a C01–C04 y C06; Google C07 opcional, cobros C08/C11. El admin local no es el admin online ni concede roles de usuarios.
+
+## Piloto separado letra + acordes · 3.9
+
+- [x] LP01: worktree/rama/puerto/IndexedDB separados; iniciador ejecutable y dependencias fijadas.
+- [x] LP02: ASR local completo, tiempos, progreso/cancelación, límites y limpieza temporal.
+- [x] LP03: búsqueda LRCLIB real y comparación de sustituciones1:1; revisión, sin deduplicar ni completar frases.
+- [x] LP04: añadir texto+acordes actuales a Chart Studio, edición de anclajes, conservar páginas y deshacer.
+- [x] LP05: inferencia hablada y mezcla cantada real5:45 completas; corrección de bordes temporales y referencia del mismo intérprete. Precisión musical sin anotación pendiente.
+- [ ] LP06: Edwin+desarrollo: corpus cantado anotado en español, repeticiones/improvisaciones/mezclas. Medir omisiones, sustituciones y tiempos; no prometer corrección completa.
+- [ ] LP07: desarrollo: backend online autenticado con aislamiento/cuotas/limpieza, antes de exponerlo a suscriptores.
+- [x] LP08: desarrollo: pruebas97/97, focalizadas14/14, servidor4/4 y auditoría Python23dependencias/0avisos.
+- [x] LP09: desarrollo: Graphify actualizado y manifiesto/hashes verificados para3.9; cerrar con evidencia de grafo.
+- LP10: sincronización se verifica después del commit, en rama GitHub codex/lyrics-chart-pilot, sin merge/deploy; consultar evidencia de sincronización de esta versión.

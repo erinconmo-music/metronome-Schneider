@@ -1,6 +1,17 @@
 # Estado del proyecto · WorshipStudioLab
 
-Actualizado: 2026-12-15. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
+Actualizado: 2026-12-16. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
+
+## Piloto separado 3.9.0-lyrics-pilot.1 · letra + acordes
+
+- Worktree `/Volumes/Acordivo T7/Codex/Worktrees/lyrics-chart-pilot/wls`, rama `codex/lyrics-chart-pilot`, puerto4338 y almacenamiento propios. Base3.8 y3.7 intactas; sin merge/deploy.
+- Transcripción local real con faster-whisper-small multilingüe fijado, archivo completo hasta30min/80MB, tiempos de palabras, progreso/cancelación. Solo título/artista se envían a LRCLIB al buscar referencias; audio no sale del motor local.
+- Comparación conservadora1:1, propuesta visible y restauración del original. Conserva orden/repeticiones reconocidas y no inventa palabras faltantes de una referencia. Puede haber omisiones del ASR.
+- Importación de letra+acordes actuales de onda al editor: añade páginas, conserva trabajo y deshacer, anclajes editables/eliminables. Tiempos aproximados por palabra, no sílaba. Respaldo conserva procedencia normalizada.
+- Inferencia real: fixture hablado es12,72s/5fragmentos/34palabras/6repeticiones; no benchmark cantado. Navegador verificó WAV→ASR→LRCLIB real→editor, sin reemplazar texto por referencia distinta. Pruebas de regresión/cierre y grafo se registran en tasks/lyrics-chart-pilot.md al terminar.
+- Prueba adicional con mezcla cantada de5:45:51fragmentos/270palabras, hasta345,64s. Corregida validación de palabras fuera del fragmento; tiempos originales conservados. Referencia del mismo intérprete propone5cambios1:1; importación web real en4páginas/149acordes. No acredita precisión sin anotación.
+- codebase-memory: refresco final rechazado por coordinación segura del daemon (worker0.12.1); índice previo no se presenta como actual. Graphify verifica las fuentes finales y herramientas excluidas se revisaron directamente.
+- Pendientes: corpus anotado de canto real en español, Safari/móvil; API autenticada y cuotas para motor online. El servidor loopback no es publicable como servicio multiusuario; requisitos previos de Supabase/cobros continúan.
 
 ## Piloto 3.8.0-pilot.4 · modos y sincronía (vigente)
 
@@ -92,3 +103,5 @@ Revisión terminada: `tasks/research/chord-recognition-evaluation-2026-12-14.md`
 codebase-memory del proyecto app se refrescó con éxito en esta evaluación y las fuentes consultadas muestran frescura coincidente. El índice separado de tools no se refrescó. Graphify se consultó como mapa y no se reindexó para estos nuevos documentos; C09 sigue parcial.
 
 La evaluación y cuatro registros de continuidad se sincronizaron y verificaron en GitHub, rama `codex/chord-evaluation-2026-12-14` (base documental `5d1e4127648696eaec113d3087381bd75943dd7a`). No se cambia main ni la rama funcional/PR #1; implementación pendiente de aprobación.
+
+Graphify3.9: reconstrucción AST/semántica y manifiesto/hashes; evidencia verificable en `graphify-out/reindex-3.9-lyrics-pilot-status.json`, que determina conteos, fronteras y resultado de este cierre. El grafo3.8 se conserva como histórico.

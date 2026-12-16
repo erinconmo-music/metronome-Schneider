@@ -90,3 +90,19 @@ El ajuste250ms es explícito sobre la canción seleccionada, no automático sobr
 ## D21 · Admin visible y catálogo local coherente (2026-12-15)
 
 Desde loopback Biblioteca enlaza adminlocal4313. Este servidor utiliza fuente y dist del worktree real. El preview4328 debe servir el mismo dist para que una publicación local aparezca inmediatamente, conservando API y protección CSRF en4313. En producción el acceso sigue /account.html → /admin/, condicionado a rol/RLS y configuración. No se muestra autenticación como activa ni se publica material sin acción editorial del propietario.
+
+## D22 · Piloto letra+acordes separado (2026-12-15)
+
+Autorizado un piloto independiente de3.8: rama codex/lyrics-chart-pilot, puerto4338 y nombres IndexedDB propios. faster-whisper1.2.1/Whisper-small multilingüe fijados, CPU/int8 y tiempos de palabras. Sin stems ni API privada; audio solo en loopback, modelo descargado al caché. Motor separado de la inferencia armónica ONNX del navegador. No se despliega ni sustituye la versión vigente.
+
+## D23 · Grabación como fuente de orden (2026-12-15)
+
+Referencia LRCLIB elegida explícitamente por título/artista; correcciones1:1 con anclas/contexto y similitud ortográfica. No insertar ni borrar palabras reconocidas, no deduplicar versos ni imponer estructura de estudio a una interpretación en vivo. Puede dejar errores/omisiones; el porcentaje mostrado mide coincidencia textual, no precisión. La referencia no condiciona el ASR. Se evita el reemplazo agresivo del repositorio investigado y no se incorpora su código.
+
+## D24 · Importación reversible y frontera de servicio (2026-12-15)
+
+Texto+acordes actuales se añaden al documento con historial real y procedencia, sin tocar páginas previas ni onda. Acordes se aproximan a palabras temporizadas, conservando cambios adicionales/instrumentales; no se afirma alineación silábica. Límite combinado se comprueba antes de añadir, sin truncar. Solo datos normalizados, no HTML online. Servicio local exige Host/Origin/token efímero, una tarea, límites, cancelación/subproceso y borrado temporal. No se expone online sin autenticación/aislamiento/cuotas.
+
+## D25 · Tiempos de palabras y fragmentos ASR (2026-12-16)
+
+Una mezcla cantada real produjo palabras hasta600ms antes del inicio grueso de su fragmento. Rechazarlas hacía fallar el resultado completo aunque sus tiempos eran válidos. Se validan dominio0–1800s, fin no anterior al inicio y orden de palabras; el contenedor se amplía al primer inicio/último fin de palabra, preservando exactamente sus tiempos y repeticiones. No se cuantizan ni se inventan posiciones. Prueba de regresión reproduce el desfase observado y rechaza tiempos negativos. El fallo fue corregido antes de sincronizar el piloto.

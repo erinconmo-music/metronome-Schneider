@@ -1,5 +1,5 @@
 {
-  "root": "/Volumes/Acordivo T7/Codex/Worktrees/lv-chordia-pilot/wls",
+  "root": "/Volumes/Acordivo T7/Codex/Worktrees/lyrics-chart-pilot/wls",
   "extra_excludes": [
     ".data/**",
     "dist/**",
@@ -10,6 +10,8 @@
     "src/fonts/**",
     ".impeccable/**",
     "tests/fixtures/**",
-    ".codebase-memory/**"
+    ".codebase-memory/**",
+    ".venv/**",
+    "graphify-out/**"
   ]
 }

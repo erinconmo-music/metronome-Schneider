@@ -537,3 +537,30 @@
 .rich-menu > summary {
   color: var(--text);
 }
+
+/* Isolated lyrics pilot */
+.lyrics-pilot{margin:1rem 0;padding:1rem;border:1px solid #c8d6da;border-radius:14px;background:#f7fafb;color:#202c33}
+.lyrics-pilot summary{font-weight:650;cursor:pointer;padding:.35rem 0}
+.lyrics-pilot-note{font-size:.8rem;color:#4b5e68}
+.lyrics-pilot-controls,.lyrics-pilot form,.lyrics-pilot-results{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.lyrics-pilot input{flex:1;min-width:160px}
+.lyrics-pilot button,.lyrics-pilot select,.lyrics-pilot input{color:#202c33;background:#fff;border:1px solid #a9bec7;border-radius:8px;padding:.65rem}
+.lyrics-pilot button:disabled{opacity:.5}
+.lyrics-pilot-controls button:last-child{background:#155967;color:white}
+.lyrics-pilot progress{width:100%}
+.lyrics-pilot-review{max-height:380px;overflow:auto;overscroll-behavior:contain}
+.lyrics-pilot-line{display:grid;grid-template-columns:60px 1fr 1fr;gap:1rem;align-items:start;border-top:1px solid #dbe3e6;padding:.65rem 0}
+.lyrics-pilot-line p{margin:0;overflow-wrap:anywhere;font-size:.88rem}
+.lyrics-pilot-line mark{background:#fff0a3;color:#202c33}
+@media(max-width:600px){.lyrics-pilot-line{grid-template-columns:55px 1fr}.lyrics-pilot-line p:last-child{grid-column:2}.lyrics-pilot-controls>*{flex:1 1 140px}}
+@media print{.lyrics-pilot{display:none!important}}
+
+#chart-dialog .lyrics-pilot p{color:#364c57}
+#chart-dialog .lyrics-pilot .lyrics-pilot-note{color:#4b5e68}
+.chart-chord-dialog{max-width:min(420px,calc(100vw - 32px));padding:24px;background:#f7fafb;color:#202c33;border:1px solid #a9bec7;border-radius:16px}
+.chart-chord-dialog::backdrop{background:#132c3c66}
+.chart-chord-dialog p,.chart-chord-dialog label{color:#364c57}
+.chart-chord-dialog input{display:block;width:100%;margin-top:8px;background:white;color:#202c33;border:1px solid #a9bec7;border-radius:8px;padding:12px;box-sizing:border-box}
+.chart-chord-dialog form>div{display:flex;gap:12px;justify-content:flex-end}
+.chart-chord-dialog button{background:#155967;color:white;border-radius:8px;padding:12px;border:0}
+.chart-chord-dialog [role="alert"]{color:#963422}

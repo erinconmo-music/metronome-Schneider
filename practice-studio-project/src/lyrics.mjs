@@ -143,7 +143,7 @@ export async function searchLyrics(query, { signal } = {}) {
     referrerPolicy: "no-referrer",
     headers: {
       "X-User-Agent":
-        "WorshipStudioLab/3.4 (https://erinconmo-music.github.io/metronome-Schneider/)",
+        "WorshipStudioLab/3.9-lyrics-pilot (https://erinconmo-music.github.io/metronome-Schneider/)",
     },
   });
   if (!response.ok)

@@ -1,3 +1,10 @@
+## 3.9.0-lyrics-pilot.1 · 2026-12-15 · piloto local separado
+
+- Transcripción local con tiempos por palabra y comparación conservadora con referencias LRCLIB. Conserva repeticiones reconocidas, muestra original/propuesta y permite descartar la referencia.
+- Envío de letra y acordes de la onda a páginas editables de Chart Studio; conserva trabajo previo, deshacer, edición/eliminación de anclajes y exportaciones existentes.
+- Corregida validación de tiempos de palabras fuera de los bordes del fragmento, observada con una mezcla cantada completa; tiempos originales preservados.
+- Servidor loopback con límites/cancelación/limpieza, iniciador, dependencias/modelo fijados, datos propios. No sustituye3.8 ni acredita precisión en canto o despliegue comercial.
+
 # 3.8.0-pilot.1 · 2026-12-14 · piloto local, sin publicar
 
 ## 3.8.0-pilot.4 · 2026-12-15 · rama de revisión

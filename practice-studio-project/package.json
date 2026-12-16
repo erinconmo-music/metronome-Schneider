@@ -1,6 +1,6 @@
 {
   "name": "schneider-practice-studio",
-  "version": "3.8.0-pilot.4",
+  "version": "3.9.0-lyrics-pilot.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,9 @@
     "start": "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist",
     "admin": "npm run build && node tools/editorial-server.mjs",
     "pilot": "npm run build && python3 -m http.server 4328 --bind 127.0.0.1 --directory dist",
-    "rebuild:soxr": "node tools/rebuild-soxr.mjs"
+    "rebuild:soxr": "node tools/rebuild-soxr.mjs",
+    "lyrics:pilot": "\"$HOME/Library/Caches/WLS-lyrics-venv/bin/python\" tools/lyrics-server.py",
+    "lyrics:test": "python3 -m unittest discover -s tests -p \"lyrics_*.py\""
   },
   "dependencies": {
     "@soundtouchjs/audio-worklet": "2.1.1",

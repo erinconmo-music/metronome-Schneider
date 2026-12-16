@@ -61,6 +61,19 @@ export class RichChart {
       ["☰", "justifyFull", "Justificar"],
     ])
       button(label, title, () => this.command(cmd));
+    button("Editar acorde", "Editar o quitar el acorde seleccionado", () => {
+      this.restore();
+      const selection = getSelection();
+      const anchor = selection?.anchorNode;
+      const wrap = (
+        anchor?.nodeType === 1 ? anchor : anchor?.parentElement
+      )?.closest(".manual-chord");
+      if (!wrap || !this.pages.contains(wrap))
+        return this.status(
+          "Selecciona una palabra que tenga un acorde encima.",
+        );
+      this.editChord(wrap);
+    });
     button("Cortar", "Cortar selección", () => this.clipboard(true));
     button("Copiar", "Copiar selección", () => this.clipboard(false));
     button("Pegar", "Pegar texto sin formato", async () => {
@@ -73,24 +86,59 @@ export class RichChart {
         );
       }
     });
-    const sizeLabel = node("label", "Tamaño"), size = node("select");
+    const sizeLabel = node("label", "Tamaño"),
+      size = node("select");
     size.setAttribute("aria-label", "Tamaño de letra");
-    for (const value of [8,10,11,12,14,16,18,20,24,28,32,36,48]) {
-      const option = node("option", `${value} pt`); option.value=value;size.append(option);
+    for (const value of [8, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48]) {
+      const option = node("option", `${value} pt`);
+      option.value = value;
+      size.append(option);
     }
-    size.value="14";
-    size.onchange=()=>{this.requestedFontSize=Number(size.value);this.command("fontSize","7");};
-    sizeLabel.append(size);this.toolbar.append(sizeLabel);
-    for (const [label,command,value] of [["Color de texto","foreColor","#202629"],["Resaltado","hiliteColor","#fff2a8"]]) {
-      const wrapper=node("label",label),color=node("input");color.type="color";color.value=value;color.setAttribute("aria-label",label);
-      color.oninput=()=>this.command(command,color.value);wrapper.append(color);this.toolbar.append(wrapper);
+    size.value = "14";
+    size.onchange = () => {
+      this.requestedFontSize = Number(size.value);
+      this.command("fontSize", "7");
+    };
+    sizeLabel.append(size);
+    this.toolbar.append(sizeLabel);
+    for (const [label, command, value] of [
+      ["Color de texto", "foreColor", "#202629"],
+      ["Resaltado", "hiliteColor", "#fff2a8"],
+    ]) {
+      const wrapper = node("label", label),
+        color = node("input");
+      color.type = "color";
+      color.value = value;
+      color.setAttribute("aria-label", label);
+      color.oninput = () => this.command(command, color.value);
+      wrapper.append(color);
+      this.toolbar.append(wrapper);
     }
-    const chromatic=node("select"),chromaticLabel=node("label","Paleta cromática");
-    chromatic.setAttribute("aria-label","Resaltado cromático");
-    for (const [label,color] of [["Sin resaltado","transparent"],["C · coral","#ffd0c8"],["C♯ · naranja","#ffdab3"],["D · ámbar","#ffe8a3"],["D♯ · amarillo","#fff5a6"],["E · lima","#e4f5b3"],["F · verde","#c2ebcd"],["F♯ · menta","#b8eddf"],["G · cian","#bdebf1"],["G♯ · azul","#c8ddff"],["A · violeta","#dfd1ff"],["A♯ · lavanda","#edd1f4"],["B · rosa","#f7cfe2"]]) {
-      const option=node("option",label);option.value=color;chromatic.append(option);
+    const chromatic = node("select"),
+      chromaticLabel = node("label", "Paleta cromática");
+    chromatic.setAttribute("aria-label", "Resaltado cromático");
+    for (const [label, color] of [
+      ["Sin resaltado", "transparent"],
+      ["C · coral", "#ffd0c8"],
+      ["C♯ · naranja", "#ffdab3"],
+      ["D · ámbar", "#ffe8a3"],
+      ["D♯ · amarillo", "#fff5a6"],
+      ["E · lima", "#e4f5b3"],
+      ["F · verde", "#c2ebcd"],
+      ["F♯ · menta", "#b8eddf"],
+      ["G · cian", "#bdebf1"],
+      ["G♯ · azul", "#c8ddff"],
+      ["A · violeta", "#dfd1ff"],
+      ["A♯ · lavanda", "#edd1f4"],
+      ["B · rosa", "#f7cfe2"],
+    ]) {
+      const option = node("option", label);
+      option.value = color;
+      chromatic.append(option);
     }
-    chromatic.onchange=()=>this.command("hiliteColor",chromatic.value);chromaticLabel.append(chromatic);this.toolbar.append(chromaticLabel);
+    chromatic.onchange = () => this.command("hiliteColor", chromatic.value);
+    chromaticLabel.append(chromatic);
+    this.toolbar.append(chromaticLabel);
     button("+ Página", "Añadir página al final", () => {
       if (this.pages.children.length >= 100) return;
       const p = this.makePage([]);
@@ -133,6 +181,74 @@ export class RichChart {
     editMenu.append(editSummary, editBody);
     this.toolbar.prepend(editMenu);
     document.addEventListener("selectionchange", () => this.remember());
+  }
+  editChord(wrap) {
+    if (this.isReadonly) return;
+    this.chordDialog?.remove();
+    const dialog = node("dialog"),
+      form = node("form"),
+      heading = node("h3", "Editar acorde"),
+      label = node("label", "Cifrado americano"),
+      input = node("input"),
+      help = node(
+        "p",
+        "Por ejemplo C, F#m7 o G/B. Déjalo vacío para quitar el acorde.",
+      ),
+      error = node("p"),
+      actions = node("div"),
+      cancel = node("button", "Cancelar"),
+      submit = node("button", "Guardar acorde");
+    this.chordDialog = dialog;
+    dialog.className = "chart-chord-dialog";
+    dialog.setAttribute("aria-label", "Editar acorde del chart");
+    input.value = wrap.dataset.chord;
+    input.maxLength = 24;
+    input.setAttribute("aria-label", "Cifrado americano del acorde");
+    error.setAttribute("role", "alert");
+    cancel.type = "button";
+    submit.type = "submit";
+    const trackId = this.id;
+    const close = () => {
+      if (dialog.open && dialog.close) dialog.close();
+      dialog.remove();
+      this.chordDialog = null;
+    };
+    cancel.onclick = close;
+    dialog.oncancel = (e) => {
+      e.preventDefault();
+      close();
+    };
+    label.append(input);
+    actions.append(cancel, submit);
+    form.append(heading, label, help, error, actions);
+    dialog.append(form);
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const value = input.value.trim();
+      if (value && !validChord(value)) {
+        error.textContent = "Usa un acorde válido, por ejemplo Cmaj7 o Dm7.";
+        return;
+      }
+      if (
+        this.id !== trackId ||
+        !this.pages.contains(wrap) ||
+        this.isReadonly
+      ) {
+        close();
+        return;
+      }
+      if (value) {
+        wrap.dataset.chord = value;
+        wrap.dataset.label = chordLabel(value, this.chart());
+      } else wrap.replaceWith(...wrap.childNodes);
+      this.commit();
+      close();
+    };
+    document.body.append(dialog);
+    if (dialog.showModal) dialog.showModal();
+    else dialog.setAttribute("open", "");
+    input.focus();
+    input.select();
   }
   pageOf(n) {
     return (n?.nodeType === 1 ? n : n?.parentElement)?.closest(".rich-page");
@@ -204,9 +320,10 @@ export class RichChart {
     this.remember();
   }
   applyFontSize() {
-    if(!this.requestedFontSize)return;
-    for(const font of this.pages.querySelectorAll('font[size="7"]')) {
-      font.style.fontSize=this.requestedFontSize+"pt";font.removeAttribute("size");
+    if (!this.requestedFontSize) return;
+    for (const font of this.pages.querySelectorAll('font[size="7"]')) {
+      font.style.fontSize = this.requestedFontSize + "pt";
+      font.removeAttribute("size");
     }
   }
   readPage(page) {
@@ -249,18 +366,41 @@ export class RichChart {
         )
           ? n.style.textAlign
           : "left";
-      const cssColor = value => {
-        if(/^#[0-9a-f]{6}$/i.test(value))return value.toLowerCase();
-        const rgb=/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(value||"");
-        return rgb?"#"+rgb.slice(1).map(n=>Math.max(0,Math.min(255,Number(n))).toString(16).padStart(2,"0")).join(""):undefined;
+      const cssColor = (value) => {
+        if (/^#[0-9a-f]{6}$/i.test(value)) return value.toLowerCase();
+        const rgb = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(
+          value || "",
+        );
+        return rgb
+          ? "#" +
+              rgb
+                .slice(1)
+                .map((n) =>
+                  Math.max(0, Math.min(255, Number(n)))
+                    .toString(16)
+                    .padStart(2, "0"),
+                )
+                .join("")
+          : undefined;
       };
-      const rawSize=parseFloat(n.style.fontSize), size=Number.isFinite(rawSize)?rawSize*(n.style.fontSize.endsWith("px")?.75:1):style.size;
+      const rawSize = parseFloat(n.style.fontSize),
+        size = Number.isFinite(rawSize)
+          ? rawSize * (n.style.fontSize.endsWith("px") ? 0.75 : 1)
+          : style.size;
       const next = {
         ...style,
-        ...(size?{size}:{}),
-        ...(cssColor(n.style.color||n.getAttribute("color"))?{color:cssColor(n.style.color||n.getAttribute("color"))}:{}),
-        ...(n.style.backgroundColor?{highlight:cssColor(n.style.backgroundColor)}:{}),
-        ...(style.italic||["I","EM"].includes(n.tagName)||n.style.fontStyle==="italic"?{italic:true}:{}),
+        ...(size ? { size } : {}),
+        ...(cssColor(n.style.color || n.getAttribute("color"))
+          ? { color: cssColor(n.style.color || n.getAttribute("color")) }
+          : {}),
+        ...(n.style.backgroundColor
+          ? { highlight: cssColor(n.style.backgroundColor) }
+          : {}),
+        ...(style.italic ||
+        ["I", "EM"].includes(n.tagName) ||
+        n.style.fontStyle === "italic"
+          ? { italic: true }
+          : {}),
         bold:
           style.bold ||
           ["B", "STRONG", "H1", "H2", "H3", "H4"].includes(n.tagName) ||
@@ -341,10 +481,10 @@ export class RichChart {
       p.style.textAlign = data.align;
       for (const r of data.runs) {
         let part = node(r.bold ? "strong" : "span", r.text);
-        if(r.size)part.style.fontSize=r.size+"pt";
-        if(r.color)part.style.color=r.color;
-        if(r.highlight)part.style.backgroundColor=r.highlight;
-        if(r.italic)part.style.fontStyle="italic";
+        if (r.size) part.style.fontSize = r.size + "pt";
+        if (r.color) part.style.color = r.color;
+        if (r.highlight) part.style.backgroundColor = r.highlight;
+        if (r.italic) part.style.fontStyle = "italic";
         if (r.underline) {
           const u = node("u");
           u.append(part);
@@ -353,6 +493,12 @@ export class RichChart {
         if (r.chord) {
           const wrap = node("span");
           wrap.className = "manual-chord";
+          wrap.title =
+            "Selecciona y usa Editar acorde; también puedes hacer doble clic.";
+          wrap.ondblclick = (event) => {
+            event.preventDefault();
+            this.editChord(wrap);
+          };
           wrap.dataset.chord = r.chord;
           wrap.dataset.label = chordLabel(r.chord, this.chart());
           wrap.append(part);

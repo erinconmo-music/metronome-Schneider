@@ -1,4 +1,5 @@
-import {setupChordAlignment} from './chord-alignment.mjs';
+import { setupLyricsPilot } from "./lyrics-pilot.mjs";
+import { setupChordAlignment } from "./chord-alignment.mjs";
 import { setupInlineHarmony } from "./inline-harmony.mjs";
 import { setupHarmonyReview } from "./harmony-review.mjs";
 import { DISCLAIMER, activeChordIndex } from "./lv-chord-adapter.mjs";
@@ -106,6 +107,17 @@ export async function setupAdvanced(ctx) {
     },
     setStatus,
   );
+  const lyricsPilot = setupLyricsPilot(
+    {
+      current,
+      buffer: () => ctx.engine.buffer,
+      trial: ctx.trial,
+      editor,
+      save,
+      seek,
+    },
+    $("chart-dialog"),
+  );
   function renderPreview() {
     editor.load(current()?.id);
   }
@@ -210,8 +222,26 @@ export async function setupAdvanced(ctx) {
       ? chordLabel(active.chord, { shift: s().pitch })
       : "—";
   }
-  const inlineHarmony=setupInlineHarmony({current,trial:ctx.trial, position:()=>ctx.engine.position(),duration:()=>ctx.engine.buffer?.duration||current()?.duration||0,label:c=>chordLabel(c,{shift:s().pitch}),save,changed:updateCurrentChord});
-  const chordAlignment=setupChordAlignment({current,buffer:()=>ctx.engine.buffer,duration:()=>ctx.engine.buffer?.duration||0,trial:ctx.trial,save,changed:updateCurrentChord},document.querySelector("#dropzone"));
+  const inlineHarmony = setupInlineHarmony({
+    current,
+    trial: ctx.trial,
+    position: () => ctx.engine.position(),
+    duration: () => ctx.engine.buffer?.duration || current()?.duration || 0,
+    label: (c) => chordLabel(c, { shift: s().pitch }),
+    save,
+    changed: updateCurrentChord,
+  });
+  const chordAlignment = setupChordAlignment(
+    {
+      current,
+      buffer: () => ctx.engine.buffer,
+      duration: () => ctx.engine.buffer?.duration || 0,
+      trial: ctx.trial,
+      save,
+      changed: updateCurrentChord,
+    },
+    document.querySelector("#dropzone"),
+  );
   const harmonyReview = setupHarmonyReview({
     current,
     duration: () => ctx.engine.buffer?.duration,
@@ -265,11 +295,13 @@ export async function setupAdvanced(ctx) {
             ? "No concluyente"
             : "Sin medir";
 
+    lyricsPilot.refresh();
     $("chart-open").disabled = !current();
     if ($("chart-dialog").open) renderChart();
     updateCurrentChord();
     if (current() && harmonyTrackId !== current().id) {
-      harmonyTrackId=current().id;renderHarmony();
+      harmonyTrackId = current().id;
+      renderHarmony();
     }
   }
   const libraryImport = el("button", "Importar desde enlace", "library-link");
@@ -437,7 +469,10 @@ export async function setupAdvanced(ctx) {
   });
   return {
     refresh,
-    draw:()=>{draw();chordAlignment.update();},
+    draw: () => {
+      draw();
+      chordAlignment.update();
+    },
     analysisReady() {
       renderHarmony();
     },

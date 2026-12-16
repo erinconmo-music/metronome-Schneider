@@ -1,0 +1,76 @@
+{
+  "version": "3.9.0-lyrics-pilot.1",
+  "tests": {
+    "node": {
+      "passed": 97,
+      "failed": 0
+    },
+    "targeted_after_final_audio_fix": {
+      "passed": 14,
+      "failed": 0
+    },
+    "python_server": {
+      "passed": 4,
+      "failed": 0
+    }
+  },
+  "build": "passed",
+  "python_dependency_audit": {
+    "pinned_packages": 23,
+    "known_vulnerabilities": 0
+  },
+  "real_singing_test": {
+    "version": "3.9.0-lyrics-pilot.1",
+    "audioDuration": 345.678375,
+    "segments": 51,
+    "words": 270,
+    "lastRecognizedWordEnd": 345.64,
+    "adjustedSegmentBounds": 12,
+    "wordTimesPreserved": true,
+    "testChartChords": 4,
+    "source": "User-loaded full mix, processed locally; no audio/lyrics in this proof",
+    "accuracy": "No annotated reference: execution and timing preservation only",
+    "onlineReference": {
+      "id": 12104208,
+      "title": "La Bondad De Dios",
+      "artist": "Church of the City/Worship Together/Ileia Sharaé",
+      "duration": 349
+    },
+    "comparison": {
+      "changed": 5,
+      "match": 0.6925925925925925,
+      "policy": "recording-order-one-to-one"
+    },
+    "wordCountPreserved": true,
+    "orderAndTimesPreserved": true
+  },
+  "browser": {
+    "complete_transcription_segments": 51,
+    "original_words": 270,
+    "proposed_words": 270,
+    "corrections_highlighted": 5,
+    "chart_pages": 4,
+    "timeline_chord_anchors_imported": 149,
+    "edit_delete_undo_verified": true,
+    "contrast": "rgb(54,76,87) on light panel",
+    "microphone_and_mobile_devices_tested": false
+  },
+  "graphify": {
+    "sources_verified": 145,
+    "nodes": 761,
+    "edges": 1650,
+    "bad_endpoints": 0
+  },
+  "codebase_memory": {
+    "final_refresh": "failed: safe daemon coordination not verified",
+    "prior_index_not_claimed_current": true,
+    "source_fallback": "tools and final changed sources read directly"
+  },
+  "limits": [
+    "Not an annotated singing accuracy benchmark",
+    "Word-level approximate chord placement, not syllable-level",
+    "Local loopback ASR only; authenticated online backend pending",
+    "Recognition omissions remain possible"
+  ],
+  "production_deployed": false
+}

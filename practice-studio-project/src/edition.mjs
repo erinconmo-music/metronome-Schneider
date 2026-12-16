@@ -5,8 +5,8 @@ export const canAddSong = (count, trial) => !trial || count < 1;
 export let trial =
   typeof location !== "undefined" && isTrialPath(location.pathname);
 export let libraryName = trial
-  ? "wls-lv-pilot-trial-v1"
-  : "wls-lv-pilot-v1";
+  ? "wls-lyrics-pilot-trial-v1"
+  : "wls-lyrics-pilot-v1";
 export let onlineEdition = false;
 export async function configureEdition() {
   try {
@@ -18,11 +18,11 @@ export async function configureEdition() {
     trial =
       isTrialPath(location.pathname) ||
       !(m?.active && (m.role === "admin" || m.plan === "full"));
-    libraryName = "wls-lv-pilot-online-" + (account?.user?.id || "guest") + "-v1";
+    libraryName = "wls-lyrics-pilot-online-" + (account?.user?.id || "guest") + "-v1";
   } catch {
     onlineEdition = true;
     trial = true;
-    libraryName = "wls-lv-pilot-online-guest-v1";
+    libraryName = "wls-lyrics-pilot-online-guest-v1";
   }
 }
 export function updateEdition() {
@@ -32,7 +32,7 @@ export function updateEdition() {
     ? "PRUEBA · 1 canción"
     : onlineEdition
       ? "FULL · tu cuenta"
-      : "WorshipStudioLab · Piloto";
+      : "WLS · Piloto letra + acordes";
   if (onlineEdition) {
     badge.href = "./account.html";
     const a = document.querySelector("#trial-notice a");

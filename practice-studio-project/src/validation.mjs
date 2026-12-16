@@ -28,10 +28,14 @@ export function analysisData(raw, duration) {
       confidence: c.confidence == null ? null : clamp(c.confidence, 0, 1),
       label: typeof c.label === "string" ? c.label.slice(0, 40) : undefined,
       edited: c.edited === true,
-      ...(c.timingEdited === true ? {timingEdited:true} : {}),
-      ...(c.manual === true ? {manual:true} : {}),
-      ...(Number.isFinite(c.originalStart) ? {originalStart:clamp(c.originalStart,0,duration)} : {}),
-      ...(Number.isFinite(c.originalEnd) ? {originalEnd:clamp(c.originalEnd,0,duration)} : {}),
+      ...(c.timingEdited === true ? { timingEdited: true } : {}),
+      ...(c.manual === true ? { manual: true } : {}),
+      ...(Number.isFinite(c.originalStart)
+        ? { originalStart: clamp(c.originalStart, 0, duration) }
+        : {}),
+      ...(Number.isFinite(c.originalEnd)
+        ? { originalEnd: clamp(c.originalEnd, 0, duration) }
+        : {}),
       originalChord: /^(?:N|[A-G][#b]?[A-Za-z0-9#b+()°ø/−-]{0,24})$/.test(
         c.originalChord,
       )
@@ -59,10 +63,10 @@ export function analysisData(raw, duration) {
     beats,
     key,
     chords,
-    ...(raw.manualTimeline===true?{manualTimeline:true}:{}),
+    ...(raw.manualTimeline === true ? { manualTimeline: true } : {}),
     keyConfidence: clamp(raw.keyConfidence, 0, 1),
     duration,
-    decodingPenalty: clamp(raw.decodingPenalty ?? 30,10,60,30),
+    decodingPenalty: clamp(raw.decodingPenalty ?? 30, 10, 60, 30),
   };
 }
 export function chartData(raw) {
@@ -124,6 +128,34 @@ export function chartData(raw) {
     ].includes(raw.notation)
       ? raw.notation
       : "american",
+    lyricsPilot:
+      raw.lyricsPilot?.version === 1
+        ? {
+            version: 1,
+            model: String(raw.lyricsPilot.model || "").slice(0, 100),
+            importedAt: String(raw.lyricsPilot.importedAt || "").slice(0, 40),
+            policy: "recording-order-one-to-one",
+            chords: Math.max(
+              0,
+              Math.min(100000, Number(raw.lyricsPilot.chords) || 0),
+            ),
+            reference:
+              Number.isInteger(raw.lyricsPilot.reference?.id) &&
+              raw.lyricsPilot.reference.id > 0
+                ? {
+                    id: raw.lyricsPilot.reference.id,
+                    title: String(raw.lyricsPilot.reference.title || "").slice(
+                      0,
+                      180,
+                    ),
+                    artist: String(
+                      raw.lyricsPilot.reference.artist || "",
+                    ).slice(0, 180),
+                    url: `https://lrclib.net/api/get/${raw.lyricsPilot.reference.id}`,
+                  }
+                : null,
+          }
+        : undefined,
     scores,
   };
 }
