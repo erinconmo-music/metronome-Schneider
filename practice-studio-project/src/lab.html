@@ -106,7 +106,14 @@
       <label>Fundamental<select id="lab-root"></select></label
       ><label>Tipo<select id="lab-quality"></select></label
       ><label>Inversión<select id="lab-inversion"></select></label>
-      <label>Octava<select id="lab-chord-octave"><option value="2">C2</option><option value="3">C3</option><option value="4" selected>C4</option><option value="5">C5</option></select></label>
+      <label
+        >Octava<select id="lab-chord-octave">
+          <option value="2">C2</option>
+          <option value="3">C3</option>
+          <option value="4" selected>C4</option>
+          <option value="5">C5</option>
+        </select></label
+      >
     </div>
     <div class="chord-answer">
       <output id="lab-chord-name">C</output>
@@ -125,9 +132,11 @@
     <p id="lab-chord-status" role="status">
       Las notas resaltadas forman el acorde seleccionado.
     </p>
-    <details class="lab-chord-library"><summary>Biblioteca de acordes · 26 tipos</summary>
-    <p>Elige cualquier acorde para ver sus notas y escucharlo.</p>
-    <div id="lab-chord-library" class="chord-library"></div></details>
+    <details class="lab-chord-library">
+      <summary>Biblioteca de acordes · 26 tipos</summary>
+      <p>Elige cualquier acorde para ver sus notas y escucharlo.</p>
+      <div id="lab-chord-library" class="chord-library"></div>
+    </details>
     <h3>Acordes de una tonalidad</h3>
     <div class="lab-fields">
       <label>Tónica<select id="lab-scale-root"></select></label
@@ -138,10 +147,18 @@
         </select></label
       >
     </div>
-    <label>Armonía<select id="lab-scale-harmony"><option value="triads">Tríadas</option><option value="sevenths">Séptimas · jazz</option></select></label>
+    <label
+      >Armonía<select id="lab-scale-harmony">
+        <option value="triads">Tríadas</option>
+        <option value="sevenths">Séptimas · jazz</option>
+      </select></label
+    >
     <p id="lab-scale-notes" aria-live="polite"></p>
     <div id="lab-scale" class="scale-chords"></div>
-    <p class="lab-hint">Armonización por terceras. En alterada, la tónica usa 7alt como dominante; el sonido es un ejemplo con ♭9 y ♯9, sin quinta.</p>
+    <p class="lab-hint">
+      Armonización por terceras. En alterada, la tónica usa 7alt como dominante;
+      el sonido es un ejemplo con ♭9 y ♯9, sin quinta.
+    </p>
   </section>
   <p id="lab-error" role="alert"></p>
 </dialog>
@@ -225,48 +242,77 @@
     </details>
   </section>
   <section id="resource-services" hidden>
-    <h3>Tu canción, lista para el ensayo.</h3>
-    <p>Elige el nivel de detalle que necesita tu equipo.</p>
-    <p id="service-status" role="status">
-      No se realiza ningún cobro ni envío automático. La contratación estará
-      disponible cuando se habilite el canal de atención.
-    </p>
-    <div class="service-options">
-      <label
-        ><input name="service" type="radio" value="basic" checked /><span
-          ><strong>Letra con acordes</strong
-          ><small>Guía básica de armonía y secciones para iglesia.</small></span
-        ><b>USD 4,99</b></label
-      ><label
-        ><input name="service" type="radio" value="full" /><span
-          ><strong>Transcripción completa</strong
-          ><small
-            >Chart o lead sheet; alcance e instrumentación por confirmar.</small
-          ></span
-        ><b>USD 19,99</b></label
-      >
+    <div class="service-intro">
+      <h3>Tu solicitud</h3>
+      <p>Cuéntanos qué canción vas a preparar y qué necesita tu equipo.</p>
     </div>
+    <p id="service-status" role="status">
+      Prepara el resumen para copiarlo o descargarlo. El envío y el pago aún no
+      están habilitados.
+    </p>
     <form id="service-form">
-      <div class="lab-fields">
+      <fieldset>
+        <legend>Tipo de entrega</legend>
+        <div class="service-options">
+          <label
+            ><input name="service" type="radio" value="basic" checked /><span
+              ><strong>Letra con acordes</strong
+              ><small>Letra, armonía y secciones.</small></span
+            ><b>USD 4,99</b></label
+          >
+          <label
+            ><input name="service" type="radio" value="full" /><span
+              ><strong>Chart Profesional</strong
+              ><small>Estructura e indicaciones para el ensayo.</small></span
+            ><b>USD 19,99</b></label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>La canción</legend>
+        <div class="service-song-fields">
+          <label
+            >Canción *<input
+              id="service-song"
+              required
+              maxlength="150"
+              placeholder="Nombre de la canción"
+          /></label>
+          <label
+            >Artista *<input
+              id="service-artist"
+              required
+              maxlength="120"
+              placeholder="Artista o intérprete"
+          /></label>
+          <label class="service-wide"
+            >Enlace de referencia
+            <small>Opcional · indica la versión que usas</small
+            ><input
+              id="service-reference"
+              type="url"
+              placeholder="https://www.youtube.com/watch?v=…"
+              maxlength="1000"
+          /></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Tu equipo</legend>
         <label
-          >Canción<input id="service-song" required maxlength="150" /></label
-        ><label
-          >Artista<input id="service-artist" required maxlength="120"
-        /></label>
+          >Detalles del encargo<textarea
+            id="service-notes"
+            maxlength="3000"
+            placeholder="Tonalidad, instrumentos, formato y fecha deseada"
+          ></textarea>
+        </label>
+      </fieldset>
+      <div class="service-submit">
+        <button type="submit" class="primary">Crear resumen</button
+        ><small
+          >* Campos obligatorios. Revisaremos alcance y entrega antes de
+          contratar.</small
+        >
       </div>
-      <label
-        >Referencia (opcional)<input
-          id="service-reference"
-          type="url"
-          placeholder="https://"
-          maxlength="1000" /></label
-      ><label
-        >Qué necesita tu equipo<textarea
-          id="service-notes"
-          maxlength="3000"
-          placeholder="Tonalidad, instrumentos y detalles importantes"
-        ></textarea></label
-      ><button type="submit" class="primary">Preparar solicitud</button>
     </form>
     <div id="service-result" hidden>
       <h4>Tu solicitud está lista</h4>

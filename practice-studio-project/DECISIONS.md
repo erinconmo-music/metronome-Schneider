@@ -106,3 +106,11 @@ Texto+acordes actuales se añaden al documento con historial real y procedencia,
 ## D25 · Tiempos de palabras y fragmentos ASR (2026-12-16)
 
 Una mezcla cantada real produjo palabras hasta600ms antes del inicio grueso de su fragmento. Rechazarlas hacía fallar el resultado completo aunque sus tiempos eran válidos. Se validan dominio0–1800s, fin no anterior al inicio y orden de palabras; el contenedor se amplía al primer inicio/último fin de palabra, preservando exactamente sus tiempos y repeticiones. No se cuantizan ni se inventan posiciones. Prueba de regresión reproduce el desfase observado y rechaza tiempos negativos. El fallo fue corregido antes de sincronizar el piloto.
+
+## D26 · Reconocimiento visible e inicialización (2026-12-16)
+
+No se cambia el modelo: reanálisis real sí produjo151intervalos y el mensaje ocultaba acordes si no había BPM. Se cuentan acordes noN por separado y se mueve el estado a la onda. autoStart recupera audio importado antes de conectar el controlador; caché sin array se invalida. Watchdog10min y guardia de serial/pista evitan atasco indefinido o cancelar otra canción por un rechazo tardío. Se preservan decisiones musicales manuales.
+
+## D27 · Un acceso al estudio y formulario semántico (2026-12-16)
+
+Abrir estudio conserva el origen/edición actuales; Mi cuenta lleva a la cuenta con registro/ingreso y Google opcional. Se retiran los diálogos comerciales inactivos, no Auth ni las ediciones internas. El servicio usa ruta services con navegación pública y fieldsets para entrega/canción/equipo. Solicitud sigue siendo resumen local hasta habilitar canales/cobro; no se simula un envío.

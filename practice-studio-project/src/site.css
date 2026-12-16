@@ -1258,9 +1258,9 @@ body[data-site="library"] {
   left: 0;
   background: var(--bg);
 }
-dialog:not(#mark-dialog):not(#chart-dialog):not(#vocal-dialog):not(#lab-dialog):not(
-    #resources-dialog
-  ) {
+dialog:not(#mark-dialog):not(#chart-dialog):not(#vocal-dialog):not(
+    #lab-dialog
+  ):not(#resources-dialog) {
   background: #fff;
 }
 dialog[id^="site-"] {
@@ -1926,24 +1926,385 @@ dialog[id^="site-"] h2 {
 }
 
 /* A plain document: uniform type and single spacing, including the first lines. */
-.site-shell #chart-dialog .rich-page {font-size:var(--document-size,14pt);line-height:1;}
+.site-shell #chart-dialog .rich-page {
+  font-size: var(--document-size, 14pt);
+  line-height: 1;
+}
 .site-shell #chart-dialog .rich-page p,
 .site-shell #chart-dialog .rich-page p:first-child,
 .site-shell #chart-dialog .rich-page p:nth-child(2),
-.site-shell #chart-dialog .rich-page p:nth-child(3){font-size:inherit;line-height:1;margin:0;color:inherit;font-weight:inherit;letter-spacing:normal;}
-#chart-dialog .rich-tools label{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;}
-#chart-dialog .rich-tools input[type=color]{width:44px;height:44px;min-height:44px;padding:3px;cursor:pointer;}
+.site-shell #chart-dialog .rich-page p:nth-child(3) {
+  font-size: inherit;
+  line-height: 1;
+  margin: 0;
+  color: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+}
+#chart-dialog .rich-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#chart-dialog .rich-tools input[type="color"] {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 3px;
+  cursor: pointer;
+}
 
-#chart-dialog .rich-tools :is(button,select){min-height:44px}
+#chart-dialog .rich-tools :is(button, select) {
+  min-height: 44px;
+}
 
 /* Marker modal uses its dark surface, including all label/input text. */
-.site-shell #mark-dialog{background:#192a35;color:#fff;border:1px solid #6a8696}
-.site-shell #mark-dialog :is(h2,label,button){color:#fff}
-.site-shell #mark-dialog input{color:#fff;background:#273e4e;border:1px solid #91afbf;caret-color:#fff}
-.site-shell #mark-dialog input::placeholder{color:#d4e2e9}
-.timeline-adjust{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12px;color:#344e5b}
-.timeline-adjust label{display:flex;align-items:center;gap:6px}.timeline-adjust input{width:108px;min-height:44px}
-.timeline-adjust button{min-height:44px}.timeline-adjust output{font-variant-numeric:tabular-nums}
-.inline-harmony-reading{flex-wrap:wrap}
+.site-shell #mark-dialog {
+  background: #192a35;
+  color: #fff;
+  border: 1px solid #6a8696;
+}
+.site-shell #mark-dialog :is(h2, label, button) {
+  color: #fff;
+}
+.site-shell #mark-dialog input {
+  color: #fff;
+  background: #273e4e;
+  border: 1px solid #91afbf;
+  caret-color: #fff;
+}
+.site-shell #mark-dialog input::placeholder {
+  color: #d4e2e9;
+}
+.timeline-adjust {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #344e5b;
+}
+.timeline-adjust label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.timeline-adjust input {
+  width: 108px;
+  min-height: 44px;
+}
+.timeline-adjust button {
+  min-height: 44px;
+}
+.timeline-adjust output {
+  font-variant-numeric: tabular-nums;
+}
+.inline-harmony-reading {
+  flex-wrap: wrap;
+}
 
-.chord-alignment{margin-top:12px;padding-top:12px;border-top:1px solid #cad9dd;font-size:12px;color:#344e5b}.chord-alignment[open]{display:block}.chord-alignment p{max-width:85ch;line-height:1.6}.chord-alignment label{display:inline-flex;align-items:center;gap:8px;margin:8px 12px 8px 0}.chord-alignment label[hidden]{display:none}.chord-alignment input{width:100px}.chord-alignment :is(button,select,input){min-height:44px}.chord-alignment button{margin:4px}
+.chord-alignment {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #cad9dd;
+  font-size: 12px;
+  color: #344e5b;
+}
+.chord-alignment[open] {
+  display: block;
+}
+.chord-alignment p {
+  max-width: 85ch;
+  line-height: 1.6;
+}
+.chord-alignment label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 12px 8px 0;
+}
+.chord-alignment label[hidden] {
+  display: none;
+}
+.chord-alignment input {
+  width: 100px;
+}
+.chord-alignment :is(button, select, input) {
+  min-height: 44px;
+}
+.chord-alignment button {
+  margin: 4px;
+}
+
+/* Clear public entry and an independent, readable service brief. */
+.hero-actions .site-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  text-decoration: none;
+}
+body[data-site="services"] .site-workspace-nav,
+body[data-site="services"] .app-menu,
+body[data-site="services"] #library-toggle,
+body[data-site="services"] .layout {
+  display: none;
+}
+body[data-site="services"] header .site-public-nav {
+  display: flex;
+}
+body[data-site="services"] header .site-signin {
+  display: block;
+}
+body[data-site="services"] #resources-dialog {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 36px clamp(20px, 4vw, 56px);
+}
+#resources-dialog[data-section="services"] > .resource-tabs,
+#resources-dialog[data-section="services"] > p {
+  display: none;
+}
+#resource-services {
+  max-width: 960px;
+  margin: 24px auto 0;
+}
+#resource-services .service-intro {
+  margin: 0 0 22px;
+}
+#resource-services .service-intro h3 {
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+#resource-services .service-intro p {
+  margin: 0;
+  max-width: 65ch;
+}
+#resource-services #service-status {
+  max-width: none;
+  margin: 0 0 28px;
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#service-form {
+  display: grid;
+  gap: 28px;
+}
+#service-form fieldset {
+  padding: 0 0 28px;
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid #d7dcdd;
+}
+#service-form legend {
+  font:
+    650 16px Montserrat,
+    system-ui;
+  margin-bottom: 18px;
+  padding: 0;
+  color: #202629;
+}
+#resource-services .service-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+}
+#resource-services .service-options label {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px 14px;
+  background: #fff;
+  border: 1px solid #cbd5d8;
+  border-radius: 12px;
+  padding: 22px;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+#resource-services .service-options label:has(input:checked) {
+  border: 2px solid #246d82;
+  padding: 21px;
+  background: #edf5f7;
+}
+#resource-services .service-options label:focus-within {
+  outline: 3px solid #87b8c4;
+  outline-offset: 3px;
+}
+#resource-services .service-options input {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+#resource-services .service-options strong {
+  font:
+    650 16px Montserrat,
+    system-ui;
+  line-height: 1.4;
+}
+#resource-services .service-options small {
+  font-size: 13px;
+  line-height: 1.6;
+}
+#resource-services .service-options b {
+  grid-column: 2;
+  font-size: 20px;
+  margin-top: 6px;
+}
+.service-song-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+#service-form label {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #36454e;
+  min-width: 0;
+}
+#service-form label small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #59636a;
+  margin-top: -5px;
+}
+#service-form input:not([type="radio"]),
+#service-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  font:
+    400 15px/1.5 Montserrat,
+    system-ui;
+}
+#service-form textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+.service-wide {
+  grid-column: 1/-1;
+}
+.service-submit {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.service-submit small {
+  max-width: 48ch;
+  color: #59636a;
+  line-height: 1.6;
+  font-size: 12px;
+}
+#service-result {
+  background: #fff;
+  border: 1px solid #d7dcdd;
+  border-radius: 12px;
+  padding: 24px;
+}
+#service-result h4 {
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+#service-summary {
+  box-sizing: border-box;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#service-result .lab-actions {
+  margin-top: 16px;
+}
+.harmony-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid #d7dcdd;
+  border-radius: 10px;
+  background: #fff;
+}
+.harmony-access #audio-analysis-status {
+  flex: 1 1 260px;
+  color: #36454e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.harmony-access progress {
+  flex: 0 1 120px;
+  width: 120px;
+  accent-color: #246d82;
+}
+#service-form :is(input, textarea):focus-visible {
+  outline: 3px solid #87b8c4;
+  outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  #resource-services .service-options,
+  .service-song-fields {
+    grid-template-columns: 1fr;
+  }
+  .service-submit {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  body[data-site="services"] header .site-public-nav {
+    order: 4;
+    overflow-x: auto;
+    width: 100%;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  body[data-site="services"] #resources-dialog {
+    padding-top: 24px;
+  }
+  #service-form {
+    gap: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #resource-services .service-options label {
+    transition: none;
+  }
+}
+
+body[data-site="workspace"] header .site-account-entry {
+  display: none;
+}
+body[data-site="workspace"] header .site-signin,
+body[data-site="library"] header .site-signin {
+  display: block;
+}
+.site-shell .harmony-access {
+  padding: 14px 16px;
+}
+
+#resources-dialog[data-section="services"] > .lab-navigation {
+  display: none;
+}
+body[data-site="services"] #resources-dialog {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body[data-site="services"] #resources-dialog > .close {
+  display: none;
+}
+body[data-site="services"] #resources-heading {
+  max-width: 960px;
+  margin: 0 auto 24px;
+}

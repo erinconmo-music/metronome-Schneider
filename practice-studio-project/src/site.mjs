@@ -79,7 +79,7 @@ export async function setupSite(ctx) {
     ["Producto", "producto"],
     ["Cómo funciona", "como-funciona"],
     ["Biblioteca", "library"],
-    ["Servicios", "servicios"],
+    ["Servicios", "services"],
     ["Precios", "precios"],
   ]) {
     const a = make("a", label);
@@ -91,18 +91,14 @@ export async function setupSite(ctx) {
     .querySelector("nav")
     .setAttribute("aria-label", "Espacios del estudio");
   header.querySelector("nav").before(publicNav);
-  const entry = make(
-    "button",
-    "Crear cuenta gratis",
-    "primary site-account-entry",
-  );
-  entry.onclick = () => {
+  const entry = make("button", "Abrir estudio", "primary site-account-entry");
+  entry.onclick = () => go("practice");
+  const signin = make("button", "Mi cuenta", "site-signin");
+  signin.onclick = () => {
     location.href = new URL("./account.html", import.meta.url).href;
   };
-  const signin = make("button", "Iniciar sesión", "site-signin");
-  signin.onclick = entry.onclick;
   header.append(signin, entry);
-  if (["127.0.0.1","localhost"].includes(location.hostname)) {
+  if (["127.0.0.1", "localhost"].includes(location.hostname)) {
     const admin = make(
       "a",
       "Administrar biblioteca",
@@ -116,12 +112,10 @@ export async function setupSite(ctx) {
   $("resources-open").onclick = () => go("library");
   $("practice-view").textContent = "Mi espacio";
   for (const b of document.querySelectorAll("[data-account]"))
-    b.onclick = entry.onclick;
-  for (const b of document.querySelectorAll("[data-demo]"))
-    b.onclick = () => $("site-demo").showModal();
+    b.onclick = signin.onclick;
   for (const b of document.querySelectorAll("[data-dismiss]"))
     b.addEventListener("click", () => b.closest("dialog").close());
-  for (const d of [$("site-account"), $("site-demo"), $("site-setlist")])
+  for (const d of [$("site-setlist")])
     d.addEventListener("click", (e) => {
       if (
         e.target === d &&
@@ -132,13 +126,10 @@ export async function setupSite(ctx) {
       )
         d.close();
     });
-  $("demo-exercise").onclick = () => {
-    $("site-demo").close();
-    go(`song/${SAMPLE_SONGS[0].id}`);
-  };
-  $("hero-open-chart").onclick = $("demo-exercise").onclick;
+  const openExample = () => go(`song/${SAMPLE_SONGS[0].id}`);
+  $("hero-open-chart").onclick = openExample;
   $("hero-listen").append(icon("play"));
-  $("hero-listen").onclick = $("demo-exercise").onclick;
+  $("hero-listen").onclick = openExample;
   const ns = "http://www.w3.org/2000/svg";
   for (let i = 0; i < 72; i++) {
     const line = document.createElementNS(ns, "line"),
@@ -847,11 +838,14 @@ export async function setupSite(ctx) {
         "servicios",
         "precios",
       ].includes(mode);
-      document.body.dataset.site = marketing
-        ? "home"
-        : mode === "library"
-          ? "library"
-          : "workspace";
+      document.body.dataset.site =
+        mode === "services"
+          ? "services"
+          : marketing
+            ? "home"
+            : mode === "library"
+              ? "library"
+              : "workspace";
       document.body.dataset.workspace = marketing
         ? "home"
         : mode === "library" || mode === "services"

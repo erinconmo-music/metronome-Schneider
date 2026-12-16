@@ -262,13 +262,14 @@ export async function setupAdvanced(ctx) {
       root = $("detected-chords");
     root.replaceChildren();
     $("chords-status").textContent = DISCLAIMER;
-    $("harmony-open").textContent = chords.length
-      ? `Lista completa · ${chords.length}`
-      : "Lista de acordes";
+    $("harmony-open").textContent = "Revisar acordes";
+    const identified = chords.filter(
+      (c) => c.chord && c.chord !== "N" && c.chord !== "N.C.",
+    ).length;
     const button = el(
       "button",
-      chords.length
-        ? `Revisar ${chords.length} cambios de acorde`
+      identified
+        ? `Revisar ${identified} cambios de acorde`
         : "Abrir revisión de acordes",
     );
     button.onclick = openHarmony;

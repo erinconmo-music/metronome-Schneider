@@ -98,9 +98,18 @@ export async function setupMusicLab(ctx) {
     const a = await ready();
     if (requests.get(key) !== token || !lab.open || document.hidden) return;
     const g = a.createGain();
-    const o = $("lab-tone").value === "piano" ? await piano.createVoice(a,midi) : a.createOscillator();
-    if(requests.get(key)!==token || !lab.open || document.hidden){o.disconnect();return;}
-    if($("lab-tone").value!=="piano") {o.type=$("lab-tone").value;o.frequency.value=440*2**((midi-69)/12);}
+    const o =
+      $("lab-tone").value === "piano"
+        ? await piano.createVoice(a, midi)
+        : a.createOscillator();
+    if (requests.get(key) !== token || !lab.open || document.hidden) {
+      o.disconnect();
+      return;
+    }
+    if ($("lab-tone").value !== "piano") {
+      o.type = $("lab-tone").value;
+      o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+    }
 
     const volume = Number($("lab-volume").value) / 100;
     g.gain.setValueAtTime(0, a.currentTime);
@@ -305,7 +314,7 @@ export async function setupMusicLab(ctx) {
     o.value = id;
     $("lab-quality").append(o);
   }
-  $("lab-quality").value="major";
+  $("lab-quality").value = "major";
   function selectedNotes() {
     return chordNotes(
       Number($("lab-root").value),
@@ -343,7 +352,10 @@ export async function setupMusicLab(ctx) {
   };
   $("lab-quality").onchange = () => renderChord(true);
   $("lab-inversion").onchange = () => renderChord();
-  $("lab-chord-octave").onchange = () => {stopNotes(); renderChord();};
+  $("lab-chord-octave").onchange = () => {
+    stopNotes();
+    renderChord();
+  };
   let sequence = 0;
   async function playChord(arpeggio = false) {
     stopNotes();
@@ -381,9 +393,18 @@ export async function setupMusicLab(ctx) {
       $("lab-chord-library").append(b);
     }
   }
-  $("lab-scale-mode").replaceChildren(...Object.entries(SCALE_MODES).map(([id,mode])=>{const o=make("option",mode.name);o.value=id;return o;}));
+  $("lab-scale-mode").replaceChildren(
+    ...Object.entries(SCALE_MODES).map(([id, mode]) => {
+      const o = make("option", mode.name);
+      o.value = id;
+      return o;
+    }),
+  );
   function renderScale() {
-    $("lab-scale-notes").textContent=scaleNames(Number($("lab-scale-root").value),$("lab-scale-mode").value).join(" · ");
+    $("lab-scale-notes").textContent = scaleNames(
+      Number($("lab-scale-root").value),
+      $("lab-scale-mode").value,
+    ).join(" · ");
     $("lab-scale").replaceChildren();
     for (const item of scaleChords(
       Number($("lab-scale-root").value),
@@ -391,10 +412,7 @@ export async function setupMusicLab(ctx) {
       $("lab-scale-harmony").value,
     )) {
       const b = make("button");
-      b.append(
-        make("small", item.degree),
-        make("strong", item.name),
-      );
+      b.append(make("small", item.degree), make("strong", item.name));
       b.onclick = () => {
         $("lab-root").value = item.root;
         $("lab-quality").value = item.type;
@@ -590,6 +608,15 @@ export async function setupMusicLab(ctx) {
   for (const b of resources.querySelectorAll("[data-resource]"))
     b.onclick = () => {
       resourceTab = b.dataset.resource;
+      resources.dataset.section = resourceTab;
+      $("resources-heading").textContent =
+        resourceTab === "services"
+          ? "Charts para tu equipo"
+          : "Biblioteca de recursos";
+      if (resourceTab === "services") {
+        $("resources-heading").tabIndex = -1;
+        $("resources-heading").focus();
+      }
       for (const other of resources.querySelectorAll("[data-resource]")) {
         other.setAttribute("aria-pressed", String(other === b));
         $("resource-" + other.dataset.resource).hidden = other !== b;
@@ -612,11 +639,11 @@ export async function setupMusicLab(ctx) {
       }
     }
     $("service-summary").value =
-      `Solicitud de transcripción · WorshipStudioLab\n${tier === "full" ? "Transcripción completa · USD 19,99" : "Letra con acordes / guía básica · USD 4,99"}\nCanción: ${$("service-song").value.trim()}\nArtista: ${$("service-artist").value.trim()}\nReferencia: ${ref || "Por facilitar"}\nDetalles: ${$("service-notes").value.trim() || "Por confirmar"}\n\nAlcance, entrega y contratación pendientes de confirmación. No se ha enviado ni cobrado esta solicitud.`;
+      `Solicitud de transcripción · WorshipStudioLab\n${tier === "full" ? "Chart Profesional · USD 19,99" : "Letra con acordes · USD 4,99"}\nCanción: ${$("service-song").value.trim()}\nArtista: ${$("service-artist").value.trim()}\nReferencia: ${ref || "Por facilitar"}\nDetalles: ${$("service-notes").value.trim() || "Por confirmar"}\n\nAlcance, entrega y contratación pendientes de confirmación. No se ha enviado ni cobrado esta solicitud.`;
     $("service-result").hidden = false;
     $("service-summary").focus();
     $("service-status").textContent =
-      "Solicitud preparada localmente. Puedes copiarla o descargarla; todavía no se envió.";
+      "Resumen listo. Puedes copiarlo o descargarlo.";
     renderCheckout(tier);
   };
   $("service-copy").onclick = () =>
@@ -652,7 +679,7 @@ export async function setupMusicLab(ctx) {
       checkout.append(
         make(
           "p",
-          "La contratación online de este servicio todavía no está habilitada. Puedes conservar el resumen de tu solicitud.",
+          "El pago estará disponible aquí cuando se habilite la contratación.",
           "small-note",
         ),
       );

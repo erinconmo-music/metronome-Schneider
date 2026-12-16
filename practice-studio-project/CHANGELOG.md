@@ -1,3 +1,9 @@
+## 3.9.0-lyrics-pilot.2 · 2026-12-16 · reparación local
+
+- Análisis visible, acordes independientes del BPM, arranque tras importación temprana y recuperación de caché/atascos conservando ediciones.
+- Entrada unificada al estudio/cuenta; servicios con formulario separado por grupos y mejor adaptación. Sin agenda/demo duplicadas ni cambio accidental de biblioteca.
+-100pruebas; evidencia de navegador, grafo y GitHub en artefactos de pilot.2. Sin despliegue de producción.
+
 ## 3.9.0-lyrics-pilot.1 · 2026-12-15 · piloto local separado
 
 - Transcripción local con tiempos por palabra y comparación conservadora con referencias LRCLIB. Conserva repeticiones reconocidas, muestra original/propuesta y permite descartar la referencia.

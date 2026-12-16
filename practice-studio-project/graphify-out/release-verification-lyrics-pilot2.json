@@ -1,0 +1,55 @@
+{
+  "version": "3.9.0-lyrics-pilot.2",
+  "node_tests": {
+    "passed": 100,
+    "failed": 0
+  },
+  "focused_tests_after_label_change": {
+    "passed": 5,
+    "failed": 0
+  },
+  "build": "passed",
+  "browser": {
+    "fresh_import_auto_analysis": {
+      "duration": 48,
+      "bpm": 90.01,
+      "key": "C",
+      "identified_chords": 8,
+      "all_intervals": 9,
+      "waveform_chord_labels_visible": true
+    },
+    "saved_real_song": {
+      "identified_chords": 149,
+      "key": "G",
+      "tempo": "not conclusive",
+      "previous_chart_preserved": true
+    },
+    "service_summary": {
+      "song_artist_details_price_retained": true,
+      "sent": false,
+      "payment": false
+    },
+    "viewport": {
+      "width": 390,
+      "scrollWidth": 390,
+      "formWidth": 339,
+      "columns": 1,
+      "public_navigation_visible": true,
+      "physical_device": false
+    }
+  },
+  "graphify": {
+    "sources": 146,
+    "semantic_sources": 40,
+    "nodes": 780,
+    "edges": 1668,
+    "hash_mismatches": 0,
+    "invalid_endpoints": 0
+  },
+  "known_limits": [
+    "Real-device/Safari testing pending",
+    "codebase-memory final refresh blocked by safe daemon coordination; changed sources read directly",
+    "Supabase/HTTPS/SMTP/Gumroad and annotated musical benchmark pending"
+  ],
+  "production_deployed": false
+}

@@ -3,13 +3,20 @@ import { LV_SOURCE, preserveCorrections } from "./lv-chord-adapter.mjs";
 // Browser worker orchestration: cancellation is tied to the selected track.
 export function setupSongAnalysis(ctx) {
   let worker = null,
-    serial = 0;
+    serial = 0,
+    watchdog = null;
   const $ = (id) => document.getElementById(id);
   const show = (message, percent = null) => {
     $("audio-analysis-status").textContent = message;
     $("audio-analysis-progress").hidden = percent === null;
     if (percent !== null) $("audio-analysis-progress").value = percent;
   };
+  function summary(result) {
+    const count = (result.chords || []).filter(
+      (c) => c.chord && c.chord !== "N" && c.chord !== "N.C.",
+    ).length;
+    return `${count ? `${count} ${count === 1 ? "cambio" : "cambios"} de acorde ${count === 1 ? "listo" : "listos"}` : "No se identificaron acordes"}${result.key ? ` · tonalidad ${result.key}` : ""}${result.bpm ? ` · ${result.bpm} BPM` : " · tempo no concluyente"}${result.correctionsPreserved ? " · correcciones conservadas" : ""}. Escucha y revisa.`;
+  }
   function renderChoices(result) {
     const root = $("tempo-candidates");
     root.replaceChildren();
@@ -25,6 +32,8 @@ export function setupSongAnalysis(ctx) {
   }
   function cancel() {
     serial++;
+    clearTimeout(watchdog);
+    watchdog = null;
     worker?.terminate();
     worker = null;
     $("reanalyze-audio").disabled = false;
@@ -38,7 +47,8 @@ export function setupSongAnalysis(ctx) {
     if (
       !force &&
       track.analysis?.source === LV_SOURCE &&
-      track.analysis.status === "ready"
+      track.analysis.status === "ready" &&
+      Array.isArray(track.analysis.chords)
     ) {
       if (!track.bpmManual && track.analysis.bpm)
         ctx.applyTempo(track.analysis.bpm, track.analysis.offset || 0);
@@ -52,17 +62,17 @@ export function setupSongAnalysis(ctx) {
       }
       renderChoices(track.analysis);
       ctx.refresh();
-      show(
-        track.analysis.bpm
-          ? `Análisis guardado · ${track.analysis.chords?.length || 0} cambios de acorde`
-          : "Tempo no concluyente · ajusta BPM o usa Tap",
-      );
+      show("Análisis guardado · " + summary(track.analysis));
       return;
     }
     const id = serial,
       revision = ctx.tempoRevision;
     track.analysis = {
-      ...(track.analysis?.source === LV_SOURCE || track.analysis?.manualTimeline || track.analysis?.chords?.some(c=>c.manual||c.timingEdited) ? track.analysis : {}),
+      ...(track.analysis?.source === LV_SOURCE ||
+      track.analysis?.manualTimeline ||
+      track.analysis?.chords?.some((c) => c.manual || c.timingEdited)
+        ? track.analysis
+        : {}),
       status: "running",
       source: LV_SOURCE,
     };
@@ -86,6 +96,14 @@ export function setupSongAnalysis(ctx) {
         ctx.refresh();
         cancel();
       };
+      watchdog = setTimeout(
+        () =>
+          fail(
+            "El análisis tardó demasiado. Reintenta con esta pestaña abierta o usa un fragmento más corto.",
+          ),
+        ctx.timeoutMS ?? 600000,
+      );
+      watchdog.unref?.();
       worker.onerror = () =>
         fail(
           "No se pudo analizar en este navegador. Reintenta o ajusta BPM con Tap.",
@@ -96,7 +114,7 @@ export function setupSongAnalysis(ctx) {
           return;
         if (data.progress) {
           show(
-            `WorshipStudioLab · ${{ tempo: "tempo", model: "cargando modelo", tuning: "afinación", cqt: "preparando armonía", inference: "reconociendo acordes", decoding: "ordenando cambios", complete: "listo" }[data.progress.stage] || "analizando"}…`,
+            `${Math.round(data.progress.percent || 0)}% · ${{ tempo: "tempo", model: "cargando modelo", tuning: "afinación", cqt: "preparando armonía", inference: "reconociendo acordes", decoding: "ordenando cambios", complete: "listo" }[data.progress.stage] || "analizando"}…`,
             data.progress.percent,
           );
           return;
@@ -116,11 +134,7 @@ export function setupSongAnalysis(ctx) {
           track.chart.key = result.key;
           track.chart.keySource = "analysis";
         }
-        show(
-          result.bpm
-            ? `Tempo estimado ${result.bpm} BPM · ${result.chords.length} cambios de acorde · revisa el resultado${result.correctionsPreserved ? " · correcciones conservadas" : ""}`
-            : "Tempo no concluyente. Ajusta BPM o usa Tap.",
-        );
+        show(summary(result));
         $("reanalyze-audio").disabled = false;
         ctx.save();
         ctx.refresh();
@@ -128,8 +142,12 @@ export function setupSongAnalysis(ctx) {
         cancel();
       };
       $("reanalyze-audio").disabled = true;
-      worker.postMessage({ id, samples, sampleRate: 22050, decodingPenalty:30 }, [samples.buffer]);
+      worker.postMessage(
+        { id, samples, sampleRate: 22050, decodingPenalty: 30 },
+        [samples.buffer],
+      );
     } catch (error) {
+      if (id !== serial || ctx.current?.id !== track.id) return;
       track.analysis.status = "error";
       show("Análisis no disponible: " + error.message);
       $("reanalyze-audio").disabled = false;
@@ -148,5 +166,6 @@ export function setupSongAnalysis(ctx) {
   };
   $("reanalyze-audio").onclick = () => analyze(true);
   window.addEventListener("pagehide", cancel);
+  if (ctx.autoStart && ctx.current && ctx.engine.buffer) void analyze();
   return { analyze, cancel };
 }

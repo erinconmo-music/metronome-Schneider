@@ -2,6 +2,12 @@
 
 Actualizado: 2026-12-16. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
 
+## Reparación 3.9.0-lyrics-pilot.2 · vigente en puerto4338
+
+- Franja visible de análisis/acordes antes de la onda; progreso/cancelar/reintentar, resultado armónico independiente del BPM. Corregidos importación anterior al controlador, caché sin acordes y respuestas tardías; tiempo límite seguro con correcciones conservadas.
+- Portada/cabecera/precios usan Abrir estudio y Mi cuenta; sin agenda/demo duplicadas ni cambio accidental de biblioteca desde el indicador de edición. Servicios es una ruta directa con formulario agrupado/adaptativo y texto más breve.
+- Prueba web: importación nueva48s→90,01BPM/C/8acordes; mezcla real149acordes/G y chart conservado. Formulario genera resumen; viewport390 sin desbordamiento. Pruebas100/100; evidencia, límites y cierre en tasks/release-3.9-pilot2.md. No se modifica el motor ONNX ni se publica producción. Worktree/rama piloto existente, versiones anteriores conservadas.
+
 ## Piloto separado 3.9.0-lyrics-pilot.1 · letra + acordes
 
 - Worktree `/Volumes/Acordivo T7/Codex/Worktrees/lyrics-chart-pilot/wls`, rama `codex/lyrics-chart-pilot`, puerto4338 y almacenamiento propios. Base3.8 y3.7 intactas; sin merge/deploy.

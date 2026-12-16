@@ -878,6 +878,7 @@ advanced = await setupAdvanced({
   persist: (track) => storage.put(track),
 });
 songAnalysis = setupSongAnalysis({
+  autoStart: true,
   engine,
   trial,
   chooseTempo: protect((bpm) => change("bpm", bpm)),
@@ -923,7 +924,7 @@ for (const control of document.querySelectorAll('button,input[type="range"]')) {
       "Ajustar valor";
 }
 const badge = $("edition-badge");
-badge.href = trial ? "index.html" : "trial.html";
+badge.href = "./account.html";
 updateEdition();
 
 await setupMusicLab({

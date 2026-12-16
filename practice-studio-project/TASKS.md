@@ -106,3 +106,11 @@ Publicar online sigue condicionado a C01–C04 y C06; Google C07 opcional, cobro
 - [x] LP08: desarrollo: pruebas97/97, focalizadas14/14, servidor4/4 y auditoría Python23dependencias/0avisos.
 - [x] LP09: desarrollo: Graphify actualizado y manifiesto/hashes verificados para3.9; cerrar con evidencia de grafo.
 - LP10: sincronización se verifica después del commit, en rama GitHub codex/lyrics-chart-pilot, sin merge/deploy; consultar evidencia de sincronización de esta versión.
+
+## Reparación de análisis y navegación · pilot.2
+
+- [x] N01: reproducir reanálisis real, separar resultado de acordes del BPM no concluyente y mostrar progreso fuera del menú.
+- [x] N02: resolver arranque tardío, caché inválida y fallo tardío de otra pista; recuperar atasco conservando correcciones.
+- [x] N03: ruta Abrir estudio/Mi cuenta, retirar demo/agenda duplicadas y cambio de biblioteca desde indicador.
+- [x] N04: formulario de servicios agrupado, adaptativo, separado de navegación de biblioteca; resumen local conservado.
+- N05: pruebas100/100; cierre de build/navegador/Graphify y sincronización en evidencia específica de pilot.2.

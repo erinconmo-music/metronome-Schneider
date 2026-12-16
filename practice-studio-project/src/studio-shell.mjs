@@ -192,10 +192,13 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
   const harmonyAccess = el("div", undefined, "harmony-access");
   harmonyAccess.append(
     $("harmony-open"),
-    el("span", "Los acordes son aproximados · escucha y revisa."),
+    $("reanalyze-audio"),
+    $("cancel-audio-analysis"),
+    $("audio-analysis-progress"),
+    $("audio-analysis-status"),
   );
 
-  $("dropzone").after(harmonyAccess);
+  $("dropzone").before(harmonyAccess);
   const analysis = el("details", undefined, "analysis-tools"),
     analysisSummary = el("summary", "Análisis");
   analysisSummary.title =

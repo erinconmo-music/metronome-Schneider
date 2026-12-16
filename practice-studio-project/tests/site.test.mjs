@@ -140,6 +140,28 @@ test("site preserves editor controls, filters songs, persists lists and closes w
       },
     });
     assert.equal(document.body.dataset.site, "home");
+    assert.equal(
+      document.querySelector(".site-account-entry").textContent,
+      "Abrir estudio",
+    );
+    assert.equal(
+      document.querySelector(".site-signin").textContent,
+      "Mi cuenta",
+    );
+    assert.equal(document.querySelector("[data-demo]"), null);
+    document.querySelector(".site-account-entry").click();
+    await tick();
+    assert.equal(location.hash, "#practice");
+    location.hash = "services";
+    await tick();
+    assert.equal(document.body.dataset.site, "services");
+    assert.equal(
+      document.querySelector("#resources-dialog").dataset.section,
+      "services",
+    );
+    assert.equal(document.querySelectorAll("#service-form fieldset").length, 3);
+    location.hash = "home";
+    await tick();
     assert.equal(document.getElementById("chart-open").disabled, false);
     for (const id of originalIds)
       assert.ok(document.getElementById(id), `lost control ${id}`);
