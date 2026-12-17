@@ -8,6 +8,7 @@ import {scaleNames,scaleChords} from '../src/music-theory.mjs';
 test('G minor spells Bb/Eb and raised leading tone F#; inversions and jazz alterations survive',()=>{
  assert.deepEqual(keyNotes('Gm'),['G','A','Bb','C','D','Eb','F']);
  assert.equal(chordLabel('A#maj7/D#',{key:'Gm'}),'Bbmaj7/Eb');
+ assert.equal(chordLabel('Eb7/Gb',{key:'C'}),'Eb7/Gb');
  assert.equal(chordLabel('D7(b9)/F#',{key:'Gm'}),'D7(b9)/F#');
  assert.equal(chordLabel('A#7(#9)',{key:'Gm',shift:2}),'C7(#9)');
  assert.equal(transposeKey('Bb',0),'Bb');

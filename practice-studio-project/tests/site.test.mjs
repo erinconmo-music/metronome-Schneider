@@ -19,6 +19,7 @@ test("site preserves editor controls, filters songs, persists lists and closes w
     "window",
     "document",
     "MutationObserver",
+    "CustomEvent",
     "getSelection",
     "location",
     "localStorage",
@@ -39,6 +40,7 @@ test("site preserves editor controls, filters songs, persists lists and closes w
       "window",
       "document",
       "MutationObserver",
+      "CustomEvent",
       "location",
       "localStorage",
     ])
@@ -210,6 +212,16 @@ test("site preserves editor controls, filters songs, persists lists and closes w
     const tabs=[...document.querySelectorAll(".chart-mode-tabs button")];
     tabs.find(b=>b.textContent==="Chart Profesional").click();
     assert.ok(document.querySelectorAll(".harmony-cell").length>0);
+    const sourceChord=current.chart.document.flat().flatMap(p=>p.runs).find(r=>r.chord);
+    const oldChord=sourceChord.chord;
+    document.querySelector('.harmony-cell').click();
+    const chordDialog=document.querySelector('.chart-chord-dialog');assert.ok(chordDialog);
+    chordDialog.querySelector('input').value='Eb7';
+    chordDialog.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
+    await tick();
+    assert.equal(document.querySelector('.harmony-cell').textContent,'Eb7');
+    assert.notEqual(current.chart.document.flat().flatMap(p=>p.runs).find(r=>r.chord).chord,oldChord);
+
     assert.doesNotMatch(document.querySelector(".chart-chord-summary").textContent,/Hoy comienza/);
     tabs.find(b=>b.textContent==="Letra").click();
     assert.match(document.querySelector(".lyrics-reading").textContent,/Hoy comienza/);

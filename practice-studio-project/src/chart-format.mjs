@@ -58,8 +58,14 @@ export function transposeKey(key, shift = 0) {
 }
 export function transposeChord(chord, shift = 0, key) {
   const effective=key?transposeKey(key,shift):null;
-  return String(chord).replace(/(^|\/)([A-G](?:#|b)?)/g,
-    (_,sep,n)=>sep+(effective?spellNote(notePC(n)+Number(shift),effective):Number(shift)?NOTES[(notePC(n)+Number(shift)%12+12)%12]:n));
+  return String(chord).replace(/(^|\/)([A-G](?:#|b)?)/g, (_,sep,n)=>{
+    if(!effective)return sep+(Number(shift)?NOTES[(notePC(n)+Number(shift)%12+12)%12]:n);
+    const pc=(notePC(n)+Number(shift)+12)%12;
+    const inScale=keyNotes(effective).some(note=>notePC(note)===pc);
+    const leading=/m$/.test(effective)&&pc===(notePC(effective)+11)%12;
+    // Preserve an explicitly written chromatic accidental when no transposition is applied.
+    return sep+(!Number(shift)&&!inScale&&!leading?n:spellNote(pc,effective));
+  });
 }
 export function chordLabel(
   chord,

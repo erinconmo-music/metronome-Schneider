@@ -126,3 +126,11 @@ Una sílaba seleccionada se envuelve como anclaje con acorde fuente; al editar d
 ## D30 · Tiempo1 como ancla de fase, no estimador de BPM (2026-12-16)
 
 Marcador de tipo downbeat conserva posición e identidad en normalización/respaldo/arrastre; el render del click referencia su acento y fase antes de filtrar eventos fuera de pista. Subdividir no acorta el compás. Marca única no identifica BPM/métrica: estos siguen medidos o elegidos, con explicación visible. Análisis armónico y fuente de audio no se modifican por esta marca.
+
+## D31 · Acorde interactivo y proyección vinculada (2026-12-16)
+
+Un pseudo-elemento visual no es un control fiable de edición. La etiqueta pasa a nodo real de presentación no editable, con interacción propia, sin cambiar el esquema de texto/acorde fuente. readPage ignora ese nodo y los controles de página. La proyección profesional abre edición del anclaje original por posición; las repeticiones no se deduplican. Se mantiene altura fuente y conversión inversa de la transposición al editar. Tiptap/ProseMirror queda recomendado como base futura; esta corrección no migra el motor ni añade dependencias. Guardar un acorde espera a la transacción local antes de cerrar; la escritura captura la pista antes de esperar para no guardar datos de otra pista. Un cromatismo escrito explícitamente conserva su enarmonía a desplazamiento0, mientras las notas diatónicas siguen el contexto elegido.
+
+## D32 · Eliminar páginas sin eliminar música (2026-12-16)
+
+Vacía significa sin texto significativo, ignorando espacios/saltos/ZWSP/BOM, y sin ningún acorde. La eliminación individual o en lote conserva al menos una página y registra un único snapshot de historial para deshacer. No se elimina automáticamente al importar o escribir. Controles visibles son solo UI, no texto guardado/exportado. PDFs comerciales y fragmentos MusicXML no se eliminan mediante esta función.

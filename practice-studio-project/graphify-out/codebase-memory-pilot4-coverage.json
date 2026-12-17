@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "project: Volumes-Acordivo-T7-Codex-Worktrees-lyrics-chart-pilot-wls\nsignal: best_effort\nindexed_at: 2026-12-17T03:47:53Z\nmetadata:\n  generation: 2026-12-17T03:47:53Z\n  index_mode: fast\n  recorded_at: 2026-12-17T03:47:53Z\n  recording_status: complete\n  ignored_files_stored: 58\n  ignored_files_total: 58\n  hash_records_complete: true\n  coverage_version: 9\n  generation_matches: true\npaths: 6  (cols: requested_path path status freshness recommended_action coverage)\n  src/rich-chart.mjs src/rich-chart.mjs no_recorded_issue metadata_match use_graph_with_best_effort_caveat []\n  src/rich-document.mjs src/rich-document.mjs no_recorded_issue metadata_match use_graph_with_best_effort_caveat []\n  src/site.mjs src/site.mjs no_recorded_issue metadata_match use_graph_with_best_effort_caveat []\n  src/chart-format.mjs src/chart-format.mjs no_recorded_issue metadata_match use_graph_with_best_effort_caveat []\n  src/app.mjs src/app.mjs no_recorded_issue metadata_match use_graph_with_best_effort_caveat []\n  src/advanced.mjs src/advanced.mjs no_recorded_issue metadata_match use_graph_with_best_effort_caveat []\npath_total: 6\npath_returned: 6\npath_has_more: false\nscopes: 0\nscope_total: 0\nscope_returned: 0\nscope_truncated: false\nhas_more: false\ncaveat: \"Best-effort signal only. No recorded issue does not prove graph or source completeness; read flagged source and qualify claims when metadata is changed or unavailable.\"\n"
+    }
+  ],
+  "isError": false
+}

@@ -140,8 +140,14 @@ export function documentXML(pages, settings = {}) {
 
 // Read-only projections never mutate the source document or deduplicate repetitions.
 export function documentLyrics(pages) {
-  return (normalizeDocument(pages)||[]).flat().map(p=>p.runs.map(r=>r.text).join("").trim()).filter(Boolean).join("\n");
+  return (normalizeDocument(pages)||[]).flat().map(p=>p.runs.map(r=>r.text).join("").trim()).filter(text=>text.replace(/[\s\u200b\ufeff]/g,"")).join("\n");
 }
 export function documentChords(pages, settings={}) {
   return (normalizeDocument(pages)||[]).flat().flatMap(p=>p.runs.filter(r=>r.chord).map(r=>chordLabel(r.chord,settings)));
+}
+
+// Chord-only pages carry musical information even when their lyric runs are blank.
+export function isBlankPage(page) {
+  return !Array.isArray(page) || page.every(p =>
+    !(p?.runs || []).some(r => r.chord || String(r.text || "").replace(/[\s\u200b\ufeff]/g, "")));
 }

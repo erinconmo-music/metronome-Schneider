@@ -1,0 +1,82 @@
+{
+  "version": "3.9.0-lyrics-pilot.4",
+  "created_at": "2026-12-17T03:49:39.945305+00:00",
+  "status": "verified",
+  "tests": {
+    "command": "npm test",
+    "passed": 109,
+    "failed": 0
+  },
+  "build": {
+    "command": "npm run build",
+    "status": "passed",
+    "dependencies_added": false
+  },
+  "graphify": {
+    "sources": 150,
+    "semantic_files": 43,
+    "changed_semantic_files": 7,
+    "changed_semantic_lines": 673,
+    "nodes": 968,
+    "edges": 1992,
+    "source_hash_mismatches": [],
+    "manifest_mismatches": [],
+    "invalid_endpoints": 0
+  },
+  "codebase_memory": {
+    "nodes": 2222,
+    "edges": 4189,
+    "mode": "fast",
+    "consulted_runtime_paths_metadata_match": 6,
+    "generation": "2026-12-17T03:47:53Z",
+    "excluded_sources_read_directly": true
+  },
+  "browser": {
+    "engine": "Chromium",
+    "visible_chord_opens_edit_on_single_click": true,
+    "professional_projection_edits_original": true,
+    "durable_save_then_immediate_reload": {
+      "shift": 2,
+      "label_after_reload": "G7",
+      "label_when_shift_zero": "F7"
+    },
+    "pages_add_remove_undo_clean_counts": [
+      2,
+      1,
+      2,
+      1
+    ],
+    "lyrics_excludes_chord_labels_and_page_controls": true,
+    "mobile_viewport": [
+      390,
+      844
+    ],
+    "mobile_document_width": 390,
+    "mobile_modal_width": 355,
+    "console_errors": [],
+    "sample_restored": {
+      "first_chord": "C",
+      "shift": 0,
+      "pages": 1
+    },
+    "physical_device_or_safari": false,
+    "pdf_print_preview_tested": false
+  },
+  "research": {
+    "sources": [
+      "https://github.com/ueberdosis/tiptap",
+      "https://github.com/jhash/tabitha",
+      "https://github.com/pepperhorn/chordcharts"
+    ],
+    "third_party_editor_installed": false,
+    "third_party_code_copied": false
+  },
+  "merge": false,
+  "deployment": false,
+  "limitations": [
+    "The existing contenteditable editor is retained; no ProseMirror migration",
+    "No automatic A4 pagination or collaboration added",
+    "Direct plain chord text must be inserted as a musical anchor to transpose",
+    "Cloud providers and physical-device QA remain pending"
+  ]
+}

@@ -2,6 +2,15 @@
 
 Actualizado: 2026-12-16. Estados: Hecho, Parcial, Pendiente, Bloqueado por configuración. Ninguna tarea está asignada a un agente de manera exclusiva hasta que este lo declare al retomarla.
 
+## Editor fiable · pilot.4
+
+| ID | Estado | Responsable | Resultado / siguiente paso |
+|---|---|---|---|
+| ED01 | Hecho | Desarrollo | Acordes visibles pulsables y edición del anclaje desde Chart Profesional; transposición, lectura y validación conservadas. |
+| ED02 | Hecho | Desarrollo | Eliminar páginas vacías, lote, Deshacer/Rehacer y protección de instrumentales/última página. |
+| ED03 | Hecho local | Desarrollo | 109pruebas/build. QA/índices/GitHub acreditados en JSON pilot4 al cerrar. |
+| ED04 | Evaluado, pendiente futuro | Desarrollo | Tiptap/ProseMirror para una renovación mayor: adaptador reversible, corpus guardado, composición/selección táctil y paginación antes de migrar. |
+
 ## Contexto armónico y edición · pilot.3
 
 | ID | Estado | Responsable | Resultado / siguiente paso |

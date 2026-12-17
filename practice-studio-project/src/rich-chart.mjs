@@ -6,6 +6,7 @@ import {
   documentXML,
   documentLyrics,
   documentChords,
+  isBlankPage,
 } from "./rich-document.mjs";
 import { chordLabel, transposeChord } from "./chart-format.mjs";
 import { validChord } from "./chart-document.mjs";
@@ -16,12 +17,13 @@ const node = (tag, text) => {
 };
 // Only normalized text/format data is persisted; pasted HTML never enters the editor.
 export class RichChart {
-  constructor(root, chart, save, status) {
+  constructor(root, chart, save, status, persist = null) {
     Object.assign(this, {
       root,
       chart,
       save,
       status,
+      persist,
       id: null,
       stamp: null,
       range: null,
@@ -172,14 +174,26 @@ export class RichChart {
       const b = [...this.toolbar.querySelectorAll("button")].find(
         (b) => b.getAttribute("aria-label") === label,
       );
-      if (b) editBody.append(b);
+      if (b) {
+        const action=b.onclick;
+        b.onclick=(...args)=>{editMenu.open=false;return action?.(...args);};
+        editBody.append(b);
+      }
     }
     editMenu.append(editSummary, editBody);
     this.toolbar.prepend(editMenu);
+    button("Limpiar páginas vacías", "Eliminar todas las páginas vacías", () => this.removeBlankPages());
+    const host = root.closest("dialog") || root;
+    host.addEventListener("wls-edit-chart-chord", (event) => {
+      const index=event.detail?.index;
+      if (!Number.isInteger(index) || index < 0) return;
+      const wrap=this.pages.querySelectorAll(".manual-chord")[index];
+      if(wrap)this.editChord(wrap);
+    });
     document.addEventListener("selectionchange", () => this.remember());
   }
   editChord(wrap = null) {
-    if (this.isReadonly) return;
+    if (this.isReadonly) return this.status("Activa «Editar chart» para modificar los acordes.");
     const range = !wrap && this.validRange() ? getSelection().getRangeAt(0).cloneRange() : null;
     if (!wrap && !range) return;
     const blockOf=n=>(n.nodeType===1?n:n.parentElement)?.closest("p,div.rich-page,div,li");
@@ -209,15 +223,17 @@ export class RichChart {
     cancel.type = "button";
     submit.type = "submit";
     const trackId = this.id;
+    let storing = false;
     const close = () => {
       if (dialog.open && dialog.close) dialog.close();
       dialog.remove();
-      this.chordDialog = null;
+      if(this.chordDialog===dialog)this.chordDialog = null;
+      if (wrap?.isConnected && wrap.querySelector(".chord-token")) wrap.querySelector(".chord-token").focus();
     };
-    cancel.onclick = close;
+    cancel.onclick = () => {if(!storing)close();};
     dialog.oncancel = (e) => {
       e.preventDefault();
-      close();
+      if(!storing)close();
     };
     label.append(input);
     actions.append(cancel);
@@ -225,8 +241,9 @@ export class RichChart {
     actions.append(submit);
     form.append(heading, label, help, error, actions);
     dialog.append(form);
-    form.onsubmit = (event) => {
+    form.onsubmit = async (event) => {
       event.preventDefault();
+      if(storing)return;
       const value = input.value.trim();
       if (value && !validChord(value)) {
         error.textContent = "Usa un acorde válido, por ejemplo Cmaj7 o Dm7.";
@@ -253,9 +270,21 @@ export class RichChart {
       if (value && wrap) {
         // Store concert/source pitch so repeated transpositions never accumulate.
         wrap.dataset.chord = transposeChord(value, -(this.chart().shift || 0));
-        wrap.dataset.label = chordLabel(wrap.dataset.chord, this.chart());
-      } else if(wrap) wrap.replaceWith(...wrap.childNodes);
+        this.decorateChord(wrap);
+      } else if(wrap) {
+        wrap.querySelector(".chord-token")?.remove();
+        wrap.replaceWith(...wrap.childNodes);
+      }
       this.commit();
+      if(this.persist){
+        storing=true;submit.disabled=true;cancel.disabled=true;
+        error.textContent="Guardando cambios…";
+        try {await this.persist();}
+        catch {
+          error.textContent="No se pudo guardar en este navegador. Reintenta o descarga un respaldo antes de cerrar.";
+          storing=false;submit.disabled=false;cancel.disabled=false;return;
+        }
+      }
       close();
     };
     document.body.append(dialog);
@@ -263,6 +292,80 @@ export class RichChart {
     else dialog.setAttribute("open", "");
     input.focus();
     input.select();
+  }
+  decorateChord(wrap) {
+    const label=chordLabel(wrap.dataset.chord,this.chart());
+    wrap.dataset.label=label;
+    wrap.title="Pulsa el acorde para editarlo; el texto de debajo se escribe normalmente.";
+    let token=wrap.querySelector(":scope > .chord-token");
+    if(!token){
+      token=node("span");token.className="chord-token";
+      token.contentEditable="false";token.dataset.editorUi="chord";
+      token.setAttribute("role","button");
+      wrap.prepend(token);
+    }
+    token.textContent=label;
+    token.tabIndex=this.isReadonly?-1:0;
+    token.setAttribute("aria-label",`Editar acorde ${label}`);
+    token.setAttribute("aria-disabled",String(!!this.isReadonly));
+    token.title="Editar o quitar acorde. Conserva la transposición.";
+    token.onpointerdown=e=>e.preventDefault();
+    token.onclick=e=>{e.preventDefault();e.stopPropagation();this.editChord(wrap);};
+    token.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();this.editChord(wrap);}};
+  }
+  lyricText(element) {
+    const copy=element.cloneNode(true);
+    copy.querySelectorAll("[data-editor-ui]").forEach(n=>n.remove());
+    return copy.textContent;
+  }
+  updatePageActions(doc) {
+    const pages=[...this.pages.children];
+    const data=doc || pages.map(page=>this.readPage(page));
+    pages.forEach((page,i)=>{
+      let actions=page.querySelector(":scope > .rich-page-actions");
+      if(!actions){
+        actions=node("div");actions.className="rich-page-actions";
+        actions.dataset.editorUi="page";actions.contentEditable="false";
+        const label=node("span"),remove=node("button","Eliminar página vacía");
+        remove.type="button";
+        remove.onpointerdown=e=>e.preventDefault();
+        remove.onclick=()=>this.removeBlankPage(page);
+        actions.append(label,remove);page.append(actions);
+      }
+      actions.querySelector("span").textContent=`Página ${i+1} de ${pages.length}`;
+      const remove=actions.querySelector("button");
+      remove.disabled=!!this.isReadonly||pages.length===1||!isBlankPage(data[i]);
+      remove.setAttribute("aria-label",`Eliminar página vacía ${i+1}`);
+      remove.title=pages.length===1?"Se conserva una página para escribir":isBlankPage(data[i])?"Eliminar esta página; puedes deshacerlo":"Esta página contiene texto o acordes";
+    });
+  }
+  removeBlankPage(page) {
+    if(this.isReadonly||!this.pages.contains(page))return false;
+    if(!isBlankPage(this.readPage(page)))return this.status("La página contiene texto o acordes. No se eliminó."),false;
+    if(this.pages.children.length===1)return this.status("Se conserva una página vacía para seguir escribiendo."),false;
+    const index=[...this.pages.children].indexOf(page);
+    page.remove();this.range=null;this.commit();
+    this.pages.children[Math.min(index,this.pages.children.length-1)]?.focus();
+    this.persistPageChange("Página vacía eliminada. Puedes usar Deshacer.");
+    return true;
+  }
+  removeBlankPages() {
+    if(this.isReadonly)return;
+    let removed=0;
+    for(const page of [...this.pages.children]){
+      if(this.pages.children.length>1 && isBlankPage(this.readPage(page))){page.remove();removed++;}
+    }
+    if(!removed)return this.status("No hay páginas vacías que eliminar. Se conserva al menos una página.");
+    this.range=null;this.commit();
+    this.persistPageChange(`${removed} ${removed===1?"página vacía eliminada":"páginas vacías eliminadas"}. Puedes usar Deshacer.`);
+  }
+  persistPageChange(message) {
+    if(!this.persist)return this.status(message);
+    const id=this.id;
+    this.status("Guardando cambios…");
+    this.persist().then(()=>{if(this.id===id)this.status(message);}).catch(()=>{
+      if(this.id===id)this.status("No se pudo guardar. Reintenta o descarga un respaldo antes de cerrar.");
+    });
   }
   pageOf(n) {
     return (n?.nodeType === 1 ? n : n?.parentElement)?.closest(".rich-page");
@@ -273,6 +376,8 @@ export class RichChart {
       s?.rangeCount &&
       this.pages.contains(s.anchorNode) &&
       this.pages.contains(s.focusNode) &&
+      !(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement)?.closest("[data-editor-ui]") &&
+      !(s.focusNode.nodeType===1?s.focusNode:s.focusNode.parentElement)?.closest("[data-editor-ui]") &&
       this.pageOf(s.anchorNode) === this.pageOf(s.focusNode)
     );
   }
@@ -309,7 +414,7 @@ export class RichChart {
   async clipboard(cut) {
     this.restore();
     if (!this.validRange()) return;
-    const text = getSelection().toString();
+    const text = this.lyricText(getSelection().getRangeAt(0).cloneContents());
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
@@ -325,7 +430,7 @@ export class RichChart {
       Math.max(
         0,
         95000 -
-          this.pages.textContent.length +
+          this.lyricText(this.pages).length +
           getSelection().toString().length,
       ),
     );
@@ -363,7 +468,7 @@ export class RichChart {
       }
       if (
         n.nodeType !== 1 ||
-        ["SCRIPT", "STYLE", "IFRAME", "OBJECT", "IMG"].includes(n.tagName)
+        (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "IMG"].includes(n.tagName) || n.hasAttribute("data-editor-ui"))
       )
         return;
       if (n.tagName === "BR") {
@@ -426,7 +531,7 @@ export class RichChart {
       };
       if (validChord(n.dataset.chord)) {
         next.anchor = n;
-        if (!n.textContent) {
+        if (!this.lyricText(n)) {
           current.runs.push({
             text: "",
             chord: n.dataset.chord,
@@ -488,6 +593,7 @@ export class RichChart {
       if (this.history.length > 100) this.history.shift();
       this.historyIndex = this.history.length - 1;
     }
+    this.updatePageActions(c.document);
     this.save();
   }
   makePage(paragraphs) {
@@ -523,8 +629,8 @@ export class RichChart {
             this.editChord(wrap);
           };
           wrap.dataset.chord = r.chord;
-          wrap.dataset.label = chordLabel(r.chord, this.chart());
           wrap.append(part);
+          this.decorateChord(wrap);
           part = wrap;
         }
         p.append(part);
@@ -534,7 +640,7 @@ export class RichChart {
     }
     if (!page.childNodes.length) page.append(node("p"));
     page.onbeforeinput = (e) => {
-      if (e.data && this.pages.textContent.length + e.data.length > 95000) {
+      if (e.data && this.lyricText(this.pages).length + e.data.length > 95000) {
         e.preventDefault();
         this.status("Máximo 95.000 caracteres por documento.");
       }
@@ -574,12 +680,15 @@ export class RichChart {
       this.history = [JSON.stringify(doc)];
       this.historyIndex = 0;
     }
+    this.chordDialog?.remove();
+    this.chordDialog=null;
     this.id = id;
     this.stamp = stamp;
     this.range = null;
     this.pages.replaceChildren(
       ...(doc?.length ? doc : [[]]).map((p) => this.makePage(p)),
     );
+    this.updatePageActions(doc);
     if (!c.document) {
       c.document = doc;
       this.save();
@@ -589,6 +698,8 @@ export class RichChart {
     this.isReadonly = on;
     for (const p of this.pages.children) p.contentEditable = String(!on);
     this.toolbar.hidden = on;
+    for(const wrap of this.pages.querySelectorAll(".manual-chord"))this.decorateChord(wrap);
+    this.updatePageActions();
   }
   text() {
     this.commit();

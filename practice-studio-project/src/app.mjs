@@ -72,8 +72,9 @@ async function flush() {
   pendingSave = null;
   if (current && storageAvailable) {
     current.settings = structuredClone(s);
+    const snapshot=structuredClone(current);
     await saving;
-    await storage.put(current);
+    await storage.put(snapshot);
   }
 }
 function download(blob, name) {
@@ -877,6 +878,10 @@ advanced = await setupAdvanced({
   change,
   download,
   queueSave,
+  flushChart: async () => {
+    if(!storageAvailable)throw Error("Almacenamiento local no disponible.");
+    await flush();
+  },
   importFiles,
   load,
   status,

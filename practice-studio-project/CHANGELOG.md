@@ -90,3 +90,10 @@ Las versiones anteriores conservan sus notas en `tasks/` y VERIFICATION.md. Esta
 - Tiempo1 ajustable para fase/acento del click y WAV, con explicación de límites; pulso doble/mitad conserva compás.
 - Correcciones de inicio vacío, alineación/especificidad del editor, actualización de tono y apertura/espacio de paneles de audio.
 - 105pruebas/build; QA Chromium escritorio y390px. Reindexación y GitHub se verifican mediante artefactos pilot3 en graphify-out; proveedores privados y producción siguen pendientes.
+
+## 3.9.0-lyrics-pilot.4 · 2026-12-16 · corrección del editor
+
+- Acordes pulsables/editables con transposición conservada, también en Chart Profesional personal; lectura protegida.
+- Eliminar páginas vacías individuales o todas, con Deshacer/Rehacer; última página y contenido instrumental conservados.
+- Etiquetas/controles excluidos del texto persistido y exportado; ajustes de impresión y ayuda de edición.
+- 109pruebas y build; investigación de editores GitHub documentada, sin instalar dependencias. Cierre verificable de navegador/índices/sincronización en artefactos pilot4.

@@ -2367,3 +2367,29 @@ body[data-site="services"] #resources-heading {
 @media print {#chart-dialog .chart-chord-summary .harmony-reading {grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 @media(min-width:768px){.site-shell .control-disclosure > section,.site-shell .control-disclosure > .panel,.site-shell .control-disclosure > .mixer {max-height:min(65dvh,calc(100dvh - 350px));overflow:auto}}
+
+/* Chord labels are actionable model-backed tokens, never editable lyric text. */
+.site-shell #chart-dialog .manual-chord::before {display:none}
+.site-shell #chart-dialog .manual-chord > .chord-token {position:absolute;top:-1.55em;left:0;display:inline-flex;align-items:center;justify-content:flex-start;min-height:28px;padding:2px 3px;border-bottom:1px dotted #7caab6;color:#176e83;background:transparent;font:700 .82em/1 Montserrat,system-ui;white-space:nowrap;cursor:pointer;user-select:none;box-sizing:border-box}
+.site-shell #chart-dialog .manual-chord > .chord-token:hover {background:#e3f2f5;border-radius:3px}
+.site-shell #chart-dialog .manual-chord > .chord-token:focus-visible {outline:2px solid #246d82;outline-offset:2px;border-radius:3px}
+.site-shell #chart-dialog .manual-chord > .chord-token[aria-disabled="true"] {cursor:default;border-color:transparent}
+.site-shell #chart-dialog .rich-page p:has(.manual-chord) {padding-top:1.5em;min-height:2.8em}
+.site-shell #chart-dialog .rich-page::after {display:none}
+.rich-page-actions {position:absolute;bottom:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;white-space:normal;font:500 12px/1.3 system-ui;color:#52626f;user-select:none;border-top:1px solid #e2e8eb;padding-top:8px}
+#chart-dialog .rich-page-actions button {font:600 12px/1.3 system-ui;min-height:36px;border:0;background:transparent;color:#246d82;padding:6px 8px;text-decoration:underline;text-underline-offset:3px;border-radius:5px}
+#chart-dialog .rich-page-actions button:disabled {color:#73818a;text-decoration:none;opacity:.65;cursor:default}
+#chart-dialog .rich-page-actions button:not(:disabled):hover {background:#e3f2f5}
+#chart-dialog .chart-chord-summary button.harmony-cell {cursor:pointer;border-bottom:1px dotted #91b9c2;text-align:left;width:100%;min-height:44px}
+#chart-dialog .chart-chord-summary button.harmony-cell:hover {background:#edf6f8}
+#chart-dialog .chart-chord-summary button.harmony-cell:focus-visible {outline:2px solid #246d82;outline-offset:3px}
+@media print {
+ .rich-page-actions {display:none!important}
+ .site-shell #chart-dialog .manual-chord > .chord-token {border:0;padding:0;min-height:0;top:-1.25em;background:none}
+ #chart-dialog .chart-chord-summary button.harmony-cell {border:0;background:none}
+}
+
+@media print {.site-shell #chart-dialog .rich-page {min-height:0}}
+
+#chart-dialog .chart-interaction-help {font:500 12px/1.5 system-ui;color:#52626f;margin:8px 0 0}
+@media print {.chart-interaction-help {display:none!important}}

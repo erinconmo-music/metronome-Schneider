@@ -2,6 +2,13 @@
 
 Actualizado: 2026-12-16. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
 
+## 3.9.0-lyrics-pilot.4 · edición de acordes y páginas · vigente en4338
+
+- Etiquetas pulsables con edición musical compartida, también desde Chart Profesional. Cambiar durante transposición descuenta el desplazamiento antes de guardar; texto y acorde permanecen separados. Lectura protege cambios.
+- Eliminar página vacía y limpiar todas con Deshacer/Rehacer, conservando una página mínima y páginas de solo acordes. Serializador excluye controles/etiquetas; Letra/TXT/Word no los incorporan.
+- Investigación de Tiptap/ProseMirror, Tabitha y Chordcharts: corrección directa sin dependencia nueva; futura renovación estructurada requiere adaptador y pruebas. No se incorporó código de esos proyectos.
+- Pruebas109/build y cierre de navegador/índices/GitHub en artefactos pilot4 de graphify-out. Detalle en tasks/release-3.9-pilot4.md; sin merge/despliegue. Safari físico y paginación automática no acreditados.
+
 ## 3.9.0-lyrics-pilot.3 · contexto y charts · vigente en4338
 
 - Gm muestra Bb/Eb en acordes, bajos y exportaciones; tonalidades con bemoles y ortografía modal en herramientas. Nombres habituales para nuevas estimaciones; correcciones manuales preservadas.

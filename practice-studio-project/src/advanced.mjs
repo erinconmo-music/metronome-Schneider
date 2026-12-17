@@ -106,6 +106,7 @@ export async function setupAdvanced(ctx) {
       save();
     },
     setStatus,
+    ctx.flushChart,
   );
   const lyricsPilot = setupLyricsPilot(
     {
@@ -375,6 +376,7 @@ export async function setupAdvanced(ctx) {
     $("chart-view").setAttribute("aria-pressed", on);
     $("chart-view").textContent = on ? "Editar chart" : "Solo lectura";
     editor.readonly(on);
+    $("chart-dialog").dispatchEvent(new CustomEvent("wls-chart-readonly"));
   };
   $("chart-file").onchange = safe(async (e) => {
     const file = e.target.files[0];

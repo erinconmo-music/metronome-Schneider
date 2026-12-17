@@ -696,12 +696,21 @@ export async function setupSite(ctx) {
     const lyrics=dialog.dataset.chartMode==="lyrics";
     chordSummary.classList.toggle("lyrics-projection",lyrics);
     chordSummary.append(make("h3",lyrics?"Letra":"Chart Profesional · armonía"));
+    if(!lyrics)chordSummary.append(make("p",dialog.classList.contains("chart-reading")?"Solo lectura. Activa «Editar chart» en Acordes para modificarlo.":"Pulsa un acorde para cambiarlo o quitarlo. La transposición se conserva.","chart-interaction-help"));
     const body=make("div",undefined,lyrics?"lyrics-reading":"harmony-reading");
     if(lyrics)body.textContent=documentLyrics(c.document);
-    else for(const label of documentChords(c.document,c))body.append(make("span",label,"harmony-cell"));
+    else documentChords(c.document,c).forEach((label,index)=>{
+      const cell=make("button",label,"harmony-cell");cell.type="button";
+      cell.setAttribute("aria-label",`Editar acorde ${label}, posición ${index+1}`);
+      cell.title="Editar o quitar acorde. Conserva la transposición.";
+      cell.disabled=dialog.classList.contains("chart-reading");
+      cell.onclick=()=>dialog.dispatchEvent(new CustomEvent("wls-edit-chart-chord",{detail:{index}}));
+      body.append(cell);
+    });
     if(!body.textContent.trim())body.append(make("p",lyrics?"Escribe o importa la letra en Acordes.":"Añade acordes en el editor de Acordes. Aquí verás la secuencia completa, con sus repeticiones."));
     chordSummary.append(body);
   }
+  dialog.addEventListener("wls-chart-readonly",()=>{if(dialog.dataset.chartMode!=="chords")renderChordSummary();});
   const pageObserver = new MutationObserver(() => {
     refresh();
     if (dialog.dataset.chartMode !== "chords") renderChordSummary();

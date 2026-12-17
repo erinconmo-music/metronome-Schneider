@@ -4,6 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { setupAdvanced } from "../src/advanced.mjs";
 import { RichChart } from "../src/rich-chart.mjs";
+import {documentLyrics} from "../src/rich-document.mjs";
 const root = new URL("../", import.meta.url);
 function environment(html) {
   const dom = new JSDOM(html, { url: "https://studio.example/" });
@@ -223,7 +224,7 @@ test('a manual chord anchors to only the selected syllable, transposes, edits, c
   let dialog=document.querySelector('.chart-chord-dialog');
   dialog.querySelector('input').value='Eb';dialog.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
   assert.equal(document.querySelector('.manual-chord strong').textContent,'na');
-  assert.equal(document.querySelector('.rich-page').textContent,'Comisionados');
+  assert.equal(documentLyrics(c.document),'Comisionados');
   assert.equal(document.querySelector('.manual-chord').dataset.label,'Eb');
   c.shift=2;editor.load('syllable');
   assert.equal(document.querySelector('.manual-chord').dataset.label,'F');
@@ -235,7 +236,7 @@ test('a manual chord anchors to only the selected syllable, transposes, edits, c
   editor.editChord(document.querySelector('.manual-chord'));
   dialog=document.querySelector('.chart-chord-dialog');dialog.querySelector('input').value='';dialog.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
   assert.equal(document.querySelector('.manual-chord'),null);
-  assert.equal(document.querySelector('.rich-page').textContent,'Comisionados');
+  assert.equal(documentLyrics(c.document),'Comisionados');
   editor.travel(-1);assert.equal(document.querySelector('.manual-chord').dataset.label,'F7');
   editor.editChord(document.querySelector('.manual-chord'));
   document.querySelector('.chart-chord-dialog button[type="button"]').click();
@@ -251,4 +252,70 @@ test('empty studio can draw harmony controls before a track is imported',async()
   const ctx={current:null,s:{pitch:0,bpm:100,marks:[]},engine:{running:false,position:()=>0},queueSave(){},status(){},togglePlay(){}};
   const api=await setupAdvanced(ctx);assert.doesNotThrow(()=>api.draw());
  }finally{globalThis.fetch=oldFetch;dom.window.close();}
+});
+
+test('clickable chord tokens edit musical data in a transposed view and never enter stored lyrics',()=>{
+ const dom=environment('<section id="editor"></section>');
+ const c={document:[[{runs:[{text:'Comisio'},{text:'na',chord:'Eb',bold:true},{text:'dos'}]}]],key:'Gm',shift:2,notation:'american'};
+ const e=new RichChart(document.querySelector('#editor'),()=>c,()=>{},()=>{});e.load('click');
+ const token=document.querySelector('.chord-token');assert.equal(token.textContent,'F');
+ token.click();let d=document.querySelector('.chart-chord-dialog');assert.ok(d,'one click on the visible chord opens editing');
+ d.querySelector('input').value='G7';d.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
+ assert.equal(document.querySelector('.chord-token').textContent,'G7');
+ assert.equal(c.document[0][0].runs.find(r=>r.chord).chord,'F7');
+ assert.equal(documentLyrics(c.document),'Comisionados');
+ e.commit();assert.equal(documentLyrics(c.document),'Comisionados');
+ assert.doesNotMatch(c.text,/Página|Eliminar página/);
+ c.shift=0;e.load('click');assert.equal(document.querySelector('.chord-token').textContent,'F7');
+ c.shift=-1;e.load('click');assert.equal(document.querySelector('.chord-token').textContent,'E7');
+ document.querySelector('.chord-token').dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+ d=document.querySelector('.chart-chord-dialog');assert.ok(d);
+ d.querySelector('input').value='incorrecto';d.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
+ assert.match(d.querySelector('[role="alert"]').textContent,/válido/);
+ assert.equal(c.document[0][0].runs.find(r=>r.chord).chord,'F7');
+ d.querySelector('button[type="button"]').click();assert.equal(documentLyrics(c.document),'Comisionados');
+ e.readonly(true);document.querySelector('.chord-token').click();assert.equal(document.querySelector('.chart-chord-dialog'),null);
+ dom.window.close();
+});
+test('blank pages can be removed individually or together, preserve chord-only pages and support undo',()=>{
+ const dom=environment('<section id="editor"></section>');
+ const c={key:'Gm',shift:0,document:[[{runs:[{text:'Mi canción'}]}],[],[{runs:[{text:' \u200b \n'}]}],[{runs:[{text:' ',chord:'Eb'}]}]]};
+ const messages=[];const e=new RichChart(document.querySelector('#editor'),()=>c,()=>{},m=>messages.push(m));e.load('pages');
+ assert.equal(e.pages.children.length,4);
+ const buttons=[...document.querySelectorAll('.rich-page-actions button')];
+ assert.equal(buttons[0].disabled,true);assert.equal(buttons[1].disabled,false);assert.equal(buttons[3].disabled,true);
+ buttons[1].click();assert.equal(c.document.length,3);
+ assert.equal(documentLyrics(c.document),'Mi canción');
+ e.removeBlankPages();assert.equal(c.document.length,2);
+ assert.equal(c.document[1][0].runs[0].chord,'Eb');
+ assert.doesNotMatch(c.text,/Página|Eliminar página/);
+ e.travel(-1);assert.equal(e.pages.children.length,3);e.travel(1);assert.equal(e.pages.children.length,2);
+ assert.equal(e.removeBlankPage(e.pages.lastElementChild),false,'an instrumental page is not blank');
+ e.readonly(true);assert.ok([...document.querySelectorAll('.rich-page-actions button')].every(b=>b.disabled));
+ const before=JSON.stringify(c.document);e.removeBlankPages();assert.equal(JSON.stringify(c.document),before);
+ dom.window.close();
+});
+test('cleaning an entirely empty document retains one editable page and ignores page chrome',()=>{
+ const dom=environment('<section id="editor"></section>');const c={document:[[],[],[]],key:'C',shift:0};
+ const e=new RichChart(document.querySelector('#editor'),()=>c,()=>{},()=>{});e.load('blank');e.removeBlankPages();
+ assert.equal(e.pages.children.length,1);assert.equal(c.document.length,1);
+ assert.equal(documentLyrics(c.document),'');assert.equal(e.removeBlankPage(e.pages.firstElementChild),false);
+ e.travel(-1);assert.equal(e.pages.children.length,3);
+ dom.window.close();
+});
+
+test('saving a chord waits for durable storage before closing and reports a write failure',async()=>{
+ const dom=environment('<section id="editor"></section>');const c={text:'[C]Hola',key:'C',shift:0};
+ let resolveWrite,fail=false;
+ const persist=()=>fail?Promise.reject(Error('disk full')):new Promise(resolve=>{resolveWrite=resolve;});
+ const e=new RichChart(document.querySelector('#editor'),()=>c,()=>{},()=>{},persist);e.load('durable');
+ document.querySelector('.chord-token').click();let d=document.querySelector('.chart-chord-dialog');d.querySelector('input').value='Eb7';
+ d.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
+ assert.ok(d.isConnected);assert.equal(d.querySelector('button[type="submit"]').disabled,true);
+ resolveWrite();await Promise.resolve();assert.equal(document.querySelector('.chart-chord-dialog'),null);
+ assert.equal(c.document[0][0].runs[0].chord,'Eb7');
+ fail=true;document.querySelector('.chord-token').click();d=document.querySelector('.chart-chord-dialog');
+ d.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));await Promise.resolve();
+ assert.ok(d.isConnected);assert.match(d.querySelector('[role="alert"]').textContent,/No se pudo guardar/);
+ dom.window.close();
 });
