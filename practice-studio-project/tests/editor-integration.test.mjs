@@ -118,7 +118,7 @@ test("text editor preserves legacy charts, formatting and exports a valid ZIP DO
   assert.match(editor.text(), /Hola mundo/);
   chart.shift = 1;
   editor.load("own");
-  assert.equal(document.querySelector("[data-chord]").dataset.label, "C#");
+  assert.equal(document.querySelector("[data-chord]").dataset.label, "Db");
   const p = document.querySelector(".rich-page p");
   p.style.textAlign = "center";
   const u = document.createElement("u");
@@ -160,7 +160,7 @@ test("text editor preserves legacy charts, formatting and exports a valid ZIP DO
     "application/xml",
   );
   assert.equal(parsed.querySelector("parsererror"), null);
-  assert.match(xml, /C#/);
+  assert.match(xml, /Db/);
   assert.match(xml, /w:type="page"/);
   assert.ok(saves > 0);
   dom.window.close();
@@ -210,4 +210,45 @@ test("legacy terminal chords survive saving even without an anchored syllable", 
   editor.commit();
   assert.equal(chart.document[0][0].runs.at(-1).chord, "G");
   dom.window.close();
+});
+test('a manual chord anchors to only the selected syllable, transposes, edits, cancels and removes without deleting lyrics', () => {
+  const dom=environment('<section id="editor"></section>');
+  const c={text:'Comisionados',key:'Gm',shift:0,notation:'american'};
+  const editor=new RichChart(document.querySelector('#editor'),()=>c,()=>{},()=>{});
+  editor.load('syllable');
+  const t=document.querySelector('.rich-page p span').firstChild;
+  const range=document.createRange();range.setStart(t,7);range.setEnd(t,9);
+  getSelection().removeAllRanges();getSelection().addRange(range);editor.remember();
+  document.querySelector('button[aria-label^="Añadir, editar"]').click();
+  let dialog=document.querySelector('.chart-chord-dialog');
+  dialog.querySelector('input').value='Eb';dialog.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
+  assert.equal(document.querySelector('.manual-chord strong').textContent,'na');
+  assert.equal(document.querySelector('.rich-page').textContent,'Comisionados');
+  assert.equal(document.querySelector('.manual-chord').dataset.label,'Eb');
+  c.shift=2;editor.load('syllable');
+  assert.equal(document.querySelector('.manual-chord').dataset.label,'F');
+  editor.editChord(document.querySelector('.manual-chord'));
+  dialog=document.querySelector('.chart-chord-dialog');assert.equal(dialog.querySelector('input').value,'F');
+  dialog.querySelector('input').value='G7';dialog.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
+  assert.equal(document.querySelector('.manual-chord').dataset.label,'G7');
+  c.shift=0;editor.load('syllable');assert.equal(document.querySelector('.manual-chord').dataset.label,'F7');
+  editor.editChord(document.querySelector('.manual-chord'));
+  dialog=document.querySelector('.chart-chord-dialog');dialog.querySelector('input').value='';dialog.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
+  assert.equal(document.querySelector('.manual-chord'),null);
+  assert.equal(document.querySelector('.rich-page').textContent,'Comisionados');
+  editor.travel(-1);assert.equal(document.querySelector('.manual-chord').dataset.label,'F7');
+  editor.editChord(document.querySelector('.manual-chord'));
+  document.querySelector('.chart-chord-dialog button[type="button"]').click();
+  assert.equal(document.querySelector('.manual-chord').dataset.label,'F7');
+  dom.window.close();
+});
+
+test('empty studio can draw harmony controls before a track is imported',async()=>{
+ const dom=environment(await readFile(new URL("src/index.html",root),"utf8"));
+ const oldFetch=globalThis.fetch;
+ globalThis.fetch=async()=>({ok:true,text:()=>readFile(new URL("src/advanced.html",root),"utf8")});
+ try{
+  const ctx={current:null,s:{pitch:0,bpm:100,marks:[]},engine:{running:false,position:()=>0},queueSave(){},status(){},togglePlay(){}};
+  const api=await setupAdvanced(ctx);assert.doesNotThrow(()=>api.draw());
+ }finally{globalThis.fetch=oldFetch;dom.window.close();}
 });

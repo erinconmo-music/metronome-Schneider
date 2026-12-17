@@ -7,6 +7,7 @@ import {
 } from "./library-model.mjs";
 import { getCloud, remoteCatalog, unwrap } from "./cloud.mjs";
 import { readCatalog } from "./catalog.mjs";
+import { documentChords, documentLyrics } from "./rich-document.mjs";
 import { transposeKey } from "./chart-format.mjs";
 import { icon } from "./studio-shell.mjs";
 import { renderPublication } from "./publications.mjs";
@@ -43,6 +44,9 @@ export async function setupSite(ctx) {
     publicationError = false;
   const routeClosures = new WeakSet();
   const storageKey = `wsl-setlists-${ctx.trial ? "trial" : "full"}-v1`;
+  const favoriteKey=`wsl-favorites-${ctx.libraryScope || (ctx.trial ? "trial" : "full")}-v1`;
+  let favorites=[];
+  try{const saved=JSON.parse(localStorage.getItem(favoriteKey)||"[]");if(Array.isArray(saved))favorites=saved.filter(id=>typeof id==="string").slice(0,1000);}catch{}
   let lists = [];
   try {
     lists = readSetlists(JSON.parse(localStorage.getItem(storageKey) || "[]"));
@@ -201,7 +205,18 @@ export async function setupSite(ctx) {
     add.setAttribute("aria-label", `Añadir ${song.title} a mi lista`);
     add.title = add.getAttribute("aria-label");
     add.onclick = () => listDialog(song.id);
-    article.append(a, add);
+    const favorite=make("button",favorites.includes(song.id)?"★":"☆","song-favorite");
+    favorite.type="button";
+    favorite.setAttribute("aria-label",`Favorito: ${song.title}`);
+    favorite.setAttribute("aria-pressed",String(favorites.includes(song.id)));
+    favorite.onclick=()=>{
+      const next=favorites.includes(song.id)?favorites.filter(id=>id!==song.id):[...favorites,song.id].slice(-1000);
+      try{localStorage.setItem(favoriteKey,JSON.stringify(next));favorites=next;}catch{return toast("No se pudo guardar el favorito en este navegador.");}
+      favorite.textContent=favorites.includes(song.id)?"★":"☆";
+      favorite.setAttribute("aria-pressed",String(favorites.includes(song.id)));
+      if($("explorer-source").value==="personal")renderSongs();
+    };
+    article.append(a, favorite, add);
     return article;
   };
   for (const s of SAMPLE_SONGS.slice(0, 3))
@@ -225,7 +240,7 @@ export async function setupSite(ctx) {
   const allSongs = () => [...SAMPLE_SONGS, ...personalSongs(), ...published];
   function sourceSongs() {
     return $("explorer-source").value === "personal"
-      ? personalSongs()
+      ? [...personalSongs(), ...[...SAMPLE_SONGS,...published].filter(song=>favorites.includes(song.id)&&!ctx.tracks().some(t=>t.id===song.id))]
       : $("explorer-source").value === "published"
         ? published
         : SAMPLE_SONGS;
@@ -247,6 +262,7 @@ export async function setupSite(ctx) {
     }
   }
   function renderSongs() {
+    updateLibraryTabs();
     const input = {
       query: $("explorer-query").value,
       sort: $("explorer-sort").value,
@@ -258,10 +274,10 @@ export async function setupSite(ctx) {
       $("explorer-source").value === "samples"
         ? "Recién agregadas"
         : $("explorer-source").value === "personal"
-          ? "Mis canciones y charts"
+          ? "Mis canciones y favoritas"
           : "Publicaciones";
     $("explorer-status").textContent =
-      `${songs.length} ${songs.length === 1 ? "canción" : "canciones"}${$("explorer-source").value === "samples" ? " · ejercicios originales de muestra" : ""}`;
+      `${songs.length} ${songs.length === 1 ? "canción" : "canciones"}${$("explorer-source").value === "samples" ? " · ejercicios originales de muestra" : $("explorer-source").value === "personal" ? " · guardadas en este navegador" : ""}`;
     if (!songs.length) {
       const empty = make("div", undefined, "explorer-empty");
       empty.append(
@@ -273,7 +289,7 @@ export async function setupSite(ctx) {
             : $("explorer-source").value === "published"
               ? "Todavía no hay publicaciones. Puedes explorar los ejercicios originales o tus propios charts."
               : $("explorer-source").value === "personal"
-                ? "Importa un audio y prepara tu chart para encontrarlo aquí."
+                ? "Importa tu audio o marca canciones con la estrella para encontrarlas aquí. Los archivos y favoritos personales se guardan en este navegador."
                 : "No hay coincidencias. Prueba otro nombre o limpia los filtros.",
         ),
       );
@@ -292,7 +308,19 @@ export async function setupSite(ctx) {
   };
   for (const k of [...filters, "sort"])
     $(`explorer-${k}`).onchange = renderSongs;
+  const libraryTabs=make("nav",undefined,"library-tabs");
+  libraryTabs.setAttribute("aria-label","Bibliotecas");
+  for(const [text,source] of [["Biblioteca","published"],["Mi biblioteca","personal"]]){
+    const b=make("button",text);b.type="button";b.dataset.source=source;
+    b.onclick=()=>{ $("explorer-source").value=source;$("explorer-source").onchange(); };
+    libraryTabs.append(b);
+  }
+  $("explorer-source").closest(".explorer-source").before(libraryTabs);
+  function updateLibraryTabs(){
+    for(const b of libraryTabs.children)b.setAttribute("aria-pressed",String(b.dataset.source==="personal"?$("explorer-source").value==="personal":$("explorer-source").value!=="personal"));
+  }
   $("explorer-source").onchange = () => {
+    updateLibraryTabs();
     fillFilters();
     renderSongs();
   };
@@ -462,12 +490,13 @@ export async function setupSite(ctx) {
       dialog.dataset.chartMode = mode;
       for (const x of tabs.children)
         x.setAttribute("aria-pressed", String(x === b));
-      chordSummary.hidden = mode !== "chords";
-      if (mode === "chords") renderChordSummary();
+      chordSummary.hidden = mode === "chords";
+      if (mode !== "chords") renderChordSummary();
     };
     tabs.append(b);
   }
-  dialog.dataset.chartMode = "professional";
+  dialog.dataset.chartMode = "chords";
+  for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.textContent==="Acordes"));
   const transportControls = dialog.querySelector(".chart-toolbar");
   top.append(tabs, transportControls);
   const structure = make("div", undefined, "chart-structure");
@@ -661,28 +690,21 @@ export async function setupSite(ctx) {
     structure.hidden = !paragraphs.length;
   }
   function renderChordSummary() {
-    const labels = [
-      ...new Set(
-        [...dialog.querySelectorAll(".manual-chord")].map(
-          (n) => n.dataset.label,
-        ),
-      ),
-    ];
-    chordSummary.replaceChildren(make("h3", "Acordes del chart"));
-    if (labels.length) {
-      for (const label of labels)
-        chordSummary.append(make("span", label, "chord-summary-item"));
-    } else
-      chordSummary.append(
-        make(
-          "p",
-          "Todavía no has escrito acordes. Selecciona una palabra en Chart Profesional y añade el acorde.",
-        ),
-      );
+    const c=ctx.current()?.chart;
+    chordSummary.replaceChildren();
+    if(!c)return;
+    const lyrics=dialog.dataset.chartMode==="lyrics";
+    chordSummary.classList.toggle("lyrics-projection",lyrics);
+    chordSummary.append(make("h3",lyrics?"Letra":"Chart Profesional · armonía"));
+    const body=make("div",undefined,lyrics?"lyrics-reading":"harmony-reading");
+    if(lyrics)body.textContent=documentLyrics(c.document);
+    else for(const label of documentChords(c.document,c))body.append(make("span",label,"harmony-cell"));
+    if(!body.textContent.trim())body.append(make("p",lyrics?"Escribe o importa la letra en Acordes.":"Añade acordes en el editor de Acordes. Aquí verás la secuencia completa, con sus repeticiones."));
+    chordSummary.append(body);
   }
   const pageObserver = new MutationObserver(() => {
     refresh();
-    if (dialog.dataset.chartMode === "chords") renderChordSummary();
+    if (dialog.dataset.chartMode !== "chords") renderChordSummary();
   });
   pageObserver.observe(dialog.querySelector(".rich-pages"), {
     childList: true,
@@ -736,6 +758,7 @@ export async function setupSite(ctx) {
       sectionStamp = "";
     }
     updateStructure();
+    if(dialog.dataset.chartMode!=="chords")renderChordSummary();
   }
   for (const [hash, id] of Object.entries(paths)) {
     const d = $(

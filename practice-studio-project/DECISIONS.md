@@ -114,3 +114,15 @@ No se cambia el modelo: reanálisis real sí produjo151intervalos y el mensaje o
 ## D27 · Un acceso al estudio y formulario semántico (2026-12-16)
 
 Abrir estudio conserva el origen/edición actuales; Mi cuenta lleva a la cuenta con registro/ingreso y Google opcional. Se retiran los diálogos comerciales inactivos, no Auth ni las ediciones internas. El servicio usa ruta services con navegación pública y fieldsets para entrega/canción/equipo. Solicitud sigue siendo resumen local hasta habilitar canales/cobro; no se simula un envío.
+
+## D28 · Altura, escritura y contexto son datos distintos (2026-12-16)
+
+La inferencia conserva sus etiquetas originales; chart-format centraliza presentación de raíz/bajo según escala mayor/menor y sensible elevada. Tonal se investigó como referencia pública; no hace falta añadir un bundle para este alcance. Nombres comunes con bemoles sustituyen la preferencia absoluta por sostenidos; la tonalidad manual siempre manda. Sufijos jazz no se reinterpretan. No es un sistema de modulación ni análisis funcional; un contexto global puede ser ambiguo.
+
+## D29 · Documento editable y proyecciones sin pérdida (2026-12-16)
+
+Una sílaba seleccionada se envuelve como anclaje con acorde fuente; al editar durante transposición se invierte el desplazamiento antes de guardar. Letra y secuencia profesional se derivan del mismo documento y nunca sustituyen su contenido. Tiempos permanecen en el análisis, no como texto del chart. Instrumentales se agrupan horizontalmente sin fabricar barras de compás. Catálogo/PDF editorial es un flujo aparte. Favoritos locales se separan por biblioteca/cuenta online y no conceden permisos ni sincronización remota.
+
+## D30 · Tiempo1 como ancla de fase, no estimador de BPM (2026-12-16)
+
+Marcador de tipo downbeat conserva posición e identidad en normalización/respaldo/arrastre; el render del click referencia su acento y fase antes de filtrar eventos fuera de pista. Subdividir no acorta el compás. Marca única no identifica BPM/métrica: estos siguen medidos o elegidos, con explicación visible. Análisis armónico y fuente de audio no se modifican por esta marca.

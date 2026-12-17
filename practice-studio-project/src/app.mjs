@@ -8,7 +8,7 @@ let studioShell = null;
 let siteShell = null;
 import { setupSongAnalysis } from "./analysis-controller.mjs";
 import { AlignedClick, clickBuffer } from "./click.mjs";
-import { trial, canAddSong, updateEdition, configureEdition } from "./edition.mjs";
+import { trial, canAddSong, updateEdition, configureEdition, libraryName } from "./edition.mjs";
 import { Waveform } from "./waveform.mjs";
 import { setupVocal } from "./vocal.mjs";
 import { setupAdvanced } from "./advanced.mjs";
@@ -360,7 +360,7 @@ function draw() {
     $("wave-zoom").value = 1;
   }
   const position = engine.position(),
-    options = { position, marks: s.marks, loop: s.loop, a: s.a, b: s.b, chords:current?.analysis?.chords||[], chordLabel:c=>chordLabel(c,{shift:s.pitch}) };
+    options = { position, marks: s.marks, loop: s.loop, a: s.a, b: s.b, chords:current?.analysis?.chords||[], chordLabel:c=>chordLabel(c,{shift:s.pitch,key:current?.chart?.key||current?.analysis?.key||"C"}) };
   detailWave.draw(options);
   overviewWave.draw({ ...options, viewport: detailWave.range(position) });
   $("wave-zoom-value").textContent = `${detailWave.zoom}×`;
@@ -404,6 +404,7 @@ async function change(k, value) {
   if (
     [
       "metro",
+      "marks",
       "tempo",
       "bpm",
       "beats",
@@ -488,6 +489,14 @@ for (const id of ["mode", "a", "b"])
   );
 for (const id of ["clickRate", "clickOffset", "clickVolume"])
   $(id).onchange = protect((e) => change(id, Number(e.target.value)));
+$("set-downbeat").onclick = protect(async () => {
+  if(!current)return;
+  await change("clickOffset", 0);
+  await change("marks", [...s.marks.filter(m=>m.kind!=="downbeat"),{id:"wls-downbeat",kind:"downbeat",name:"Tiempo 1",at:engine.position()}]);
+});
+$("clear-downbeat").onclick = protect(async () => {
+  await change("marks",s.marks.filter(m=>m.kind!=="downbeat"));
+});
 $("download-click").onclick = protect(async () => {
   if (!current || trial) return;
   if (!current.bpmManual && !current.analysis?.bpm)
@@ -506,6 +515,7 @@ $("download-click").onclick = protect(async () => {
     s.clickOffset,
     s.beats,
     s.clickVolume,
+    s.marks.find(m=>m.kind==="downbeat")?.at ?? null,
   );
   const output = await renderAudio(
     buffer,
@@ -585,7 +595,7 @@ for (const [id, wave] of [
   });
 }
 timelineEditor=setupWaveTimeline({wave:detailWave,current:()=>current,settings:()=>s,duration:()=>engine.buffer?.duration||0,
-  trial,pause:()=>{engine.pause();alignedClick.stop();},seek:at=>advanced?.seek(at).catch(e=>status(e.message,true)),draw,save:queueSave,marksChanged:renderMarks});
+  trial,pause:()=>{engine.pause();alignedClick.stop();},seek:at=>advanced?.seek(at).catch(e=>status(e.message,true)),draw,save:queueSave,marksChanged:()=>{renderMarks();syncMetro();}});
 async function seekWave(e, wave) {
   if (!current) return;
   try {
@@ -947,6 +957,7 @@ siteShell = await setupSite({
   settings: () => s,
   tracks: () => tracks,
   save: queueSave,
+  libraryScope: libraryName,
   trial,
   pause() {
     engine.pause();

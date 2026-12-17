@@ -2,6 +2,14 @@
 
 Actualizado: 2026-12-16. Leer junto a AGENTS.md, TASKS.md y DECISIONS.md.
 
+## 3.9.0-lyrics-pilot.3 · contexto y charts · vigente en4338
+
+- Gm muestra Bb/Eb en acordes, bajos y exportaciones; tonalidades con bemoles y ortografía modal en herramientas. Nombres habituales para nuevas estimaciones; correcciones manuales preservadas.
+- Acordes es editor de letra/anclajes por sílaba; Letra oculta armonía y tiempos; Chart Profesional personal muestra solo secuencia armónica horizontal. PDF editorial comercial se mantiene independiente. Edición/quitar/deshacer y transposición sin acumulación.
+- Importaciones sin etiquetas temporales visibles; filas instrumentales agrupadas. Mi biblioteca reúne creadas/favoritas, separada del catálogo; datos personales siguen locales, favoritos online aislados por cuenta/origen.
+- Tiempo1 persistente ancla fase y acento del click, no mide BPM/métrica por sí solo. Ayuda y ajuste fino disponibles; WAV comparte anclaje. UI del editor y estados vacíos corregidos.
+- Verificación105tests, build y navegador escritorio/390px sin overflow; caso Eb sobre na→F al +2. Detalle y límites en tasks/release-3.9-pilot3.md. Cierre de Graphify, codebase-memory y sincronización se acredita en sus registros de graphify-out; sin merge/deploy.
+
 ## Reparación 3.9.0-lyrics-pilot.2 · vigente en puerto4338
 
 - Franja visible de análisis/acordes antes de la onda; progreso/cancelar/reintentar, resultado armónico independiente del BPM. Corregidos importación anterior al controlador, caché sin acordes y respuestas tardías; tiempo límite seguro con correcciones conservadas.

@@ -51,6 +51,9 @@ test("workspace transformation preserves every control ID, including empty analy
     );
     assert.equal(document.querySelector("#seek").tabIndex, -1);
     assert.equal(document.querySelector("#seek").closest("label").hidden, true);
+    const clickPanel=document.querySelector('[data-control="click"]');
+    clickPanel.querySelector('summary').click();assert.equal(clickPanel.open,true);
+    clickPanel.querySelector('summary').click();assert.equal(clickPanel.open,false);
     shell.refresh();
     document.querySelector("#metro").setAttribute("aria-pressed", "true");
     document.querySelector("#bpm-effective").value = "120 BPM";

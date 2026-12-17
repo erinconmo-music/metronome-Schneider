@@ -1,3 +1,4 @@
+import { KEY_ROOTS, notePC, chordLabel } from "./chart-format.mjs";
 import { PianoSampler } from "./piano-sampler.mjs";
 import { loadCommerce } from "./cloud.mjs";
 import { readCatalog, filterCatalog } from "./catalog.mjs";
@@ -304,9 +305,9 @@ export async function setupMusicLab(ctx) {
   });
   document.addEventListener("keyup", (e) => release("key-" + e.code));
   for (const id of ["lab-root", "lab-scale-root"])
-    NOTES.forEach((n, i) => {
+    KEY_ROOTS.forEach((n) => {
       const o = make("option", n);
-      o.value = i;
+      o.value = n;
       $(id).append(o);
     });
   for (const [id, t] of Object.entries(CHORD_TYPES)) {
@@ -317,7 +318,7 @@ export async function setupMusicLab(ctx) {
   $("lab-quality").value = "major";
   function selectedNotes() {
     return chordNotes(
-      Number($("lab-root").value),
+      notePC($("lab-root").value),
       $("lab-quality").value,
       Number($("lab-inversion").value) || 0,
       Number($("lab-chord-octave").value) || 4,
@@ -333,12 +334,12 @@ export async function setupMusicLab(ctx) {
       });
     }
     const notes = selectedNotes();
-    $("lab-chord-name").value = chordName(
-      Number($("lab-root").value),
+    $("lab-chord-name").value = chordLabel(chordName(
+      notePC($("lab-root").value),
       $("lab-quality").value,
       Number($("lab-inversion").value),
-    );
-    $("lab-chord-notes").textContent = notes.map(noteName).join(" · ");
+    ), {key:$("lab-root").value});
+    $("lab-chord-notes").textContent = notes.map(n=>chordLabel(noteName(n),{key:$("lab-root").value})).join(" · ");
     keyboard(
       $("lab-chord-keyboard"),
       Math.floor(notes[0] / 12) * 12,
@@ -381,10 +382,10 @@ export async function setupMusicLab(ctx) {
     copyText($("lab-chord-name").value, "lab-chord-status");
   function renderLibrary() {
     $("lab-chord-library").replaceChildren();
-    const root = Number($("lab-root").value);
+    const root = notePC($("lab-root").value);
     for (const [id, t] of Object.entries(CHORD_TYPES)) {
       const b = make("button");
-      b.append(make("strong", chordName(root, id)), make("small", t.name));
+      b.append(make("strong", chordLabel(chordName(root, id), {key:$("lab-root").value})), make("small", t.name));
       b.onclick = () => {
         $("lab-quality").value = id;
         renderChord(true);
@@ -402,19 +403,21 @@ export async function setupMusicLab(ctx) {
   );
   function renderScale() {
     $("lab-scale-notes").textContent = scaleNames(
-      Number($("lab-scale-root").value),
+      notePC($("lab-scale-root").value),
       $("lab-scale-mode").value,
+      $("lab-scale-root").value,
     ).join(" · ");
     $("lab-scale").replaceChildren();
     for (const item of scaleChords(
-      Number($("lab-scale-root").value),
+      notePC($("lab-scale-root").value),
       $("lab-scale-mode").value,
       $("lab-scale-harmony").value,
+      $("lab-scale-root").value,
     )) {
       const b = make("button");
       b.append(make("small", item.degree), make("strong", item.name));
       b.onclick = () => {
-        $("lab-root").value = item.root;
+        $("lab-root").value = /^([A-G](?:#|b)?)/.exec(item.name)?.[1] || NOTES[item.root];
         $("lab-quality").value = item.type;
         renderChord(true);
         renderLibrary();

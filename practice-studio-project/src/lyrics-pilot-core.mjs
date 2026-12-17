@@ -187,7 +187,6 @@ export function transcriptDocument(transcript, chords = []) {
         paragraphs.push({
           align: "left",
           runs: [
-            { text: `${stamp(c.start)} · `, size: 10 },
             { text: " ", chord: c.chord },
           ],
         });

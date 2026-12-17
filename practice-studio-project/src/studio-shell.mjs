@@ -259,6 +259,10 @@ export function setupStudioShell({ onVocalOpen = () => {} } = {}) {
       icon("chevron"),
     );
     summary.title = `Ajustar ${titles[d.dataset.control].toLowerCase()}`;
+    summary.onclick = (event) => {
+      event.preventDefault();
+      d.open = !d.open;
+    };
     const close = el("button", undefined, "close-control");
     close.type = "button";
     close.setAttribute(

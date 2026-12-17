@@ -81,3 +81,12 @@ Cuentas por correo OTP/Google PKCE opcional, admin remoto, catálogo dinámico, 
 Administrador editorial local y ficha pública de materiales, estados/revisiones, archivos y preparación Gumroad sin activar cobros. Ver `tasks/release-3.6.md`.
 
 Las versiones anteriores conservan sus notas en `tasks/` y VERIFICATION.md. Esta reconstrucción no afirma que todas hayan sido desplegadas.
+
+## 3.9.0-lyrics-pilot.3 · 2026-12-16 · piloto sin desplegar
+
+- Ortografía armónica contextual con bemoles, bajo y transposición; tonalidades y herramientas modales ampliadas.
+- Anclajes manuales sobre sílabas, edición/eliminación con deshacer; Letra y Chart Profesional personal separados, exportación por vista y filas instrumentales horizontales sin timestamps.
+- Mi biblioteca y favoritos locales separados del catálogo editorial/PDF.
+- Tiempo1 ajustable para fase/acento del click y WAV, con explicación de límites; pulso doble/mitad conserva compás.
+- Correcciones de inicio vacío, alineación/especificidad del editor, actualización de tono y apertura/espacio de paneles de audio.
+- 105pruebas/build; QA Chromium escritorio y390px. Reindexación y GitHub se verifican mediante artefactos pilot3 en graphify-out; proveedores privados y producción siguen pendientes.

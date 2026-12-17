@@ -57,6 +57,6 @@ test("setlists bound persisted input and sample charts include transposable orig
   assert.match(documentText(c.document), /Hoy comienza/);
   assert.match(
     documentText(c.document, { key: "C", shift: 1, notation: "american" }),
-    /C#/,
+    /Db/,
   );
 });

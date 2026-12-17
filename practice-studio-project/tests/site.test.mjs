@@ -202,11 +202,28 @@ test("site preserves editor controls, filters songs, persists lists and closes w
     shift.value = "1";
     shift.dispatchEvent(new dom.window.Event("change"));
     await tick();
-    assert.equal(document.querySelector(".manual-chord").dataset.label, "C#");
+    assert.equal(document.querySelector(".manual-chord").dataset.label, "Db");
     assert.match(
       document.querySelector(".chart-song-facts").textContent,
-      /Tonalidad C#/,
+      /Tonalidad Db/,
     );
+    const tabs=[...document.querySelectorAll(".chart-mode-tabs button")];
+    tabs.find(b=>b.textContent==="Chart Profesional").click();
+    assert.ok(document.querySelectorAll(".harmony-cell").length>0);
+    assert.doesNotMatch(document.querySelector(".chart-chord-summary").textContent,/Hoy comienza/);
+    tabs.find(b=>b.textContent==="Letra").click();
+    assert.match(document.querySelector(".lyrics-reading").textContent,/Hoy comienza/);
+    assert.equal(document.querySelectorAll(".lyrics-reading .manual-chord").length,0);
+    tabs.find(b=>b.textContent==="Acordes").click();
+    assert.equal(document.querySelector(".chart-chord-summary").hidden,true);
+    location.hash="library";await tick();
+    const sourceSelect=document.getElementById("explorer-source");sourceSelect.value="samples";sourceSelect.dispatchEvent(new dom.window.Event("change"));
+    document.getElementById("explorer-reset").click();
+    document.querySelector('#song-grid a[href="#song/'+SAMPLE_SONGS[0].id+'"]') .closest('article').querySelector('.song-favorite').click();
+    assert.ok(JSON.parse(localStorage.getItem("wsl-favorites-full-v1")).includes(SAMPLE_SONGS[0].id));
+    [...document.querySelectorAll(".library-tabs button")].find(b=>b.textContent==="Mi biblioteca").click();
+    assert.equal(sourceSelect.value,"personal");
+    assert.ok(document.querySelector('#song-grid a[href="#song/'+SAMPLE_SONGS[0].id+'"]'));
     location.hash = "tools";
     await tick();
     assert.equal(document.getElementById("lab-dialog").open, true);

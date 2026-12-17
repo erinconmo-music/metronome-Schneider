@@ -2,6 +2,18 @@
 
 Actualizado: 2026-12-16. Estados: Hecho, Parcial, Pendiente, Bloqueado por configuración. Ninguna tarea está asignada a un agente de manera exclusiva hasta que este lo declare al retomarla.
 
+## Contexto armónico y edición · pilot.3
+
+| ID | Estado | Responsable | Resultado / siguiente paso |
+|---|---|---|---|
+| HC01 | Hecho | Desarrollo | Ortografía Gm/Bb/Eb y teclas con bemoles en Chart/herramientas; Tonal evaluado, sin dependencia nueva. |
+| HC02 | Hecho | Desarrollo | Anclaje manual por sílaba, editar/quitar/transponer/deshacer; vistas y exportaciones independientes; timestamps retirados y armonía horizontal. |
+| HC03 | Hecho | Desarrollo | Mi biblioteca de creadas/favoritas local, separada del catálogo y PDF editorial. |
+| HC04 | Hecho | Desarrollo | Tiempo1 persistente, fase/acento en click/WAV y ayuda honesta; no calcula tempo con un único punto. |
+| HC05 | Hecho local | Desarrollo | 105tests/build y QA Chromium1280/390; índices y GitHub se acreditan con JSON de cierre pilot3 en graphify-out. |
+| HC06 | Pendiente | Desarrollo + Edwin | Dos anclas para medir BPM, cambios de tonalidad/tempo por sección, benchmark y Safari/táctil física. |
+| HC07 | Bloqueado por configuración | Propietario + desarrollo | Sincronización personal online y puesta en producción: C01–C12, no confundir favoritos locales con nube. |
+
 ## Piloto WorshipStudioLab · orden de continuidad
 
 | ID | Estado | Responsable | Criterio / siguiente paso |

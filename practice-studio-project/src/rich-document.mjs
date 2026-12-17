@@ -13,7 +13,7 @@ export function normalizeDocument(raw) {
           align: ["left", "center", "right", "justify"].includes(p?.align)
             ? p.align
             : "left",
-          runs: (Array.isArray(p?.runs) ? p.runs : [])
+          runs: (Array.isArray(p?.runs) ? p.runs : []).filter(r => !/^\s*\d{1,3}:\d{2}(?:\.\d+)?\s*[·|]\s*$/.test(String(r?.text || "")))
             .slice(0, Math.max(0, runs))
             .map((r) => {
               runs--;
@@ -37,7 +37,15 @@ export function normalizeDocument(raw) {
         }
       ),
     ),
-  );
+  ).map(page=>{
+    const packed=[];
+    for(const p of page){
+      const instrumental=p.runs.some(r=>r.chord)&&p.runs.every(r=>!r.text.trim()),last=packed.at(-1);
+      if(instrumental&&last?.runs.some(r=>r.chord)&&last.runs.every(r=>!r.text.trim())&&last.runs.length+p.runs.length<=8)last.runs.push(...p.runs);
+      else packed.push(p);
+    }
+    return packed;
+  });
 }
 export function migrateDocument(text) {
   if (!String(text || "").trim()) return [[{ align: "left", runs: [] }]];
@@ -128,4 +136,12 @@ export function documentXML(pages, settings = {}) {
     )
     .join("");
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`;
+}
+
+// Read-only projections never mutate the source document or deduplicate repetitions.
+export function documentLyrics(pages) {
+  return (normalizeDocument(pages)||[]).flat().map(p=>p.runs.map(r=>r.text).join("").trim()).filter(Boolean).join("\n");
+}
+export function documentChords(pages, settings={}) {
+  return (normalizeDocument(pages)||[]).flat().flatMap(p=>p.runs.filter(r=>r.chord).map(r=>chordLabel(r.chord,settings)));
 }

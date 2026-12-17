@@ -4,8 +4,10 @@ import {
   migrateDocument,
   documentText,
   documentXML,
+  documentLyrics,
+  documentChords,
 } from "./rich-document.mjs";
-import { chordLabel } from "./chart-format.mjs";
+import { chordLabel, transposeChord } from "./chart-format.mjs";
 import { validChord } from "./chart-document.mjs";
 const node = (tag, text) => {
   const n = document.createElement(tag);
@@ -61,18 +63,12 @@ export class RichChart {
       ["☰", "justifyFull", "Justificar"],
     ])
       button(label, title, () => this.command(cmd));
-    button("Editar acorde", "Editar o quitar el acorde seleccionado", () => {
+    button("Acorde", "Añadir, editar o quitar un acorde sobre la sílaba seleccionada", () => {
       this.restore();
-      const selection = getSelection();
-      const anchor = selection?.anchorNode;
-      const wrap = (
-        anchor?.nodeType === 1 ? anchor : anchor?.parentElement
-      )?.closest(".manual-chord");
-      if (!wrap || !this.pages.contains(wrap))
-        return this.status(
-          "Selecciona una palabra que tenga un acorde encima.",
-        );
-      this.editChord(wrap);
+      if (!this.validRange()) return this.status("Selecciona la sílaba donde cambia el acorde o sitúa el cursor en el documento.");
+      const anchor=getSelection().anchorNode;
+      const wrap=(anchor?.nodeType===1?anchor:anchor?.parentElement)?.closest(".manual-chord");
+      this.editChord(wrap && this.pages.contains(wrap) ? wrap : null);
     });
     button("Cortar", "Cortar selección", () => this.clipboard(true));
     button("Copiar", "Copiar selección", () => this.clipboard(false));
@@ -182,12 +178,17 @@ export class RichChart {
     this.toolbar.prepend(editMenu);
     document.addEventListener("selectionchange", () => this.remember());
   }
-  editChord(wrap) {
+  editChord(wrap = null) {
     if (this.isReadonly) return;
+    const range = !wrap && this.validRange() ? getSelection().getRangeAt(0).cloneRange() : null;
+    if (!wrap && !range) return;
+    const blockOf=n=>(n.nodeType===1?n:n.parentElement)?.closest("p,div.rich-page,div,li");
+    if (range && (blockOf(range.startContainer)!==blockOf(range.endContainer) || [...this.pages.querySelectorAll(".manual-chord")].some(n=>range.intersectsNode(n))))
+      return this.status("Selecciona solo una sílaba sin otro acorde. Para cambiar uno existente, haz doble clic sobre él.");
     this.chordDialog?.remove();
     const dialog = node("dialog"),
       form = node("form"),
-      heading = node("h3", "Editar acorde"),
+      heading = node("h3", wrap ? "Editar acorde" : "Añadir acorde"),
       label = node("label", "Cifrado americano"),
       input = node("input"),
       help = node(
@@ -201,7 +202,7 @@ export class RichChart {
     this.chordDialog = dialog;
     dialog.className = "chart-chord-dialog";
     dialog.setAttribute("aria-label", "Editar acorde del chart");
-    input.value = wrap.dataset.chord;
+    input.value = wrap ? chordLabel(wrap.dataset.chord, {...this.chart(), notation:"american"}) : "";
     input.maxLength = 24;
     input.setAttribute("aria-label", "Cifrado americano del acorde");
     error.setAttribute("role", "alert");
@@ -219,7 +220,9 @@ export class RichChart {
       close();
     };
     label.append(input);
-    actions.append(cancel, submit);
+    actions.append(cancel);
+    if(wrap){const remove=node("button","Quitar acorde");remove.type="button";remove.onclick=()=>{input.value="";form.requestSubmit();};actions.append(remove);}
+    actions.append(submit);
     form.append(heading, label, help, error, actions);
     dialog.append(form);
     form.onsubmit = (event) => {
@@ -231,16 +234,27 @@ export class RichChart {
       }
       if (
         this.id !== trackId ||
-        !this.pages.contains(wrap) ||
+        (wrap ? !this.pages.contains(wrap) : !this.pages.contains(range.commonAncestorContainer)) ||
         this.isReadonly
       ) {
         close();
         return;
       }
-      if (value) {
-        wrap.dataset.chord = value;
-        wrap.dataset.label = chordLabel(value, this.chart());
-      } else wrap.replaceWith(...wrap.childNodes);
+      if (!wrap && value) {
+        wrap=node("span");
+        wrap.className="manual-chord";
+        const syllable=node("strong");
+        if(range.collapsed) syllable.textContent="\u00a0";
+        else syllable.append(range.extractContents());
+        wrap.append(syllable);
+        range.insertNode(wrap);
+        wrap.ondblclick=(e)=>{e.preventDefault();this.editChord(wrap);};
+      }
+      if (value && wrap) {
+        // Store concert/source pitch so repeated transpositions never accumulate.
+        wrap.dataset.chord = transposeChord(value, -(this.chart().shift || 0));
+        wrap.dataset.label = chordLabel(wrap.dataset.chord, this.chart());
+      } else if(wrap) wrap.replaceWith(...wrap.childNodes);
       this.commit();
       close();
     };
@@ -427,7 +441,15 @@ export class RichChart {
     };
     for (const n of page.childNodes) visit(n);
     if (current.runs.length || !blocks.length) push();
-    return blocks;
+    // Pack consecutive chord-only paragraphs horizontally without deleting repetitions.
+    const packed=[];
+    for(const p of blocks){
+      const instrumental=p.runs.some(r=>r.chord)&&p.runs.every(r=>!r.text.trim());
+      const last=packed.at(-1);
+      if(instrumental && last?.runs.some(r=>r.chord)&&last.runs.every(r=>!r.text.trim())&&last.runs.length+p.runs.length<=8)last.runs.push(...p.runs);
+      else packed.push(p);
+    }
+    return packed;
   }
   travel(delta) {
     if (!this.history) return;
@@ -479,6 +501,7 @@ export class RichChart {
     for (const data of paragraphs) {
       const p = node("p");
       p.style.textAlign = data.align;
+      if(data.runs.some(r=>r.chord) && data.runs.every(r=>!r.text.trim())) p.className="instrumental-row";
       for (const r of data.runs) {
         let part = node(r.bold ? "strong" : "span", r.text);
         if (r.size) part.style.fontSize = r.size + "pt";
@@ -569,7 +592,18 @@ export class RichChart {
   }
   text() {
     this.commit();
-    return documentText(this.chart().document, this.chart());
+    const c=this.chart(),mode=this.root.closest("[data-chart-mode]")?.dataset.chartMode;
+    return mode==="lyrics"?documentLyrics(c.document):mode==="professional"?documentChords(c.document,c).reduce((rows,label,i)=>{if(i%6===0)rows.push([]);rows.at(-1).push(label);return rows;},[]).map(row=>row.join("    ")).join("\n"):documentText(c.document,c);
+  }
+  exportDocument(){
+    const c=this.chart(),mode=this.root.closest("[data-chart-mode]")?.dataset.chartMode;
+    if(mode==="lyrics")return [[...documentLyrics(c.document).split("\n").map(text=>({align:"left",runs:[{text}]}))]];
+    if(mode==="professional"){
+      const chords=(normalizeDocument(c.document)||[]).flat().flatMap(p=>p.runs.filter(r=>r.chord));
+      const rows=[];for(let i=0;i<chords.length;i+=6)rows.push({align:"left",runs:chords.slice(i,i+6).map(r=>({text:"       ",chord:r.chord}))});
+      return [rows];
+    }
+    return c.document;
   }
   docx() {
     this.commit();
@@ -583,7 +617,7 @@ export class RichChart {
           '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
         "_rels/.rels":
           '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
-        "word/document.xml": documentXML(this.chart().document, this.chart()),
+        "word/document.xml": documentXML(this.exportDocument(), this.chart()),
       };
     return new Blob(
       [

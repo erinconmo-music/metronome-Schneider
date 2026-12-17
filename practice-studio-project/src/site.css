@@ -2308,3 +2308,62 @@ body[data-site="services"] #resources-heading {
   max-width: 960px;
   margin: 0 auto 24px;
 }
+
+/* Harmonic editing: a quiet paper surface, clear controls, independent projections. */
+[data-chart-mode="chords"] .chart-workspace {display:block}
+[data-chart-mode="professional"] .chart-workspace,
+[data-chart-mode="lyrics"] .chart-workspace {display:none}
+#chart-dialog .rich-tools {gap:6px;align-items:center;padding:12px; border-radius:12px; background:#f3f5f6; color:#243641; border:1px solid #dbe2e6}
+#chart-dialog .rich-tools label {margin:0;font-weight:500}
+#chart-dialog .rich-tools :is(button,select) {border-radius:7px;background:#fff;color:#243641;border:1px solid #d0dbe0}
+#chart-dialog .rich-tools button[aria-label^="Añadir, editar"] {background:#e2f4f0;color:#135a4f;border-color:#a4d6ca;font-weight:700}
+.site-shell #chart-dialog .rich-page {box-sizing:border-box;width:100%;max-width:210mm;min-height:270mm;margin:0 auto;padding:18mm 16mm;background:#fff;color:#202d36;box-shadow:0 3px 18px #18313f0d;border:1px solid #e0e6ea;border-radius:3px;font-family:Montserrat,system-ui,sans-serif;font-weight:500;line-height:1}
+.site-shell #chart-dialog .rich-page p {min-height:1em;overflow-wrap:anywhere}
+.site-shell #chart-dialog .rich-page p:has(.manual-chord) {line-height:1;padding-top:1.1em;min-height:2.4em}
+.site-shell #chart-dialog .manual-chord {padding-top:0;vertical-align:baseline;font-weight:700}
+.site-shell #chart-dialog .manual-chord:before {top:-1.2em;color:#187e92;font-size:.82em;line-height:1;font-weight:700}
+.site-shell #chart-dialog .instrumental-row {display:flex;flex-wrap:wrap;gap:20px 12px;justify-content:space-between}
+.site-shell #chart-dialog .instrumental-row .manual-chord {flex:0 1 calc(16.66% - 12px);min-width:3.5em}
+#chart-dialog .chart-chord-summary {max-width:210mm;box-sizing:border-box;margin:18px auto;padding:16mm;background:white;color:#243641;min-height:250mm;border:1px solid #dbe3e7;border-radius:3px}
+.harmony-reading {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 14px;margin-top:28px}
+.harmony-cell {font-family:Montserrat,system-ui;font-size:18px;font-weight:650;color:#187e92;overflow-wrap:anywhere;border-bottom:1px solid #e6ecee;padding:12px 0}
+.lyrics-reading {white-space:pre-wrap;font:500 14pt/1 Montserrat,system-ui;overflow-wrap:anywhere;margin-top:24px}
+.library-tabs {display:flex;gap:6px;margin:20px 0;background:#edf1f3;padding:5px;border-radius:12px;width:fit-content;max-width:100%}
+.library-tabs button {border:0;border-radius:9px;padding:12px 22px;background:transparent;color:#40525d;font-weight:650}
+.library-tabs button[aria-pressed="true"] {background:#fff;color:#176f81;box-shadow:0 2px 5px #1a3b4c12}
+.song-favorite {position:absolute;right:10px;top:10px;width:36px;height:36px;border:1px solid #ffffff90;border-radius:50%;background:#ffffffed;color:#236377;font-size:23px;line-height:1;z-index:1}
+.song-favorite[aria-pressed="true"] {color:#9f6b00;background:#fff4cc}
+.song-card,.home-song {position:relative}
+.downbeat-actions {display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.downbeat-actions details {flex-basis:100%;font-size:12px;line-height:1.5}
+.downbeat-actions details p {max-width:60ch}
+@media(max-width:700px){
+  .site-shell #chart-dialog .rich-page {padding:24px 18px;min-height:65vh}
+  #chart-dialog .chart-chord-summary {padding:24px 18px;min-height:65vh}
+  .harmony-reading {grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}
+  #chart-dialog .rich-tools {gap:5px;padding:8px}
+  #chart-dialog .rich-tools label {font-size:11px}
+  .library-tabs {width:100%}.library-tabs button {flex:1;padding:12px}
+}
+@media print {
+  #chart-dialog .chart-chord-summary {display:block!important;max-width:none;min-height:0;border:0;padding:0;margin:0}
+  [data-chart-mode="chords"] .chart-chord-summary {display:none!important}
+  [data-chart-mode="professional"] .chart-workspace,[data-chart-mode="lyrics"] .chart-workspace {display:none!important}
+  .site-shell #chart-dialog .rich-page {width:100%;max-width:none;padding:0;border:0;box-shadow:none}
+  .harmony-reading {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+/* The shell has higher specificity than the legacy chart layout. */
+.site-shell #chart-dialog[data-chart-mode="professional"] .chart-workspace,
+.site-shell #chart-dialog[data-chart-mode="lyrics"] .chart-workspace,
+.site-shell #chart-dialog[data-chart-mode="professional"] .chart-actions,
+.site-shell #chart-dialog[data-chart-mode="lyrics"] .chart-actions,
+.site-shell #chart-dialog[data-chart-mode="professional"] #chart-progress,
+.site-shell #chart-dialog[data-chart-mode="lyrics"] #chart-progress {display:none}
+.site-shell #chart-dialog[data-chart-mode="chords"] .chart-workspace {display:block}
+#chart-dialog .chart-chord-summary .harmony-reading {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-content:start;gap:20px 14px;margin-top:28px}
+#chart-dialog .chart-chord-summary .harmony-cell {display:block;font:650 18px/1.3 Montserrat,system-ui;text-align:left;color:#187e92;background:none;border:0;border-bottom:1px solid #e6ecee;border-radius:0;padding:12px 0;margin:0}
+#chart-dialog .chart-chord-summary .lyrics-reading {display:block;white-space:pre-wrap;font:500 14pt/1 Montserrat,system-ui;text-align:left;overflow-wrap:anywhere;margin-top:24px}
+@media(max-width:700px){#chart-dialog .chart-chord-summary .harmony-reading {grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}}
+@media print {#chart-dialog .chart-chord-summary .harmony-reading {grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+@media(min-width:768px){.site-shell .control-disclosure > section,.site-shell .control-disclosure > .panel,.site-shell .control-disclosure > .mixer {max-height:min(65dvh,calc(100dvh - 350px));overflow:auto}}

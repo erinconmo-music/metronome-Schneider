@@ -1,6 +1,6 @@
 {
   "name": "schneider-practice-studio",
-  "version": "3.9.0-lyrics-pilot.2",
+  "version": "3.9.0-lyrics-pilot.3",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,3 +1,4 @@
+import {preferredKey} from "./chart-format.mjs";
 // WLS presentation adapter. LV's six probability heads are NOT calibrated chord confidence.
 export const LV_SOURCE = "lv-chordia-v1";
 export const LV_REVISION = "30ca3b290eeed981539a6c8a757da18613972b21";
@@ -145,7 +146,7 @@ export function estimateKeyFromChords(chords) {
         b += y * y;
       }
       options.push({
-        key: SHARPS[root] + (minor ? "m" : ""),
+        key: preferredKey(SHARPS[root] + (minor ? "m" : "")),
         score: numerator / Math.max(1e-12, Math.sqrt(a * b)),
       });
     }

@@ -80,6 +80,7 @@ export function settings(raw = {}, duration = 0) {
           id: typeof m.id === "string" ? m.id.slice(0, 80) : String(m.at),
           at: m.at,
           name: m.name.slice(0, 100),
+          ...(m.kind === "downbeat" ? {kind:"downbeat"} : {}),
         }))
     : [];
   return d;

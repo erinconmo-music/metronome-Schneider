@@ -90,16 +90,16 @@ const groups=[
  [harmonic,[['harmonicMinor','Menor armónica'],['locrianNatural6','Locrio ♮6'],['ionianSharp5','Jónico ♯5'],['dorianSharp4','Dórico ♯4'],['phrygianDominant','Frigio dominante'],['lydianSharp2','Lidio ♯2'],['ultralocrian','Ultralocrio · superlocrio ♭♭7']]],
 ];
 export const SCALE_MODES=Object.freeze(Object.fromEntries(groups.flatMap(([base,rows])=>rows.map(([id,name],index)=>[id,{name,intervals:rotate(base,index)}]))));
-export function scaleNames(root,mode='major'){
+export function scaleNames(root,mode='major',spelling=NOTES[root]){
  const def=SCALE_MODES[mode];if(!def||!Number.isInteger(root)||root<0||root>11)throw Error('Modo inválido');
- const letters=['C','D','E','F','G','A','B'],pcs=[0,2,4,5,7,9,11],first=letters.indexOf(NOTES[root][0]);
+ const letters=['C','D','E','F','G','A','B'],pcs=[0,2,4,5,7,9,11],first=letters.indexOf(spelling[0]);
  return def.intervals.map((v,i)=>{const li=(first+(mode==='altered'&&i===3?2:i))%7,pc=(root+v)%12;let d=(pc-pcs[li]+12)%12;if(d>6)d-=12;return letters[li]+(d>0?'#'.repeat(d):'b'.repeat(-d));});
 }
-export function scaleChords(root, mode = false, harmony='triads') {
+export function scaleChords(root, mode = false, harmony='triads', spelling=NOTES[root]) {
  mode=typeof mode==='boolean'?(mode?'minor':'major'):mode;
  const def=SCALE_MODES[mode];if(!def||!Number.isInteger(root)||root<0||root>11)throw Error('Tonalidad inválida');
  if(!['triads','sevenths'].includes(harmony))throw Error('Armonización inválida');
- const names=scaleNames(root,mode), size=harmony==='sevenths'?4:3;
+ const names=scaleNames(root,mode,spelling), size=harmony==='sevenths'?4:3;
  return def.intervals.map((offset,i)=>{
    const intervals=Array.from({length:size},(_,j)=>{const degree=i+j*2;return def.intervals[degree%7]+12*Math.floor(degree/7)-offset;});
    let type=Object.keys(CHORD_TYPES).find(k=>CHORD_TYPES[k].intervals.join(',')===intervals.join(','));

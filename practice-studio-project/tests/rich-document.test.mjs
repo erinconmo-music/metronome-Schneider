@@ -47,7 +47,7 @@ test("TXT exports readable chord lines, transposition and page boundaries", () =
   ];
   assert.equal(
     documentText(doc, { shift: 1, notation: "american" }),
-    "C#\nHola\n\f\nG#\nFinal",
+    "Db\nHola\n\f\nAb\nFinal",
   );
 });
 test("DOCX XML preserves alignment, formatting, pages and escapes untrusted text", () => {
@@ -69,7 +69,7 @@ test("DOCX XML preserves alignment, formatting, pages and escapes untrusted text
   assert.match(xml, /&lt;script&gt;&amp;/);
   assert.match(xml, /w:b\//);
   assert.match(xml, /w:u /);
-  assert.match(xml, /C#/);
+  assert.match(xml, /Db/);
   assert.match(xml, /w:type="page"/);
   assert.doesNotMatch(xml, /<script>/);
 });

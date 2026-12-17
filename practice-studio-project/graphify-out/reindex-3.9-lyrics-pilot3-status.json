@@ -1,0 +1,242 @@
+{
+  "version": "3.9.0-lyrics-pilot.3",
+  "created_at": "2026-12-17T03:15:43.193700+00:00",
+  "status": "verified",
+  "detected_files": 148,
+  "types": {
+    "code": 107,
+    "document": 40,
+    "paper": 0,
+    "image": 1,
+    "video": 0
+  },
+  "source_hashes": 148,
+  "manifest_entries": 148,
+  "manifest_hash_mismatch": [],
+  "semantic_files_complete": 41,
+  "semantic_partial_sources": [],
+  "ast_failed_sources": [],
+  "graph_nodes": 916,
+  "graph_edges": 1929,
+  "communities": 58,
+  "final_invalid_endpoints": 0,
+  "health": {
+    "node_count": 872,
+    "unverified_node_count": 0,
+    "raw_edge_count": 2060,
+    "non_object_edges": 0,
+    "missing_endpoint_edges": 0,
+    "dangling_endpoint_edges": 54,
+    "external_reference_edges": 106,
+    "self_loop_edges": 5,
+    "valid_candidate_edges": 1900,
+    "exact_duplicate_edges": 0,
+    "directed_unique_endpoint_pairs": 1781,
+    "directed_same_endpoint_collapsed_edges": 119,
+    "undirected_unique_endpoint_pairs": 1779,
+    "undirected_same_endpoint_collapsed_edges": 121,
+    "same_endpoint_group_count": 113,
+    "relation_variant_groups": 106,
+    "source_file_variant_groups": 0,
+    "source_location_variant_groups": 9,
+    "context_variant_groups": 0,
+    "post_build_graph_type": "Graph",
+    "post_build_node_count": 916,
+    "post_build_edge_count": 1929,
+    "post_build_error": "",
+    "producer_suppression": {
+      "path": "/Users/edwinysandy/.local/share/uv/tools/graphifyy/lib/python3.14/site-packages/graphify/extract.py",
+      "total_sites": 12,
+      "sites": [
+        {
+          "line": 2087,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+        },
+        {
+          "line": 2785,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+        },
+        {
+          "line": 2787,
+          "name": "seen_doc_refs",
+          "tuple_arity": 0,
+          "sample": "seen_doc_refs: set[str] = set()"
+        },
+        {
+          "line": 3413,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids: set[str] = {n[\"id\"] for n in nodes}"
+        },
+        {
+          "line": 3560,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids = {n.get(\"id\") for n in nodes}"
+        },
+        {
+          "line": 6008,
+          "name": "seen_keys",
+          "tuple_arity": 0,
+          "sample": "seen_keys: set[tuple] = set()"
+        },
+        {
+          "line": 6194,
+          "name": "seen_keys",
+          "tuple_arity": 0,
+          "sample": "seen_keys: set[tuple] = set()"
+        },
+        {
+          "line": 11245,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids: set[str] = set()"
+        },
+        {
+          "line": 11353,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids: set[str] = set()"
+        },
+        {
+          "line": 11432,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids: set[str] = set()"
+        },
+        {
+          "line": 11957,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids: set[str] = set()"
+        },
+        {
+          "line": 11958,
+          "name": "seen_edges",
+          "tuple_arity": 4,
+          "sample": "seen_edges: set[tuple[str, str, str, str | None]] = set()"
+        }
+      ],
+      "error": ""
+    },
+    "examples": [
+      {
+        "source": "src_advanced_setupadvanced",
+        "target": "src_advanced_setupadvanced_setstatus",
+        "edge_count": 3,
+        "relations": [
+          "calls",
+          "contains",
+          "indirect_call"
+        ],
+        "source_files": [
+          "src/advanced.mjs"
+        ],
+        "source_locations": [
+          "L108",
+          "L397",
+          "L99"
+        ],
+        "contexts": [
+          "",
+          "argument",
+          "call"
+        ]
+      },
+      {
+        "source": "src_app",
+        "target": "src_app_s",
+        "edge_count": 3,
+        "relations": [
+          "contains",
+          "indirect_call"
+        ],
+        "source_files": [
+          "src/app.mjs"
+        ],
+        "source_locations": [
+          "L32",
+          "L863",
+          "L874"
+        ],
+        "contexts": [
+          "",
+          "argument"
+        ]
+      },
+      {
+        "source": "src_app",
+        "target": "src_app_current",
+        "edge_count": 3,
+        "relations": [
+          "contains",
+          "indirect_call"
+        ],
+        "source_files": [
+          "src/app.mjs"
+        ],
+        "source_locations": [
+          "L864",
+          "L871",
+          "L895"
+        ],
+        "contexts": [
+          "",
+          "argument"
+        ]
+      },
+      {
+        "source": "src_song_analysis_estimatetempo",
+        "target": "src_song_analysis_estimatetempo_fit",
+        "edge_count": 3,
+        "relations": [
+          "calls",
+          "contains",
+          "indirect_call"
+        ],
+        "source_files": [
+          "src/song-analysis.mjs"
+        ],
+        "source_locations": [
+          "L136",
+          "L179",
+          "L87"
+        ],
+        "contexts": [
+          "",
+          "argument",
+          "call"
+        ]
+      },
+      {
+        "source": "src_vocal_setupvocal",
+        "target": "src_vocal_setupvocal_refreshdevices",
+        "edge_count": 3,
+        "relations": [
+          "calls",
+          "contains",
+          "indirect_call"
+        ],
+        "source_files": [
+          "src/vocal.mjs"
+        ],
+        "source_locations": [
+          "L195",
+          "L559",
+          "L563"
+        ],
+        "contexts": [
+          "",
+          "argument",
+          "call"
+        ]
+      }
+    ]
+  },
+  "scope": "First-party application/tests/tools/docs; third-party vendor, assets/fonts, private audio, build/cache excluded",
+  "token_usage_status": "Host exposes no metered agent tokens; null means unknown, not free."
+}

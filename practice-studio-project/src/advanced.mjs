@@ -7,7 +7,7 @@ import { normalizeDocument } from "./rich-document.mjs";
 import { RichChart } from "./rich-chart.mjs";
 import { time } from "./core.mjs";
 import {
-  NOTES,
+  KEY_ROOTS,
   chordLabel,
   transposeKey,
   navigateMarker,
@@ -219,7 +219,7 @@ export async function setupAdvanced(ctx) {
     const chords = current()?.analysis?.chords || [];
     const active = chords[activeChordIndex(chords, ctx.engine.position())];
     $("current-chord").textContent = active
-      ? chordLabel(active.chord, { shift: s().pitch })
+      ? chordLabel(active.chord, { shift: s().pitch, key: chart()?.key || current()?.analysis?.key || "C" })
       : "—";
   }
   const inlineHarmony = setupInlineHarmony({
@@ -227,7 +227,7 @@ export async function setupAdvanced(ctx) {
     trial: ctx.trial,
     position: () => ctx.engine.position(),
     duration: () => ctx.engine.buffer?.duration || current()?.duration || 0,
-    label: (c) => chordLabel(c, { shift: s().pitch }),
+    label: (c) => chordLabel(c, { shift: s().pitch, key: chart()?.key || current()?.analysis?.key || "C" }),
     save,
     changed: updateCurrentChord,
   });
@@ -250,7 +250,7 @@ export async function setupAdvanced(ctx) {
     running: () => ctx.engine.running,
     seek,
     togglePlay: () => ctx.togglePlay(),
-    label: (chord) => chordLabel(chord, { shift: s().pitch }),
+    label: (chord) => chordLabel(chord, { shift: s().pitch, key: chart()?.key || current()?.analysis?.key || "C" }),
     save,
     changed: updateCurrentChord,
     trial: ctx.trial,
@@ -331,7 +331,7 @@ export async function setupAdvanced(ctx) {
   markerNav.append(chordNow);
   $("marks").before(markerNav);
 
-  for (const note of NOTES)
+  for (const note of KEY_ROOTS)
     for (const suffix of ["", "m"]) {
       const o = el("option", note + suffix);
       o.value = note + suffix;
@@ -354,18 +354,18 @@ export async function setupAdvanced(ctx) {
     chart().key = $("chart-key").value;
     chart().keySource = "manual";
     save();
-    renderChart();
+    refresh();
   };
   $("chart-notation").onchange = () => {
     chart().notation = $("chart-notation").value;
     save();
-    renderChart();
+    refresh();
   };
   $("chart-shift").onchange = safe(async () => {
     chart().shift = Number($("chart-shift").value);
     if ($("chart-audio-link").checked) await ctx.change("pitch", chart().shift);
     save();
-    renderChart();
+    refresh();
   });
   $("chart-audio-link").onchange = safe(async () => {
     if ($("chart-audio-link").checked) await ctx.change("pitch", chart().shift);

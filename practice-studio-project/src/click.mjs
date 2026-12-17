@@ -1,4 +1,13 @@
 import { expandBeats } from "./chart-format.mjs";
+export function clickEvents(beats, duration, multiplier=1, offset=0, measure=4, downbeat=null) {
+  const times=expandBeats(beats,multiplier,0,Infinity);
+  let anchor=0, correction=0;
+  if(Number.isFinite(downbeat)&&times.length){
+    anchor=times.reduce((best,t,i)=>Math.abs(t-downbeat)<Math.abs(times[best]-downbeat)?i:best,0);
+    correction=downbeat-times[anchor];
+  }
+  return times.map((t,i)=>({at:t+correction+offset,accent:Math.abs(((i-anchor)/multiplier)%measure)<1e-8})).filter(e=>e.at>=0&&e.at<duration);
+}
 export function clickBuffer(
   ctx,
   beats,
@@ -7,6 +16,7 @@ export function clickBuffer(
   offset = 0,
   measure = 4,
   volume = 100,
+  downbeat = null,
 ) {
   const buffer = ctx.createBuffer(
       1,
@@ -14,11 +24,11 @@ export function clickBuffer(
       ctx.sampleRate,
     ),
     data = buffer.getChannelData(0),
-    times = expandBeats(beats, multiplier, offset, duration);
+    times = clickEvents(beats, duration, multiplier, offset, measure, downbeat);
   for (let i = 0; i < times.length; i++) {
-    const start = Math.round(times[i] * ctx.sampleRate),
+    const start = Math.round(times[i].at * ctx.sampleRate),
       count = Math.round(0.035 * ctx.sampleRate),
-      freq = i % measure === 0 ? 1500 : 1000;
+      freq = times[i].accent ? 1500 : 1000;
     for (let j = 0; j < count && start + j < data.length; j++)
       data[start + j] +=
         0.24 * Math.max(0,Math.min(100,Number(volume)||0))/100 *
@@ -62,6 +72,7 @@ export class AlignedClick {
       settings.bpm,
       settings.mode,
       settings.clickVolume ?? 70,
+      settings.marks?.find(m=>m.kind==="downbeat")?.at ?? null,
     ];
     if (
       !this.cache ||
@@ -77,6 +88,7 @@ export class AlignedClick {
           settings.clickOffset,
           settings.beats,
           settings.clickVolume ?? 70,
+          settings.marks?.find(m=>m.kind==="downbeat")?.at ?? null,
         ),
       };
     const source = engine.ctx.createBufferSource();

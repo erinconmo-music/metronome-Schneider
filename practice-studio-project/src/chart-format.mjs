@@ -19,23 +19,54 @@ export function notePC(name) {
     ? (NATURAL[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) + 12) % 12
     : 0;
 }
-export function transposeChord(chord, shift = 0) {
-  return String(chord).replace(
-    /(^|\/)([A-G](?:#|b)?)/g,
-    (_, sep, n) => sep + NOTES[(notePC(n) + (shift % 12) + 12) % 12],
-  );
+// Common enharmonic spellings remain selectable; pitch identity is separate.
+export const KEY_ROOTS = ["C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B", "Cb"];
+const FLATS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+const LETTERS = Object.keys(NATURAL);
+export function keyNotes(key = "C") {
+  const root = /^([A-G](?:#|b)?)/.exec(key)?.[1] || "C";
+  const first = LETTERS.indexOf(root[0]), tonic = notePC(root);
+  const intervals = /m$/.test(key) ? [0,2,3,5,7,8,10] : [0,2,4,5,7,9,11];
+  return intervals.map((v,i) => {
+    const letter=LETTERS[(first+i)%7];
+    let d=(tonic+v-NATURAL[letter]+12)%12;
+    if(d>6)d-=12;
+    return letter+(d<0?"b".repeat(-d):"#".repeat(d));
+  });
+}
+export function spellNote(pc, key = "C") {
+  pc=(pc%12+12)%12;
+  const scale=keyNotes(key), diatonic=scale.find(n=>notePC(n)===pc);
+  if(diatonic)return diatonic;
+  // Leading tone in minor is normally raised (e.g. F# in G minor).
+  if(/m$/.test(key)&&pc===(notePC(key)+11)%12){
+    const seventh=scale[6],letter=seventh[0];
+    let d=(pc-NATURAL[letter]+12)%12;if(d>6)d-=12;
+    return letter+(d<0?"b".repeat(-d):"#".repeat(d));
+  }
+  return (scale.some(n=>n.includes("b"))?FLATS:NOTES)[pc];
+}
+export function preferredKey(key){
+  const minor=/m$/.test(key),roots=minor?["C","C#","D","Eb","E","F","F#","G","G#","A","Bb","B"]:["C","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+  return roots[notePC(key)]+(minor?"m":"");
 }
 export function transposeKey(key, shift = 0) {
-  return (
-    NOTES[(notePC(key) + (shift % 12) + 12) % 12] + (/m$/.test(key) ? "m" : "")
-  );
+  if (!Number(shift)) return String(key || "C");
+  const minor=/m$/.test(key), pc=(notePC(key)+Number(shift)%12+12)%12;
+  const roots=minor?["C","C#","D","Eb","E","F","F#","G","G#","A","Bb","B"]:FLATS;
+  return roots[pc]+(minor?"m":"");
+}
+export function transposeChord(chord, shift = 0, key) {
+  const effective=key?transposeKey(key,shift):null;
+  return String(chord).replace(/(^|\/)([A-G](?:#|b)?)/g,
+    (_,sep,n)=>sep+(effective?spellNote(notePC(n)+Number(shift),effective):Number(shift)?NOTES[(notePC(n)+Number(shift)%12+12)%12]:n));
 }
 export function chordLabel(
   chord,
   { shift = 0, notation = "american", key = "C" } = {},
 ) {
   if (chord === "N") return "N.C.";
-  const moved = transposeChord(chord, shift),
+  const moved = transposeChord(chord, shift, key),
     effective = transposeKey(key, shift);
   return moved.replace(
     /(^|\/)([A-G](?:#|b)?)([^/]*)/g,
@@ -43,25 +74,12 @@ export function chordLabel(
       if (notation === "solfege" || notation === "french")
         return (
           sep +
-          [
-            "Do",
-            "Do♯",
-            notation === "french" ? "Ré" : "Re",
-            notation === "french" ? "Ré♯" : "Re♯",
-            "Mi",
-            "Fa",
-            "Fa♯",
-            "Sol",
-            "Sol♯",
-            "La",
-            "La♯",
-            "Si",
-          ][notePC(root)] +
+          ({C:"Do",D:notation==="french"?"Ré":"Re",E:"Mi",F:"Fa",G:"Sol",A:"La",B:"Si"}[root[0]] + root.slice(1).replaceAll("b","♭").replaceAll("#","♯")) +
           quality
         );
       if (notation === "german")
         return (
-          sep + (root === "B" ? "H" : root === "A#" ? "B" : root) + quality
+          sep + (root === "B" ? "H" : root === "Bb" ? "B" : root) + quality
         );
       if (notation === "nashville" || notation === "roman") {
         // Nashville uses the major reference scale; minor tonic is written 1m.

@@ -1,3 +1,4 @@
+import {preferredKey} from "./chart-format.mjs";
 import { prepareAnalysisPCM } from "./analysis-pcm.mjs";
 import { LV_SOURCE, preserveCorrections } from "./lv-chord-adapter.mjs";
 // Browser worker orchestration: cancellation is tied to the selected track.
@@ -57,7 +58,7 @@ export function setupSongAnalysis(ctx) {
         track.chart &&
         track.chart.keySource !== "manual"
       ) {
-        track.chart.key = track.analysis.key;
+        track.chart.key = preferredKey(track.analysis.key);
         track.chart.keySource = "analysis";
       }
       renderChoices(track.analysis);
@@ -131,7 +132,7 @@ export function setupSongAnalysis(ctx) {
           ctx.applyTempo(result.bpm, result.offset || 0);
         }
         if (result.key && track.chart?.keySource !== "manual" && track.chart) {
-          track.chart.key = result.key;
+          track.chart.key = preferredKey(result.key);
           track.chart.keySource = "analysis";
         }
         show(summary(result));
